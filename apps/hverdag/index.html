@@ -82,7 +82,7 @@ header{padding:18px 0 18px}
 <header>
 <div class="wrap">
 <div class="hline"><h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 18s-3-1.8-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8C15 16.2 12 18 12 18z" fill="var(--acc)" stroke="none"/></svg>Hverdag</h1><div class="corner"><span id="status">Lagres på denne enheten</span><button id="syncIc" type="button" data-s="lokal" aria-label="Lagres på denne enheten" title="Lagres på denne enheten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18z"/></svg></button><span class="me" id="meBox"></span></div></div>
-<div class="hsub"><p class="date" id="date"></p><span class="wkl" id="wk"></span></div>
+<div class="hsub"><p class="date" id="date"></p></div>
 <div class="bubs" id="bubs"></div>
 <div class="stats" id="stats"></div>
 </div>
@@ -290,10 +290,10 @@ nav button.miss::after{content:"";position:absolute;top:6px;left:calc(50% + 8px)
 .hline h1{min-width:0}
 .hsub{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:4px 0 14px;font-size:16px}
 .hsub .date{margin:0;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.wkl{font-weight:800;opacity:.92;white-space:nowrap;flex:none}
-.bubs{display:flex;flex-wrap:wrap;gap:8px}
-.bub{background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:0 13px;font-size:14px;font-weight:800;white-space:nowrap;min-height:34px;display:inline-flex;align-items:center;gap:7px}
-.bub i{width:9px;height:9px;border-radius:50%}.bub b{font-weight:900}.bub small{font-size:12px;font-weight:700;opacity:.8;margin-left:-3px}
+.wkl{margin-right:10px;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.14);border-radius:999px;padding:0 9px;min-height:26px;font-size:12px;font-weight:800;white-space:nowrap}
+.bubs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bub{background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:0 11px;font-size:13px;font-weight:800;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center;gap:6px}
+.bub i{width:9px;height:9px;border-radius:50%}.bub b{font-weight:900}.bub small{font-size:11px;font-weight:700;opacity:.8;margin-left:-2px}
 body.adm .bubs{display:none}
 @media(max-width:400px){header h1{font-size:30px}.hsub{font-size:15px}}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
@@ -1453,8 +1453,7 @@ function drawDash(habs,need,shop,invs){
   const hi=(h<10?'God morgen':h<17?'Hei':h<22?'God kveld':'God natt')+(me?', '+nm(me):'')+'!';
   const txt=!t2?'Legg inn mål og vaskeoppgaver, så fylles ringen.':done===t2?'Alt er gjort i dag. Godt jobbet!':`${done} av ${t2} mål og oppgaver er gjort i dag.`;
   const HP=['#eaa8de','#ff9b7f','#f5b83d','#5fd3b8','#c98cff'],hc=u=>HP[Math.max(0,us.indexOf(u))%HP.length];
-  $('#wk').textContent='Uke '+isoWeek(wd[0]);
-  $('#bubs').innerHTML=us.map(u=>`<button class="bub" data-tab="poeng" aria-label="${esc(nm(u))}: ${ws[u]} poeng denne uka"><i style="background:${hc(u)}"></i>${esc(nm(u).length>10?nm(u).slice(0,9)+'.':nm(u))} <b>${ws[u]}</b><small>poeng</small></button>`).join('');
+  $('#bubs').innerHTML=`<span class="wkl"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Uke ${isoWeek(wd[0])}</span>`+us.map(u=>`<button class="bub" data-tab="poeng" aria-label="${esc(nm(u))}: ${ws[u]} poeng denne uka"><i style="background:${hc(u)}"></i>${esc(nm(u).length>10?nm(u).slice(0,9)+'.':nm(u))} <b>${ws[u]}</b><small>poeng</small></button>`).join('');
   const lanes=us.map(u=>`<div class="lane"><span class="av" style="background:${hc(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span><span><span style="font-weight:800">${esc(nm(u))}</span>${lead===u?'<span class="cr">Leder</span>':''}<span class="tr" style="display:block;margin-top:4px"><i style="width:${100*ws[u]/mx}%;background:${hc(u)}"></i></span></span><b>${ws[u]}</b></div>`).join('');
   const now=String(h).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0'),ev=eventsOn(day()),evT=eventsOn(day(1));
   const nx=ev.find(e=>e.tm&&e.tm>=now)||ev.find(e=>!e.tm);
