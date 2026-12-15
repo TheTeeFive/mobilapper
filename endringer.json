@@ -8,5 +8,6 @@
   {"id": 7, "dato": "2026-12-15", "app": "hverdag", "tekst": "10 middager med ingredienser er lagt inn under Mat → Middager. Endre ingrediensene som dere vil."},
   {"id": 8, "dato": "2026-12-15", "app": "hverdag", "tekst": "Frokost i helgene: velg frokost for lørdag og søndag i Ukemenyen. Ingrediensene havner på handlelista. 5 frokoster er lagt inn."},
   {"id": 9, "dato": "2026-12-15", "app": "hverdag", "tekst": "Husholdning i handlelista: hurtigknapper for bossposer, toalettpapir og mer, sortert under Husholdning."},
-  {"id": 10, "dato": "2026-12-15", "app": "hverdag", "tekst": "Ny og penere meny bak bokstaven din øverst til høyre."}
+  {"id": 10, "dato": "2026-12-15", "app": "hverdag", "tekst": "Ny og penere meny bak bokstaven din øverst til høyre."},
+  {"id": 11, "dato": "2026-12-15", "app": "hverdag", "tekst": "Spiser begge ute, trenger dere ikke velge middag. Er én borte, kan middagen bare velges for den som er hjemme."}
 ]
