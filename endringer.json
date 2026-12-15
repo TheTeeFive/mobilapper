@@ -3,5 +3,6 @@
   {"id": 2, "dato": "2026-12-15", "app": "hverdag", "tekst": "Inviter-knapp for å koble flere telefoner til samme Hverdag."},
   {"id": 3, "dato": "2026-12-15", "app": "alle", "tekst": "Appene henter ny versjon av seg selv."},
   {"id": 4, "dato": "2026-12-15", "app": "alle", "tekst": "Varsel øverst når en ny versjon er klar, med hva som er endret."},
-  {"id": 5, "dato": "2026-12-15", "app": "hverdag", "tekst": "Mindre toppfelt: Inviter, Fokus, Last inn på nytt og Logg ut ligger nå i menyen bak bokstaven din øverst til høyre."}
+  {"id": 5, "dato": "2026-12-15", "app": "hverdag", "tekst": "Mindre toppfelt: Inviter, Fokus, Last inn på nytt og Logg ut ligger nå i menyen bak bokstaven din øverst til høyre."},
+  {"id": 6, "dato": "2026-12-15", "app": "hverdag", "tekst": "Middag per person: trykk på navnet under en dag i Ukemenyen for å velge om du spiser hjemme, ute eller hos noen andre."}
 ]
