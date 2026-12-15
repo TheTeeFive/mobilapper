@@ -56,7 +56,7 @@ function tegnApper() {
   const lokal = JSON.parse(localStorage.getItem('synk.status') || '{}');
   $('apper').innerHTML = apper.map((a) => {
     if (!a.delt) {
-      return `<div class="app"><img src="../../${esc(a.ikon)}" alt=""><div><a href="../../${esc(a.sti)}">${esc(a.navn)}</a>
+      return `<div class="app"><img src="../../${esc(a.ikon)}" alt=""><div><strong>${esc(a.navn)}</strong>
         <div class="rad"><span class="prikk"></span>Lagrer ikke felles data</div></div></div>`;
     }
     const l = lokal[a.id];
@@ -69,7 +69,7 @@ function tegnApper() {
     const serverTekst = server
       ? (s ? `I databasen: ${s.antall} ting, sist endret ${siden(s.sist_endret)}` : 'Ingenting i databasen ennå')
       : 'Databasen: ukjent';
-    return `<div class="app"><img src="../../${esc(a.ikon)}" alt=""><div><a href="../../${esc(a.sti)}">${esc(a.navn)}</a>
+    return `<div class="app"><img src="../../${esc(a.ikon)}" alt=""><div><strong>${esc(a.navn)}</strong>
       <div class="rad"><span class="prikk ${tilstand}"></span>Denne telefonen: ${esc(tekst)}</div>
       <div class="rad"><span class="prikk ${server ? (s ? 'ok' : '') : 'feil'}"></span>${esc(serverTekst)}</div></div></div>`;
   }).join('') || '<p class="liten">Fant ingen apper.</p>';

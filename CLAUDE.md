@@ -28,5 +28,7 @@ Eieren skriver norsk og er ikke nødvendigvis utvikler. Svar på norsk, enkelt.
    Legg `data-app`/`data-lokal` på `<html>` og last `felles/rom-db.js` (se toppen av fila).
    Hent artefaktens HTML med read_file (paths) til disk, ikke ved å skrive den av.
    Ingen eksterne fonter: last ned og legg fonten i app-mappa.
-6. Inputfelter må ha font-size minst 16px (ellers zoomer iPhone).
+6. Inputfelter må ha font-size minst 16px (ellers zoomer iPhone). Appen må åpne i fullskjerm fra
+   hjemskjermen: behold `display: standalone`, `start_url`/`scope` = `./` og apple-meta-taggene fra
+   malen, og ikke lenk til sider utenfor app-mappa (da åpnes nettleseren).
 7. Test lokalt med `python3 -m http.server` fra rotmappen, legg appen i galleriet, push til `main`.
