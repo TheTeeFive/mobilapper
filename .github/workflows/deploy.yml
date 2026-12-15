@@ -26,6 +26,7 @@ jobs:
       - name: Sett versjon i service workers (så mobilen henter nye endringer)
         run: |
           find apps -name sw.js -exec sed -i "s/__VERSJON__/${GITHUB_SHA::8}/g" {} +
+          echo "${GITHUB_SHA::8}" > versjon.txt
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

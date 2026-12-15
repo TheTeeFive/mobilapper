@@ -2,7 +2,7 @@
 // du er på nett, og faller tilbake til lagret kopi når du er offline.
 const CACHE = 'synkstatus-__VERSJON__';
 const FILER = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'ikon.svg', 'ikon-192.png', 'ikon-512.png', 'apple-touch-icon.png',
-  '../../apps.json', '../../felles/supabase.js', '../../felles/oppsett.js', '../../felles/delt.js'];
+  '../../apps.json', '../../felles/supabase.js', '../../felles/oppsett.js', '../../felles/delt.js', '../../felles/oppdater.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILER)).then(() => self.skipWaiting()));

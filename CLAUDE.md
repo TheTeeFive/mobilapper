@@ -31,4 +31,5 @@ Eieren skriver norsk og er ikke nødvendigvis utvikler. Svar på norsk, enkelt.
 6. Inputfelter må ha font-size minst 16px (ellers zoomer iPhone). Appen må åpne i fullskjerm fra
    hjemskjermen: behold `display: standalone`, `start_url`/`scope` = `./` og apple-meta-taggene fra
    malen, og ikke lenk til sider utenfor app-mappa (da åpnes nettleseren).
-7. Test lokalt med `python3 -m http.server` fra rotmappen, legg appen i galleriet, push til `main`.
+7. Last `../../felles/oppdater.js` (henter ny versjon automatisk; malen gjør det allerede).
+8. Test lokalt med `python3 -m http.server` fra rotmappen, legg appen i galleriet, push til `main`.
