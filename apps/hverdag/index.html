@@ -1361,10 +1361,9 @@ const isWeekend=d=>{const w=dObj(d).getDay();return w===0||w===6};
 function splitBlock(d,m,ap='away-'){const a=awayOf(d,ap),us=users();if(us.length<2||!us.some(u=>a[u]))return'';
   return `<div class="split">${us.map(u=>{const aw=a[u],home=!aw,t=home?(m&&m.t?m.t:(ap==='away-'?'Middag':'Frokost')+' ikke valgt'):aw;
     return `<button type="button" class="sp ${home?(m&&m.t?'home':'miss'):'away'}" data-a="whoPick" data-d="${d}" data-u="${esc(u)}" data-p="${ap==='away-'?'meal-':'bf-'}" aria-label="Endre for ${esc(nm(u))}"><span class="sav" style="background:${col(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span><span class="sn">${esc(nm(u))}</span><span class="st2">${home?'<i>Hjemme</i>':'<i>Borte</i>'}<b>${esc(t)}</b></span></button>`}).join('')}</div>`}
-// Snarvei under hver dag: trykk på en person for å velge for bare den, eller tøm dagen direkte
-function quick(d,pre){const bf=pre==='bf-',ap=bf?'awaybf-':'away-',a=awayOf(d,ap),us=users(),split=us.length>1&&us.some(u=>a[u]);
-  const set=!!(items[pre+d]||items[ap+d]);
-  const who=us.length>1&&!split?us.map(u=>`<button type="button" class="qwho" data-a="whoPick" data-d="${d}" data-u="${esc(u)}" data-p="${pre}"><span class="sav" style="background:${col(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span>${esc(nm(u))}</button>`).join(''):'';
+// Snarvei under hver dag: tøm dagen direkte (personradene i splitBlock kan trykkes på når dere skal noe forskjellig)
+function quick(d,pre){const bf=pre==='bf-',ap=bf?'awaybf-':'away-';
+  const set=!!(items[pre+d]||items[ap+d]),who='';
   const clr=set?`<button type="button" class="qclr" data-a="dayClear" data-d="${d}" data-p="${pre}">${bf?'Tøm frokost':'Tøm dagen'}</button>`:'';
   return who||clr?`<div class="qrow">${who}${clr}</div>`:''}
 function bfBlock(d,inv){if(!isWeekend(d))return'';const m=items['bf-'+d],sp=splitBlock(d,m,'awaybf-');
