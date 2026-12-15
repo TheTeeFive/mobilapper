@@ -8,7 +8,7 @@ ved å sende en lenke. Alt er gratis og kjører uavhengig av AI.
 
 ## Slik fungerer det
 
-1. Hver app ligger i sin egen mappe under `apps/` (f.eks. `apps/handleliste/`).
+1. Hver app ligger i sin egen mappe under `apps/` (f.eks. `apps/hverdag/`).
 2. Når noe endres på `main`-grenen, publiserer GitHub automatisk alt til GitHub Pages
    (se fanen **Actions** i repoet). Det tar 1–2 minutter.
 3. Appen ligger da på `https://<brukernavn>.github.io/mobilapper/apps/<appnavn>/`.
@@ -40,8 +40,9 @@ Appen får da eget ikon og åpner i fullskjerm, akkurat som en vanlig app.
 Send lenken til appen. Mottakeren åpner den og kan installere den på samme måte.
 
 Vanligvis har hver person sine **egne data** på sin egen telefon. Apper som skal
-deles live (som Handleliste) bruker en gratis Supabase-database: med «Gjør lista
-felles» får alle med lenken den samme lista, og endringer vises med en gang.
+deles live (som Hverdag) bruker en gratis Supabase-database: med «Inviter» får alle
+med lenken de samme dataene, og endringer vises med en gang. Appen **Synkstatus**
+viser om synkingen virker.
 Oppsettet står i [felles/SUPABASE.md](felles/SUPABASE.md).
 
 ## Om data og sikkerhet

@@ -1,7 +1,7 @@
 # Felles data med Supabase (gratis)
 
 Appene lagrer vanligvis alt på telefonen. For apper der flere skal se de samme
-dataene live (som en felles handleliste), brukes en gratis Supabase-database.
+dataene live (som Hverdag), brukes en gratis Supabase-database.
 Én database holder for alle appene dine.
 
 ## Oppsett (én gang, ca. 5 minutter)
@@ -32,4 +32,5 @@ databasepassordet skal aldri inn i koden.
 `Delt.koble(app, id, vedEndring, vedStatus)` → `{ hent, lagre, koblefra }`.
 Data lagres i tabellen `delt_data` via funksjonene `hent_data`/`lagre_data`,
 og endringer sendes live med Supabase Realtime Broadcast på kanalen `<app>:<id>`.
-Se `apps/handleliste/app.js` for et eksempel med fletting av samtidige endringer.
+For apper laget som Claude-artefakter finnes `felles/rom-db.js`, som gir dem
+`window.claude.use('db')` lagret i Supabase (se Hverdag).
