@@ -5,5 +5,8 @@
   {"id": 4, "dato": "2026-12-15", "app": "alle", "tekst": "Varsel øverst når en ny versjon er klar, med hva som er endret."},
   {"id": 5, "dato": "2026-12-15", "app": "hverdag", "tekst": "Mindre toppfelt: Inviter, Fokus, Last inn på nytt og Logg ut ligger nå i menyen bak bokstaven din øverst til høyre."},
   {"id": 6, "dato": "2026-12-15", "app": "hverdag", "tekst": "Middag per person: når du velger middag, kan du velge hvem det gjelder. Da kan én spise ute mens den andre lager mat hjemme."},
-  {"id": 7, "dato": "2026-12-15", "app": "hverdag", "tekst": "10 middager med ingredienser er lagt inn under Mat → Middager. Endre ingrediensene som dere vil."}
+  {"id": 7, "dato": "2026-12-15", "app": "hverdag", "tekst": "10 middager med ingredienser er lagt inn under Mat → Middager. Endre ingrediensene som dere vil."},
+  {"id": 8, "dato": "2026-12-15", "app": "hverdag", "tekst": "Frokost i helgene: velg frokost for lørdag og søndag i Ukemenyen. Ingrediensene havner på handlelista. 5 frokoster er lagt inn."},
+  {"id": 9, "dato": "2026-12-15", "app": "hverdag", "tekst": "Husholdning i handlelista: hurtigknapper for bossposer, toalettpapir og mer, sortert under Husholdning."},
+  {"id": 10, "dato": "2026-12-15", "app": "hverdag", "tekst": "Ny og penere meny bak bokstaven din øverst til høyre."}
 ]
