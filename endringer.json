@@ -11,5 +11,6 @@
   {"id": 10, "dato": "2026-12-15", "app": "hverdag", "tekst": "Ny og penere meny bak bokstaven din øverst til høyre."},
   {"id": 11, "dato": "2026-12-15", "app": "hverdag", "tekst": "Spiser begge ute, trenger dere ikke velge middag. Er én borte, kan middagen bare velges for den som er hjemme."},
   {"id": 12, "dato": "2026-12-15", "app": "hverdag", "tekst": "Tydelig oversikt per person i Ukemenyen når dere har forskjellige middagsplaner."},
-  {"id": 13, "dato": "2026-12-15", "app": "hverdag", "tekst": "Frokost i helgene har nå også «Hvem gjelder det?», med samme oversikt per person som middag."}
+  {"id": 13, "dato": "2026-12-15", "app": "hverdag", "tekst": "Frokost i helgene har nå også «Hvem gjelder det?», med samme oversikt per person som middag."},
+  {"id": 14, "dato": "2026-12-15", "app": "hverdag", "tekst": "Kalender: velg kategori med egen farge (Date, Fest, Venner, Aktivitet og flere), og se helligdager og høytider. Røde dager er markert i rødt."}
 ]
