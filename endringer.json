@@ -94,5 +94,11 @@
     "dato": "2026-12-15",
     "app": "hverdag",
     "tekst": "Middag og frokost fjernes automatisk når ingen spiser hjemme, og ingrediensene forsvinner fra handlelista."
+  },
+  {
+    "id": 17,
+    "dato": "2026-12-15",
+    "app": "hverdag",
+    "tekst": "«Hva er nytt» er fjernet fra menyen. Når en ny versjon er klar, får menyknappen en rød prikk og «Last inn på nytt» blir merket."
   }
 ]

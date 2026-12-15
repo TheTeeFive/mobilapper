@@ -4,6 +4,8 @@
 //   vises et varsel øverst med hva som er nytt og en knapp for å oppdatere.
 // - endringer.json (rot) er endringsloggen. Varselet viser det nyeste punktet.
 //   Et element med data-nytt åpner hele loggen, og data-reload laster inn på nytt.
+//   Når ny versjon finnes, får <html> klassen ny-versjon-klar: rød prikk på
+//   [data-meny] og «Ny versjon»-merke på [data-reload].
 // - Appens id leses fra <html data-app="...">. Dataene påvirkes ikke.
 (function () {
   const BASE = new URL('../../', document.currentScript.src).href;
@@ -31,7 +33,12 @@
     #nytt-panel small{opacity:.65}
     #ny-versjon button,#nytt-panel button{border:0;border-radius:12px;min-height:40px;padding:0 14px;font:700 15px system-ui,sans-serif;background:#fff;color:#0f172a}
     #nytt-panel button{width:100%}
-    #nytt-bakgrunn{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.45)}`;
+    #nytt-bakgrunn{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.45)}
+    .ny-versjon-klar [data-meny]{position:relative}
+    .ny-versjon-klar [data-meny]::after{content:"";position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#e5383b;box-shadow:0 0 0 2px #fff;animation:nyPuls 1.6s ease-in-out infinite}
+    .ny-versjon-klar [data-reload]{background:rgba(229,56,59,.12)!important}
+    .ny-versjon-klar [data-reload]::after{content:"Ny";margin-left:auto;padding:3px 9px;border-radius:999px;background:#e5383b;color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
+    @keyframes nyPuls{50%{transform:scale(1.25)}}`;
   document.head.appendChild(stil);
 
   function lukkPanel() { for (const id of ['nytt-panel', 'nytt-bakgrunn']) document.getElementById(id)?.remove(); }
@@ -45,6 +52,7 @@
   }
 
   async function visVarsel() {
+    document.documentElement.classList.add('ny-versjon-klar'); // prikk på menyknappen og «Last inn på nytt»
     if (document.getElementById('ny-versjon')) return;
     const sett = +localStorage.getItem(SETT) || 0;
     const nye = (await endringer()).filter((e) => e.id > sett);
