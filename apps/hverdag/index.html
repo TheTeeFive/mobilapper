@@ -392,6 +392,19 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 #fab[hidden]{display:none}
 #fab{bottom:calc(var(--navh,0px) + 20px)}
 </style>
+<style>
+.cdrow{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px 4px;scrollbar-width:none}
+.cdrow::-webkit-scrollbar{display:none}
+.cd{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 14px 6px 8px;border-radius:999px;background:var(--card);color:var(--ink);box-shadow:0 2px 10px light-dark(rgba(75,35,70,.08),rgba(0,0,0,.3));font-weight:400;text-align:start}
+.cd .ci{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:var(--soft);flex:none}
+.cd b{display:block;font-size:15px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}.cd small{display:block;font-size:12px;color:var(--mut);font-weight:700;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd.now{background:var(--acc);color:#fff}.cd.now small{color:#fff}.cd.now .ci{background:rgba(255,255,255,.25)}
+.cd.add{padding:6px 14px;color:var(--pri);font-weight:800;border:2px dashed var(--line);background:transparent;box-shadow:none}
+.icpick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.icpick button{font-size:22px;min-height:48px;padding:0;background:var(--soft)}
+.icpick button[aria-pressed=true]{background:var(--acc)}
+#cdSheet label{display:block;font-size:14px;font-weight:800;color:var(--mut);margin:14px 0 6px}
+</style>
+<div class="cdrow" id="cdRow"></div>
 <div class="card cal">
 <div class="calh"><button data-a="calPrev" aria-label="Forrige">‹</button><h2 id="calTitle"></h2><button data-a="calNext" aria-label="Neste">›</button></div>
 <div class="vsw"><button data-a="calView" data-v="w" id="vW">Uke</button><button data-a="calView" data-v="m" id="vM">Måned</button><button data-a="calToday">I dag</button></div>
@@ -708,6 +721,14 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <div style="display:flex;gap:8px;margin-top:18px"><button type="button" data-a="recDel" id="recDel" style="background:transparent;color:var(--acc)" hidden>Slett</button><button class="pri" style="flex:1;min-height:52px;font-size:17px">Lagre</button></div>
 </form>
 <div id="meMenu" hidden role="menu"><div class="mhead"><span class="mav" id="meAv"></span><div><b id="meName"></b><small>Logget inn</small></div></div><button data-rom-del hidden role="menuitem" style="--c:var(--acc)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg></i>Inviter en til</button><button data-tab="fokus" id="meFokus" role="menuitem" style="--c:#1f9d8a"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></i>Fokus-timer</button><button data-reload role="menuitem" style="--c:var(--warn)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></i>Last inn på nytt</button><button data-nytt role="menuitem" style="--c:#9b4dca"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg></i>Hva er nytt</button><button data-a="logout" class="out" role="menuitem" style="--c:#d1343a"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg></i>Logg ut</button></div>
+<div class="sback" id="cdBack" hidden data-a="cdClose"></div>
+<form class="sheet" id="cdSheet" hidden role="dialog" aria-labelledby="cdHead"><div class="grab"></div>
+<h2><span id="cdHead">Ny nedtelling</span><button type="button" class="x" data-a="cdClose" aria-label="Lukk">×</button></h2>
+<input id="cdT" placeholder="Hva teller dere ned til? F.eks. Ferie i Spania" autocomplete="off" aria-label="Hva gjelder det">
+<label for="cdD">Dato</label><input id="cdD" type="date" aria-label="Dato">
+<label>Ikon</label><div class="icpick" id="cdIc"></div>
+<div style="display:flex;gap:8px;margin-top:18px"><button type="button" data-a="cdDel" id="cdDel" style="background:transparent;color:var(--acc)" hidden>Slett</button><button class="pri" style="flex:1;min-height:52px;font-size:17px">Lagre</button></div>
+</form>
 <div id="toast" hidden role="status"><span id="toastT"></span><button data-a="undo" id="undoB">Angre</button></div>
 
 <script>
@@ -871,6 +892,7 @@ function drawCal(){
   const later=Object.values(plan).filter(e=>!e.rep&&e.d>t&&e.d<=addDays(t,120)&&e.d!==selDay).sort((a,b)=>a.d.localeCompare(b.d)||(a.tm||'').localeCompare(b.tm||'')).slice(0,15);
   let last='';$('#lLater').innerHTML=later.length?later.map(e=>{const h=e.d!==last?`<div class="lh">${esc(longDate(e.d))}</div>`:'';last=e.d;return h+evRow(e,e.d,true)}).join(''):'<p class="meta" style="margin:0">Ingen avtaler lenger fram ennå. Trykk på en dag i kalenderen og så på + for å legge inn.</p>';
   $('#fab').hidden=$('#p-uka').hidden||isAdmin();
+  drawCd();
 }
 // Avtale-arket
 function fillTime(tm){const[h,m]=(tm||'').split(':');
@@ -1523,6 +1545,21 @@ function timerDone(sound){clearInterval(tick);tick=0;if(sound)beep();
   mode=mode==='w'?'p':'w';total=left=(mode==='w'?preset.w:preset.p)*60;drawT()}
 function timerReset(){clearInterval(tick);tick=0;mode='w';total=left=preset.w*60;drawT()}
 
+// ---------- Nedtelling ----------
+const CDI=['🎉','✈️','🏖️','🎄','🎂','💍','❤️','⛷️','🎓','🏠','🎁','⭐'];
+let cdId=null,cdIcon=CDI[0];
+const daysTo=d=>dd(day(),d);
+function drawCd(){const cs=all('cd').filter(c=>daysTo(c.d)>=0).sort((a,b)=>a.d.localeCompare(b.d));
+  $('#cdRow').innerHTML=cs.map(c=>{const n=daysTo(c.d);return `<button class="cd${n===0?' now':''}" data-a="cdEdit" data-id="${esc(c.id)}"><span class="ci">${esc(c.ic||'⭐')}</span><span><b>${n===0?'I dag!':n===1?'1 dag':n+' dager'}</b><small>${esc(c.t)}</small></span></button>`}).join('')+`<button class="cd add" data-a="cdNew">+ Nedtelling</button>`}
+function drawCdIc(){$('#cdIc').innerHTML=CDI.map(i=>`<button type="button" data-a="cdIc" data-v="${i}" aria-pressed="${i===cdIcon}">${i}</button>`).join('')}
+function openCd(c){cdId=c?c.id:null;cdIcon=c?c.ic||CDI[0]:CDI[0];$('#cdHead').textContent=c?'Endre nedtelling':'Ny nedtelling';$('#cdT').value=c?c.t:'';$('#cdD').value=c?c.d:addDays(day(),30);$('#cdD').min=day();$('#cdDel').hidden=!c;drawCdIc();$('#cdSheet').hidden=false;$('#cdBack').hidden=false;if(!c)setTimeout(()=>$('#cdT').focus(),50)}
+function closeCd(){$('#cdSheet').hidden=true;$('#cdBack').hidden=true;cdId=null}
+$('#cdSheet').addEventListener('submit',e=>{e.preventDefault();const t=$('#cdT').value.trim(),d=$('#cdD').value;if(!t){$('#cdT').focus();return}if(!d){$('#cdD').focus();return}
+  put({...(cdId&&items[cdId]||{id:nid(),k:'cd',c:Date.now()}),t,d,ic:cdIcon});closeCd();const n=daysTo(d);toast(n===0?'«'+t+'» er i dag!':n+(n===1?' dag':' dager')+' til «'+t+'»',null)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+  if(a==='cdNew')openCd(null);else if(a==='cdEdit'&&items[b.dataset.id])openCd(items[b.dataset.id]);else if(a==='cdClose')closeCd();
+  else if(a==='cdIc'){cdIcon=b.dataset.v;drawCdIc()}
+  else if(a==='cdDel'&&cdId&&items[cdId]){const c=items[cdId];closeCd();tx('«'+c.t+'» er slettet',()=>del(c.id))}});
 render();drawT();
 if(window.claude)document.querySelectorAll('[data-rom-del]').forEach(b=>b.hidden=false);
 document.addEventListener('click',e=>{const m=$('#meMenu');if(e.target.closest('[data-meny]')){m.hidden=!m.hidden;return}
