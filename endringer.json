@@ -106,5 +106,11 @@
     "dato": "2026-12-15",
     "app": "hverdag",
     "tekst": "Synkstatus er nå en liten sky ved forbokstaven. Grønn prikk betyr delt og synkronisert. Trykk på skyen for å se detaljer."
+  },
+  {
+    "id": 19,
+    "dato": "2026-12-15",
+    "app": "hverdag",
+    "tekst": "Ukemeny: trykk rett på Tim eller Karoline under en dag for å velge for bare den personen, og «Tøm dagen» ligger rett under dagen."
   }
 ]
