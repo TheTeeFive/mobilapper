@@ -100,5 +100,11 @@
     "dato": "2026-12-15",
     "app": "hverdag",
     "tekst": "«Hva er nytt» er fjernet fra menyen. Når en ny versjon er klar, får menyknappen en rød prikk og «Last inn på nytt» blir merket."
+  },
+  {
+    "id": 18,
+    "dato": "2026-12-15",
+    "app": "hverdag",
+    "tekst": "Synkstatus er nå en liten sky ved forbokstaven. Grønn prikk betyr delt og synkronisert. Trykk på skyen for å se detaljer."
   }
 ]
