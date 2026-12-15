@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Handleliste</title>
+  <meta name="theme-color" content="#16a34a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Handleliste">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    form { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    form button { flex: none; }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; }
+    li {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: var(--kort); border: 1px solid var(--kant); border-radius: 0.75rem; padding: 0.4rem 0.4rem 0.4rem 0.9rem;
+    }
+    li label { flex: 1; display: flex; align-items: center; gap: 0.75rem; padding: 0.4rem 0; cursor: pointer; }
+    li input { width: 1.4rem; height: 1.4rem; accent-color: var(--farge); }
+    li.ferdig span { text-decoration: line-through; color: var(--dempet); }
+    li .slett { background: transparent; color: var(--dempet); padding: 0.5rem 0.75rem; font-size: 1.2rem; }
+    .verktoy { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1.25rem; }
+    .tom { color: var(--dempet); text-align: center; padding: 2rem 0; }
+    .banner { background: var(--kort); border: 2px solid var(--farge); border-radius: 0.75rem; padding: 1rem; margin-bottom: 1rem; }
+    .banner .verktoy { margin-top: 0.75rem; }
+    .melding { color: var(--dempet); min-height: 1.5em; margin-top: 0.75rem; }
+  </style>
+</head>
+<body>
+  <header><h1>🛒 Handleliste</h1></header>
+  <main>
+    <div id="import" class="banner" hidden>
+      <strong>Noen har delt en liste med deg</strong>
+      <p id="import-tekst"></p>
+      <div class="verktoy">
+        <button id="import-ja">Legg til i min liste</button>
+        <button id="import-nei" class="sekundar">Nei takk</button>
+      </div>
+    </div>
+    <form id="ny">
+      <input id="vare" type="text" placeholder="Hva trenger du?" autocomplete="off" enterkeyhint="done">
+      <button>Legg til</button>
+    </form>
+    <ul id="liste"></ul>
+    <p id="tom" class="tom">Lista er tom. Legg til noe over.</p>
+    <div class="verktoy">
+      <button id="del" class="sekundar">Del lista</button>
+      <button id="rydd" class="sekundar">Fjern avkryssede</button>
+    </div>
+    <p id="melding" class="melding" role="status"></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
