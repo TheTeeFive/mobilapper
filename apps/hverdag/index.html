@@ -1020,7 +1020,9 @@ function streak(log){const set=new Set(log);let i=set.has(day())?0:1,n=0;while(s
 const busy=el=>{const a=document.activeElement;return el.contains(a)&&(a.tagName==='INPUT'||a.tagName==='SELECT')};
 
 // ---------- Tegning ----------
-function render(){
+// Spiser ingen hjemme, skal det ikke ligge noen middag/frokost på dagen (og ingenting på handlelista for den)
+function clearAwayMeals(){let n=0;for(let i=0;i<7;i++){const d=day(i);for(const[pre,ap]of[['meal-','away-'],['bf-','awaybf-']]){const m=items[pre+d];if(m&&(m.t||m.out)&&!m.made&&allAway(d,ap)){if(!n)batching++;n++;setMeal(d,{},pre)}}}if(n)batching--;return n}
+function render(){if(!batching&&ready&&clearAwayMeals())return render();
   const now=new Date();
   {const hd=holidaysOn(day());$('#date').textContent=cap(WD[now.getDay()])+' '+now.getDate()+'. '+MO[now.getMonth()]+(hd.length?' · '+hd.map(h=>h.t).join(', '):'')}
   const todos=all('todo'),habs=all('habit'),shop=all('shop'),need=needs(),inv=invBy(),invs=Object.values(inv);
@@ -1220,7 +1222,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.a==='pickOut'&&pickDay){const d=pickDay,pf=pickFor,v=b.dataset.v,pp=pickPre,ap=AP(),hva=pp==='bf-'?'frokost':'middag';closePick();batching++;
     if(v==='Hjemme'){setAway(d,pf,null,ap);batching--;render();pickDay=d;pickPre=pp;$('#pickSheet').hidden=false;$('#pickBack').hidden=false;drawPickWho();drawPick();toast(nm(pf)+' spiser hjemme. Velg '+hva+'.',null);return}
     if(pf==='ab'){if(v==='Rester'){setMeal(d,{t:v,out:v},pp);setAway(d,null,null,ap)}else{const w={};users().forEach(u=>w[u]=v);put({id:ap+d,k:'away',d,w});setMeal(d,{},pp)}}
-    else{setAway(d,pf,v,ap);const m=items[pp+d];if(m&&m.out)setMeal(d,{},pp)}
+    else{setAway(d,pf,v,ap);const m=items[pp+d];if(m&&(m.out||allAway(d,ap)))setMeal(d,{},pp)}
     batching--;render();if(pf!=='ab')toast(nm(pf)+': '+v.toLowerCase()+(allAway(d,ap)?'. Ingen spiser hjemme.':'. Velg '+hva+' for den som er hjemme.'),null);return}
   if(b.dataset.a==='pickClear'&&pickDay&&pickPre==='bf-'){const d=pickDay;closePick();if(items['bf-'+d]||items['awaybf-'+d])tx('Frokosten er fjernet',()=>{setMeal(d,{},'bf-');setAway(d,null,null,'awaybf-')});return}
   if(b.dataset.a==='pickClear'&&pickDay){const d=pickDay,old=items['meal-'+d];closePick();if(old||items['away-'+d])tx('Dagen er tømt',()=>{setMeal(d,{});setAway(d,null)});return}
