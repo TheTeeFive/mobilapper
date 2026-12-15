@@ -3,6 +3,6 @@
 // Den publiserbare nøkkelen er laget for å ligge åpent i nettsider; den gir bare
 // tilgang til funksjonene i felles/supabase-oppsett.sql.
 window.DELT_OPPSETT = {
-  url: '',      // f.eks. 'https://abcdefgh.supabase.co'
-  noekkel: '',  // f.eks. 'sb_publishable_...'
+  url: 'https://wqtjxgcxglqobmzpinrn.supabase.co',
+  noekkel: 'sb_publishable_hYWYr4IROmVLkxnBKpMt4g_5iEi2wrQ',
 };
