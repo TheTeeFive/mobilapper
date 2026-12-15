@@ -39,9 +39,7 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 </head>
 <body>
 <style>
-header{background:var(--band);color:#fff;padding:24px 0 0;position:relative;overflow:hidden}
-header::after{content:"";position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:var(--acc);opacity:.22}
-header::before{content:"";position:absolute;right:70px;top:40px;width:90px;height:90px;border-radius:50%;background:var(--sun);opacity:.25}
+header{background:linear-gradient(135deg,#6d2f66 0%,#c2417a 55%,#ff7a59 100%);color:#fff;padding:24px 0 18px;position:relative;overflow:hidden;border-radius:0 0 34px 34px}
 header .wrap{position:relative;z-index:1}
 header h1{font-size:clamp(34px,6vw,50px);line-height:1.05;margin:0;font-weight:900;display:flex;align-items:center;gap:10px}
 header h1 svg{width:.9em;height:.9em;flex:none}
@@ -60,8 +58,8 @@ nav{gap:2px;padding:8px 0 6px;margin:0 -8px}
 nav button{flex:1;flex-direction:column;gap:3px;font-size:12px;min-height:56px;padding:4px 2px;border-radius:16px;justify-content:center;color:var(--mut);opacity:1}
 nav button[aria-selected=true]{background:var(--soft);color:var(--pri)}
 .stats{display:none!important}
-header{padding:16px 0 14px}
-.date{margin:2px 0 10px}
+header{padding:18px 0 18px}
+.date{margin:0}
 .stats{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .stat{flex:none}
 }
@@ -69,7 +67,7 @@ header{padding:16px 0 14px}
 .corner{display:flex;align-items:center;gap:6px}
 #syncIc{position:relative;width:34px;min-height:34px;height:34px;padding:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:#fff;opacity:.85}
 #syncIc svg{width:20px;height:20px}
-#syncIc::after{content:"";position:absolute;right:3px;bottom:5px;width:9px;height:9px;border-radius:50%;background:#5fd3b8;box-shadow:0 0 0 2px var(--band)}
+#syncIc::after{content:"";position:absolute;right:3px;bottom:5px;width:9px;height:9px;border-radius:50%;background:#5fd3b8;box-shadow:0 0 0 2px #8e3576}
 #syncIc[data-s=synk]::after{background:var(--sun);animation:synkPuls 1s ease-in-out infinite}
 #syncIc[data-s=lokal]::after{background:#bba7b5}
 #syncIc[data-s=feil]::after{background:#ff7a59}
@@ -78,8 +76,9 @@ header{padding:16px 0 14px}
 </style>
 <header>
 <div class="wrap">
-<div class="hline"><div><h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 18s-3-1.8-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8C15 16.2 12 18 12 18z" fill="var(--acc)" stroke="none"/></svg>Hverdag</h1>
-<p class="date" id="date"></p></div><div class="hright"><div class="corner"><span id="status">Lagres på denne enheten</span><button id="syncIc" type="button" data-s="lokal" aria-label="Lagres på denne enheten" title="Lagres på denne enheten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18z"/></svg></button><span class="me" id="meBox"></span></div><div class="bubs" id="bubs"></div></div></div>
+<div class="hline"><h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 18s-3-1.8-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8C15 16.2 12 18 12 18z" fill="var(--acc)" stroke="none"/></svg>Hverdag</h1><div class="corner"><span id="status">Lagres på denne enheten</span><button id="syncIc" type="button" data-s="lokal" aria-label="Lagres på denne enheten" title="Lagres på denne enheten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18z"/></svg></button><span class="me" id="meBox"></span></div></div>
+<div class="hsub"><p class="date" id="date"></p><span class="wkl" id="wk"></span></div>
+<div class="bubs" id="bubs"></div>
 <div class="stats" id="stats"></div>
 </div>
 </header>
@@ -282,15 +281,15 @@ nav button.miss::after{content:"";position:absolute;top:6px;left:calc(50% + 8px)
 .shapes.sm{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .shapes.sm .shp{padding:6px}.shapes.sm .n{font-size:24px}.shapes.sm .k{font-size:11px}.shapes.sm .s{font-size:10px}
 .hline{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.hline>div:first-child{min-width:0;flex:1}.hline .date{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bubs{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
-.bub{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800;white-space:nowrap;min-height:28px;display:inline-flex;align-items:center;gap:8px}
-.bub.pts{gap:8px;font-size:12px;padding:4px 10px}
-.bub.pts span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.bub.pts i{width:9px;height:9px;border-radius:50%}
-.bub.pts b{font-weight:900}
-.wkl{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:rgba(255,255,255,.8);padding-right:4px}
+.hline h1{min-width:0}
+.hsub{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:4px 0 14px;font-size:16px}
+.hsub .date{margin:0;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.wkl{font-weight:800;opacity:.92;white-space:nowrap;flex:none}
+.bubs{display:flex;flex-wrap:wrap;gap:8px}
+.bub{background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:0 13px;font-size:14px;font-weight:800;white-space:nowrap;min-height:34px;display:inline-flex;align-items:center;gap:7px}
+.bub i{width:9px;height:9px;border-radius:50%}.bub b{font-weight:900}
 body.adm .bubs{display:none}
-@media(max-width:400px){header h1{font-size:30px}.hline .date{font-size:15px}.bub{font-size:12px;padding:3px 9px}}
+@media(max-width:400px){header h1{font-size:30px}.hsub{font-size:15px}}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pill{background:rgba(255,255,255,.1);color:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:800}
 .scroll-hint{align-self:center;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;min-height:40px;padding:0 18px;font-size:14px;margin-top:auto}
@@ -1448,7 +1447,8 @@ function drawDash(habs,need,shop,invs){
   const hi=(h<10?'God morgen':h<17?'Hei':h<22?'God kveld':'God natt')+(me?', '+nm(me):'')+'!';
   const txt=!t2?'Legg inn mål og vaskeoppgaver, så fylles ringen.':done===t2?'Alt er gjort i dag. Godt jobbet!':`${done} av ${t2} mål og oppgaver er gjort i dag.`;
   const HP=['#eaa8de','#ff9b7f','#f5b83d','#5fd3b8','#c98cff'],hc=u=>HP[Math.max(0,us.indexOf(u))%HP.length];
-  $('#bubs').innerHTML=`<span class="wkl"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Uke ${isoWeek(wd[0])}</span><button class="bub pts" data-tab="poeng">${us.map(u=>`<span><i style="background:${hc(u)}"></i>${esc(nm(u).length>8?nm(u).slice(0,7)+'.':nm(u))} <b>${ws[u]}</b></span>`).join('')}</button>`;
+  $('#wk').textContent='Uke '+isoWeek(wd[0]);
+  $('#bubs').innerHTML=us.map(u=>`<button class="bub" data-tab="poeng"><i style="background:${hc(u)}"></i>${esc(nm(u).length>10?nm(u).slice(0,9)+'.':nm(u))} <b>${ws[u]}</b></button>`).join('');
   const lanes=us.map(u=>`<div class="lane"><span class="av" style="background:${hc(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span><span><span style="font-weight:800">${esc(nm(u))}</span>${lead===u?'<span class="cr">Leder</span>':''}<span class="tr" style="display:block;margin-top:4px"><i style="width:${100*ws[u]/mx}%;background:${hc(u)}"></i></span></span><b>${ws[u]}</b></div>`).join('');
   const now=String(h).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0'),ev=eventsOn(day()),evT=eventsOn(day(1));
   const nx=ev.find(e=>e.tm&&e.tm>=now)||ev.find(e=>!e.tm);

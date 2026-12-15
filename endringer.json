@@ -112,5 +112,11 @@
     "dato": "2026-12-15",
     "app": "hverdag",
     "tekst": "Ukemeny: når dere skal noe forskjellig, kan du trykke rett på navnet ditt for å endre. «Tøm dagen» ligger rett under dagen."
+  },
+  {
+    "id": 20,
+    "dato": "2026-12-15",
+    "app": "hverdag",
+    "tekst": "Nytt toppfelt med fargeovergang: dato og uke på én linje, og poengene til hver av dere under."
   }
 ]
