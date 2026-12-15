@@ -33,9 +33,18 @@
 
   // ----- Rom: bli med via lenke, eller lag et nytt -----
   let rom = localStorage.getItem(ROM_NOKKEL);
-  const treff = location.hash.match(/^#rom=([\w-]{20,})$/);
+  let kilde = location.hash;
+  // Appen lagt på hjemskjermen har egen lagring og ingen adressefelt. Første gang
+  // spør vi derfor om en invitasjons- eller importlenke som kan limes inn.
+  const frittstaende = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  if (!rom && !kilde && frittstaende) {
+    const svar = prompt('Har du fått en invitasjonslenke (eller importlenke) til ' + (document.title || 'appen') + '? Lim den inn her. Trykk Avbryt for å starte en helt ny.');
+    const h = svar && svar.trim().match(/#(rom|import)=[\w-]+/);
+    if (h) kilde = h[0];
+  }
+  const treff = kilde.match(/^#rom=([\w-]{20,})$/);
+  if (/^#(rom|import)=/.test(location.hash)) history.replaceState(null, '', location.pathname);
   if (treff) {
-    history.replaceState(null, '', location.pathname);
     if (treff[1] !== rom) {
       const ok = !rom || confirm('Vil du bli med i den felles appen? Det som ligger på denne telefonen nå, byttes ut med det dere deler.');
       if (ok) { tomLokaleData(); rom = treff[1]; localStorage.setItem(ROM_NOKKEL, rom); }
@@ -45,9 +54,8 @@
 
   // Engangsimport av gamle data: #import=<base64url av [[sti, verdi], ...]>
   let importer = null;
-  const imp = location.hash.match(/^#import=([\w-]+)$/);
+  const imp = kilde.match(/^#import=([\w-]+)$/);
   if (imp) {
-    history.replaceState(null, '', location.pathname);
     try {
       const b64 = imp[1].replace(/-/g, '+').replace(/_/g, '/');
       const tekst = new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)));
