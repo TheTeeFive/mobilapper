@@ -739,6 +739,21 @@ async function hashPw(pw,salt){const enc=new TextEncoder(),k=await crypto.subtle
 async function setPw(u,pw,extra={}){const salt=nid()+nid(),hash=await hashPw(pw,salt);put({...uDoc(u),salt,hash,...extra});return hash}
 // Første gang: lager brukerne ut fra navnene dere hadde, pluss admin/admin
 let seeding=false;
+// Startpakke med middager (legges inn én gang, og bare de som ikke finnes fra før)
+const REC_SEED=[
+ ['Taco','400 g kjøttdeig, 1 pose tacokrydder, 1 pk tortilla, 1 stk paprika, 1 stk agurk, 2 stk tomat, 1 stk isbergsalat, 150 g revet ost, 1 beger rømme, 1 glass salsa, 1 boks mais'],
+ ['Burger','400 g kjøttdeig, 4 stk hamburgerbrød, 4 skive ost, 1 stk tomat, 1 stk isbergsalat, 1 stk rødløk, 1 flaske hamburgerdressing, 500 g pommes frites'],
+ ['Pizza','500 g hvetemel, 1 pk gjær, 2 ss olivenolje, 1 glass pizzasaus, 200 g revet ost, 150 g skinke, 1 stk paprika, 100 g sjampinjong'],
+ ['Spaghetti bolognese','400 g kjøttdeig, 300 g spagetti, 1 boks hakkede tomater, 1 stk løk, 2 fedd hvitløk, 2 ss tomatpuré, 1 stk gulrot, 50 g parmesan'],
+ ['Laks med poteter og brokkoli','400 g laks, 600 g potet, 1 stk brokkoli, 50 g smør, 1 stk sitron'],
+ ['Kyllingwok','400 g kyllingfilet, 1 pose wokgrønnsaker, 250 g nudler, 3 ss soyasaus, 2 ss sweet chili, 1 fedd hvitløk'],
+ ['Kjøttkaker i brun saus','500 g kjøttdeig, 1 stk egg, 600 g potet, 1 pose brun saus, 1 pose ertestuing, 1 glass tyttebærsyltetøy'],
+ ['Kylling tikka masala','400 g kyllingfilet, 1 glass tikka masala saus, 200 g ris, 1 stk løk, 1 pk naan'],
+ ['Fiskekaker med poteter og gulrøtter','1 pk fiskekaker, 600 g potet, 300 g gulrøtter, 1 stk løk, 50 g smør'],
+ ['Lasagne','400 g kjøttdeig, 1 pk lasagneplater, 1 boks hakkede tomater, 1 stk løk, 5 dl melk, 2 ss hvetemel, 30 g smør, 150 g revet ost']];
+function seedRec(){if(items['cfg-recseed1'])return;const have=new Set(all('rec').map(r=>r.key));batching++;
+  REC_SEED.forEach(([t,g])=>{if(!have.has(key(t)))put({id:'rec-seed-'+key(t).replace(/[^a-zæøå0-9]+/g,'-'),k:'rec',t,key:key(t),g})});
+  put({id:'cfg-recseed1',k:'cfg',c:Date.now()});batching--;render()}
 async function seed(){if(seeding||all('user').length)return;seeding=true;
   let n=names;try{if(pdb){const sn=await pdb.doc('household/names').get();if(sn.exists)n={...n,...sn.data()}}}catch(e){}
   if(all('user').length)return;
@@ -891,7 +906,7 @@ function autoMake(){
       if(!cached&&pending.size){for(const p of pending){(items[p]?d.doc(base+p).set(items[p]):d.doc(base+p).delete()).catch(()=>{})}pending.clear()}
       db=d;items=n;cache();render();
       status(cached?'Synker…':'Delt og synkronisert');
-      if(!cached){ready=true;seed();autoMake();if(!migrated){migrated=true;migrate(d,uid)}}
+      if(!cached){ready=true;seed();seedRec();autoMake();if(!migrated){migrated=true;migrate(d,uid)}}
     },()=>local());
   }catch(e){local()}
 })();
@@ -902,7 +917,7 @@ async function migrate(d,uid){try{
   for(let v of docs){if(!items[v.id]){if(v.k==='habit'){v={...v,logs:{a:v.log||[]}};delete v.log}put(v)}d.doc('data/users/'+uid+'/'+v.id).delete().catch(()=>{})}
   batching--;render();toast('Det du hadde lagt inn, er flyttet over til den felles appen',null);
 }catch(e){batching=0}}
-function local(){status('Lagres på denne enheten');$('#shareHint').textContent='Ukeplanen deles når dere begge er logget inn og har tilgang til appen. Nå lagres den bare på denne enheten.';ready=true;seed();autoMake()}
+function local(){seedRec();status('Lagres på denne enheten');$('#shareHint').textContent='Ukeplanen deles når dere begge er logget inn og har tilgang til appen. Nå lagres den bare på denne enheten.';ready=true;seed();autoMake()}
 setTimeout(()=>{if(!ready&&!db)local()},12000);
 
 // ---------- Faner ----------
