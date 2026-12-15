@@ -118,5 +118,11 @@
     "dato": "2026-12-15",
     "app": "hverdag",
     "tekst": "Nytt toppfelt med fargeovergang: dato og uke på én linje, og poengene til hver av dere under."
+  },
+  {
+    "id": 21,
+    "dato": "2026-12-16",
+    "app": "hverdag",
+    "tekst": "I dag-fanen: toppfeltet og oversikten under henger nå sammen i én fargeovergang, med de koselige sirklene i bakgrunnen."
   }
 ]
