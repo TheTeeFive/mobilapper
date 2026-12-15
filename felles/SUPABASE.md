@@ -1,0 +1,35 @@
+# Felles data med Supabase (gratis)
+
+Appene lagrer vanligvis alt på telefonen. For apper der flere skal se de samme
+dataene live (som en felles handleliste), brukes en gratis Supabase-database.
+Én database holder for alle appene dine.
+
+## Oppsett (én gang, ca. 5 minutter)
+
+1. Gå til https://supabase.com/dashboard/sign-up og logg inn med GitHub.
+2. Trykk **New project**. Navn: `mobilapper`. Lag et databasepassord (lagre det et sted,
+   du trenger det sjelden). Region: **Stockholm** eller **Frankfurt**. Trykk **Create**.
+3. Når prosjektet er klart: åpne **SQL Editor** i menyen, lim inn hele innholdet i
+   `felles/supabase-oppsett.sql` og trykk **Run**. Det skal stå «Success».
+4. Finn to verdier og fyll dem inn i `felles/oppsett.js` (eller send dem til Claude):
+   - **Project URL** (ser ut som `https://abcdefgh.supabase.co`): Project Settings → Data API
+   - **Publishable key** (starter med `sb_publishable_`): Project Settings → API Keys
+
+Den publiserbare nøkkelen er ment å ligge åpent i nettsider. **Secret key** og
+databasepassordet skal aldri inn i koden.
+
+## Godt å vite
+
+- Gratisprosjekter settes på pause etter en uke uten bruk. Da logger du inn på
+  supabase.com og trykker **Restore**. Appene virker lokalt i mellomtiden, og
+  endringer sendes når databasen er i gang igjen.
+- Alle med en delingslenke kan se og endre den lista. Lenken inneholder en lang,
+  tilfeldig kode som ikke kan gjettes, men del den bare med folk du stoler på.
+
+## For utviklere
+
+`felles/delt.js` gir `Delt.erSattOpp()`, `Delt.nyId()` og
+`Delt.koble(app, id, vedEndring, vedStatus)` → `{ hent, lagre, koblefra }`.
+Data lagres i tabellen `delt_data` via funksjonene `hent_data`/`lagre_data`,
+og endringer sendes live med Supabase Realtime Broadcast på kanalen `<app>:<id>`.
+Se `apps/handleliste/app.js` for et eksempel med fletting av samtidige endringer.

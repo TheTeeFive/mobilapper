@@ -28,17 +28,18 @@
     .tom { color: var(--dempet); text-align: center; padding: 2rem 0; }
     .banner { background: var(--kort); border: 2px solid var(--farge); border-radius: 0.75rem; padding: 1rem; margin-bottom: 1rem; }
     .banner .verktoy { margin-top: 0.75rem; }
+    .status { margin: 0.25rem 0 0; color: var(--dempet); font-size: 0.9rem; }
     .melding { color: var(--dempet); min-height: 1.5em; margin-top: 0.75rem; }
   </style>
 </head>
 <body>
-  <header><h1>🛒 Handleliste</h1></header>
+  <header><h1>🛒 Handleliste</h1><p id="status" class="status"></p></header>
   <main>
     <div id="import" class="banner" hidden>
-      <strong>Noen har delt en liste med deg</strong>
+      <strong id="import-tittel"></strong>
       <p id="import-tekst"></p>
       <div class="verktoy">
-        <button id="import-ja">Legg til i min liste</button>
+        <button id="import-ja"></button>
         <button id="import-nei" class="sekundar">Nei takk</button>
       </div>
     </div>
@@ -51,9 +52,13 @@
     <div class="verktoy">
       <button id="del" class="sekundar">Del lista</button>
       <button id="rydd" class="sekundar">Fjern avkryssede</button>
+      <button id="slutt" class="sekundar" hidden>Bruk egen liste</button>
     </div>
     <p id="melding" class="melding" role="status"></p>
   </main>
+  <script src="../../felles/supabase.js"></script>
+  <script src="../../felles/oppsett.js"></script>
+  <script src="../../felles/delt.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

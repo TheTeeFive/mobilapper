@@ -39,15 +39,16 @@ Appen får da eget ikon og åpner i fullskjerm, akkurat som en vanlig app.
 
 Send lenken til appen. Mottakeren åpner den og kan installere den på samme måte.
 
-Merk: hver person har sine **egne data** lagret på sin egen telefon. Appene kan
-dele innhold via lenker (som «Del lista» i handlelista). Trenger dere data som
-oppdateres samtidig for alle (f.eks. en felles liste i sanntid), kan en gratis
-database som Supabase eller Firebase legges til for den appen.
+Vanligvis har hver person sine **egne data** på sin egen telefon. Apper som skal
+deles live (som Handleliste) bruker en gratis Supabase-database: med «Gjør lista
+felles» får alle med lenken den samme lista, og endringer vises med en gang.
+Oppsettet står i [felles/SUPABASE.md](felles/SUPABASE.md).
 
 ## Om data og sikkerhet
 
 - Repoet må være **offentlig** for gratis GitHub Pages, så ikke legg passord eller
-  hemmeligheter i koden. Dataene du skriver inn i appene ligger bare på din telefon.
+  hemmeligheter i koden. Dataene du skriver inn ligger på telefonen, og for felles
+  lister også i din egen Supabase-database (ikke i repoet).
 - Sletter du nettleserdata for siden, forsvinner appens data.
 
 ## Hvorfor ikke App Store / Google Play?
