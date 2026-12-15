@@ -1,0 +1,36 @@
+:root {
+  --farge: #0f766e;
+  --bakgrunn: #f8fafc;
+  --kort: #ffffff;
+  --tekst: #0f172a;
+  --dempet: #64748b;
+  --kant: #e2e8f0;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bakgrunn: #0f172a; --kort: #1e293b; --tekst: #f1f5f9; --dempet: #94a3b8; --kant: #334155; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bakgrunn);
+  color: var(--tekst);
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  -webkit-tap-highlight-color: transparent;
+}
+header { padding: 1rem 1.25rem 0.5rem; }
+h1 { margin: 0; font-size: 1.75rem; }
+main { padding: 0.5rem 1.25rem 2rem; max-width: 40rem; margin: 0 auto; }
+button {
+  font: inherit; border: 0; border-radius: 0.75rem;
+  padding: 0.75rem 1.1rem; background: var(--farge); color: #fff; cursor: pointer;
+}
+button:active { transform: scale(0.97); }
+button.sekundar { background: transparent; color: var(--farge); border: 1px solid var(--kant); }
+input[type=text] {
+  font: inherit; font-size: 16px; /* 16px hindrer at iPhone zoomer inn */
+  padding: 0.75rem; border-radius: 0.75rem; border: 1px solid var(--kant);
+  background: var(--kort); color: var(--tekst); width: 100%;
+}

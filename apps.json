@@ -1,0 +1,5 @@
+[
+  { "id": "hverdag", "navn": "Hverdag", "sti": "apps/hverdag/", "ikon": "apps/hverdag/ikon-192.png", "beskrivelse": "Felles hverdagsapp: gjøremål, uka, middager, handel og poeng", "delt": true },
+  { "id": "handleliste", "navn": "Handleliste", "sti": "apps/handleliste/", "ikon": "apps/handleliste/ikon-192.png", "beskrivelse": "Enkel handleliste som kan gjøres felles", "delt": true },
+  { "id": "synkstatus", "navn": "Synkstatus", "sti": "apps/synkstatus/", "ikon": "apps/synkstatus/ikon-192.png", "beskrivelse": "Viser om dataene synkes mellom appene og telefonene", "delt": false }
+]

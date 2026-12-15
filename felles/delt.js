@@ -23,6 +23,17 @@
     return Boolean(oppsett.url && oppsett.noekkel && window.supabase);
   }
 
+  // Husker siste synk per app i localStorage, så Synkstatus-appen kan vise det.
+  // Alle appene ligger på samme nettadresse og deler derfor localStorage.
+  function merkSynk(app, info) {
+    try {
+      const alle = JSON.parse(localStorage.getItem('synk.status') || '{}');
+      const forrige = alle[app] || {};
+      alle[app] = { ...forrige, ...info, sjekket: Date.now(), ...(info.ok ? { sistOk: Date.now() } : {}) };
+      localStorage.setItem('synk.status', JSON.stringify(alle));
+    } catch { /* ignorer */ }
+  }
+
   function nyId() {
     const b = crypto.getRandomValues(new Uint8Array(18));
     return btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_');
@@ -38,11 +49,13 @@
     return {
       async hent() {
         const { data, error } = await sb.rpc('hent_data', { p_app: app, p_id: id });
+        merkSynk(app, { ok: !error, feil: error ? error.message : null });
         if (error) throw error;
         return data;
       },
       async lagre(innhold) {
         const { error } = await sb.rpc('lagre_data', { p_app: app, p_id: id, p_innhold: innhold });
+        merkSynk(app, { ok: !error, feil: error ? error.message : null });
         if (error) throw error;
         kanal.send({ type: 'broadcast', event: 'endret', payload: innhold });
       },
@@ -50,5 +63,5 @@
     };
   }
 
-  window.Delt = { erSattOpp, nyId, koble };
+  window.Delt = { erSattOpp, nyId, koble, merkSynk, klient: hentKlient };
 })();

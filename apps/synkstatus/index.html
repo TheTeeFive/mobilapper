@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Synkstatus</title>
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Synkstatus">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .kort { background: var(--kort); border: 1px solid var(--kant); border-radius: 1rem; padding: 1rem; margin-bottom: 1rem; }
+    .kort h2 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+    .linje { display: flex; align-items: center; gap: 0.75rem; }
+    .prikk { width: 0.9rem; height: 0.9rem; border-radius: 50%; flex: none; background: var(--dempet); }
+    .prikk.ok { background: #16a34a; } .prikk.feil { background: #dc2626; } .prikk.vent { background: #f59e0b; }
+    .stor { font-size: 1.15rem; font-weight: 700; }
+    .liten { color: var(--dempet); font-size: 0.9rem; margin: 0.25rem 0 0; }
+    .app { display: grid; grid-template-columns: 2.75rem 1fr; gap: 0.75rem; align-items: start; padding: 0.75rem 0; border-top: 1px solid var(--kant); }
+    .app:first-of-type { border-top: 0; }
+    .app img { width: 2.75rem; height: 2.75rem; border-radius: 0.7rem; }
+    .app a { color: inherit; font-weight: 700; text-decoration: none; }
+    .rad { display: flex; align-items: center; gap: 0.5rem; font-size: 0.92rem; margin-top: 0.2rem; }
+    .rad .prikk { width: 0.65rem; height: 0.65rem; }
+    .verktoy { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem; }
+    .enheter { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+    .enheter span { background: var(--bakgrunn); border: 1px solid var(--kant); border-radius: 999px; padding: 0.2rem 0.7rem; font-size: 0.9rem; }
+    .logg { list-style: none; padding: 0; margin: 0.5rem 0 0; font-size: 0.92rem; }
+    .logg li { padding: 0.25rem 0; border-top: 1px solid var(--kant); }
+    input[type=text] { margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <header><h1>Synkstatus</h1><p class="liten">Oppdateres av seg selv hvert 10. sekund.</p></header>
+  <main>
+    <section class="kort">
+      <h2>Databasen</h2>
+      <div class="linje"><span id="db-prikk" class="prikk"></span><span id="db-tekst" class="stor">Sjekker …</span></div>
+      <p id="db-detalj" class="liten"></p>
+    </section>
+
+    <section class="kort">
+      <h2>Live-test mellom telefoner</h2>
+      <p class="liten">Åpne Synkstatus på to telefoner. Da ser du hverandre her, og et trykk på knappen vises på den andre telefonen med en gang.</p>
+      <div class="linje" style="margin-top:0.75rem"><span id="live-prikk" class="prikk"></span><span id="live-tekst" class="stor">Kobler til …</span></div>
+      <div id="enheter" class="enheter"></div>
+      <div class="verktoy"><button id="send">Send test-signal</button></div>
+      <ul id="logg" class="logg"></ul>
+      <label class="liten" for="navn">Navn på denne telefonen</label>
+      <input id="navn" type="text" autocomplete="off">
+    </section>
+
+    <section class="kort">
+      <h2>Appene</h2>
+      <div id="apper"></div>
+    </section>
+  </main>
+  <script src="../../felles/supabase.js"></script>
+  <script src="../../felles/oppsett.js"></script>
+  <script src="../../felles/delt.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

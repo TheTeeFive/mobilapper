@@ -6,6 +6,7 @@ Eieren skriver norsk og er ikke nødvendigvis utvikler. Svar på norsk, enkelt.
 - `apps/<navn>/`: én selvstendig PWA per app (ingen byggesteg, ingen npm-avhengigheter).
 - `apps/_mal/`: malen nye apper kopieres fra. Ikke publiser den som egen app i lista.
 - `index.html` (rot): appgalleri. Legg til en `<li>` under `APPLISTE` for hver ny app.
+- `apps.json` (rot): appregister som Synkstatus leser. Legg til hver ny app her (`delt: true` hvis den synker).
 - `felles/`: delt kode (Supabase-klient, `delt.js`, `oppsett.js`, SQL-oppsett).
 - `verktoy/lag-ikoner.py <mappe> "<farge>" <bokstav>`: lager ikon.svg og PNG-ikoner.
 - `.github/workflows/deploy.yml`: publiserer repoet til GitHub Pages ved push til `main`,
@@ -22,5 +23,10 @@ Eieren skriver norsk og er ikke nødvendigvis utvikler. Svar på norsk, enkelt.
    Last `../../felles/supabase.js`, `oppsett.js` og `delt.js` før `app.js`, legg dem i `FILER`
    i `sw.js`, og la appen virke lokalt når `Delt.erSattOpp()` er false. Eneste nøkkel i koden er
    den publiserbare i `felles/oppsett.js`; aldri secret key eller passord.
+   Kall `Delt.merkSynk(app, {ok, venter})` etter synk, så Synkstatus kan vise det.
+   Apper som er laget som Claude-artefakter (`window.claude.use('db')`): ikke skriv dem om.
+   Legg `data-app`/`data-lokal` på `<html>` og last `felles/rom-db.js` (se toppen av fila).
+   Hent artefaktens HTML med read_file (paths) til disk, ikke ved å skrive den av.
+   Ingen eksterne fonter: last ned og legg fonten i app-mappa.
 6. Inputfelter må ha font-size minst 16px (ellers zoomer iPhone).
 7. Test lokalt med `python3 -m http.server` fra rotmappen, legg appen i galleriet, push til `main`.

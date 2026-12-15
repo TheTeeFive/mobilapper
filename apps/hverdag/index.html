@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="no" data-app="hverdag" data-lokal="hverdag.v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hverdag</title>
+<meta name="theme-color" content="#4b2346">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hverdag">
+<script src="../../felles/supabase.js"></script>
+<script src="../../felles/oppsett.js"></script>
+<script src="../../felles/delt.js"></script>
+<script src="../../felles/rom-db.js"></script>
+<meta name="claude:search" content="En felles hverdagsapp for et par med gjøremål og mål for dagen eller uka, en poengkonkurranse per uke og måned med premie til vinneren, middagsplan for uka, et matlager som holder oversikt over ingrediensene hjemme, en handleliste som fyller seg selv ut fra middagene og lageret, og en fokustimer. Middager som er laget trekkes automatisk fra lageret, og varer som krysses av som kjøpt legges inn i lageret. Blått toppfelt, hvite kort og oransje markeringer, for mobil og PC.">
+<style>
+@font-face{font-family:Nunito;font-style:normal;font-weight:400 900;font-display:swap;src:url(nunito.woff2) format('woff2')}
+@media (display-mode:standalone){header{padding-top:calc(env(safe-area-inset-top) + 12px)!important}}
+.top .rom{min-height:32px;padding:0 10px;font-size:13px;background:rgba(255,255,255,.16);color:#fff;margin-left:8px}
+:root{color-scheme:light dark;--bg:light-dark(#fbf3ec,#1b1320);--card:light-dark(#fff,#271c2c);--ink:light-dark(#2b1a2a,#f7ecf3);--mut:light-dark(#7d6875,#bba7b5);--line:light-dark(#f1e1d6,#3b2c40);--pri:light-dark(#6d2f66,#eaa8de);--band:light-dark(#4b2346,#2c1730);--acc:#ff7a59;--sun:#f5b83d;--warn:light-dark(#b97a06,#f5b83d);--soft:light-dark(#f8e8ee,#3a2539)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:14px;border:0;padding:0 16px;font-weight:800;transition:transform .12s;background:var(--soft);color:var(--pri)}
+button.pri{background:var(--pri);color:light-dark(#fff,#1b1320)}
+button:active{transform:scale(.96)}
+input,select{min-height:44px;font-size:16px;border:2px solid var(--line);border-radius:14px;padding:0 12px;background:var(--bg);width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+h2{font-size:20px;margin:0 0 12px;font-weight:800}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:24px 0 0;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-60px;top:-70px;width:240px;height:240px;border-radius:50%;background:var(--acc);opacity:.22}
+header::before{content:"";position:absolute;right:70px;top:40px;width:90px;height:90px;border-radius:50%;background:var(--sun);opacity:.25}
+header .wrap{position:relative;z-index:1}
+header h1{font-size:clamp(34px,6vw,50px);line-height:1.05;margin:0;font-weight:900;display:flex;align-items:center;gap:10px}
+header h1 svg{width:.9em;height:.9em;flex:none}
+.date{opacity:.85;margin:4px 0 16px;font-size:17px}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.stat{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 14px;font-size:15px}
+.stat b{color:#ffd9a0}
+.navbar{position:sticky;top:0;z-index:20;background:var(--band);box-shadow:0 6px 16px light-dark(rgba(75,35,70,.12),rgba(0,0,0,.3))}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 0}
+nav button{background:transparent;color:#fff;opacity:.85;border-radius:999px;flex:none;display:flex;align-items:center;gap:8px}
+nav svg{width:22px;height:22px}
+nav button[aria-selected=true]{background:rgba(255,255,255,.2);color:#fff;opacity:1}
+@media(max-width:760px){
+.navbar{position:fixed;top:auto;left:0;right:0;bottom:0;background:var(--card);box-shadow:0 -6px 24px light-dark(rgba(75,35,70,.14),rgba(0,0,0,.4));border-radius:22px 22px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+nav{gap:2px;padding:8px 0 6px;margin:0 -8px}
+nav button{flex:1;flex-direction:column;gap:3px;font-size:12px;min-height:56px;padding:4px 2px;border-radius:16px;justify-content:center;color:var(--mut);opacity:1}
+nav button[aria-selected=true]{background:var(--soft);color:var(--pri)}
+.stats{display:none!important}
+header{padding:16px 0 14px}
+.date{margin:2px 0 10px}
+.stats{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
+.stat{flex:none}
+}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;min-height:32px}
+#status{opacity:.75}
+</style>
+<header>
+<div class="wrap">
+<div class="top"><span><span id="status">Lagres på denne enheten</span><button class="rom" data-rom-del hidden>Inviter</button></span><span class="me" id="meBox"></span></div>
+<div class="hline"><div><h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 18s-3-1.8-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8C15 16.2 12 18 12 18z" fill="var(--acc)" stroke="none"/></svg>Hverdag</h1>
+<p class="date" id="date"></p></div><div class="bubs" id="bubs"></div></div>
+<div class="stats" id="stats"></div>
+</div>
+</header>
+<div class="navbar"><div class="wrap">
+<nav role="tablist">
+<button role="tab" data-tab="idag" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>I dag</button>
+<button role="tab" data-tab="uka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Uka</button>
+<button role="tab" data-tab="mat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M2 11h20M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></svg>Mat</button>
+<button role="tab" data-tab="vask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Vask</button>
+<button role="tab" data-tab="poeng"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>Poeng</button>
+</nav>
+</div></div>
+
+<style>
+main.wrap{padding-top:20px;padding-bottom:calc(var(--navh,0px) + 40px)}
+body.adm nav,body.adm .stats,body.adm #matNav{display:none!important}
+html{scroll-padding-top:20px;scroll-padding-bottom:calc(var(--navh,0px) + 20px)}
+#toast{bottom:calc(var(--navh,0px) + 16px)!important}
+@media(min-width:761px){html{scroll-padding-top:90px}}
+.seg{display:flex;gap:4px;background:var(--soft);border-radius:14px;padding:4px;margin-bottom:16px}
+.seg button{flex:1;background:transparent;color:var(--mut);padding:0 6px}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.chore .t b{font-weight:600}
+.chore.over .t b{color:var(--acc)}
+.chore .meta{display:block}
+button.sm{min-height:40px;padding:0 14px;flex:none}
+button.ok{background:var(--soft);color:var(--mut)}
+.ced-d summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px;display:inline-flex;align-items:center}
+.ced{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ced select{width:auto;min-height:36px;font-size:14px;padding:0 8px}
+.chore{flex-wrap:wrap}.chore .t{flex:1 1 60%}
+section[hidden]{display:none}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:0;border-radius:24px;padding:20px;box-shadow:0 2px 14px light-dark(rgba(75,35,70,.07),rgba(0,0,0,.3))}
+.card+.card{margin-top:16px}
+form.add{display:flex;gap:8px;margin-bottom:12px}
+form.add button{flex:none}
+ul{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1;overflow-wrap:anywhere}
+.chk{width:44px;padding:0;flex:none;border:2px solid var(--line);background:transparent;color:transparent;font-size:20px}
+.chk{border-radius:50%}
+.done .chk{background:var(--acc);border-color:var(--acc);color:#fff;animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.2)}}
+.done .t{text-decoration:line-through;color:var(--mut)}
+.x{width:44px;padding:0;flex:none;background:transparent;color:var(--mut);font-size:22px}
+.meta{font-size:13px;color:var(--mut)}
+.dots{display:flex;gap:4px;margin-top:4px}
+.dots i{width:12px;height:12px;border-radius:4px;background:var(--line)}
+.dots i.on{background:var(--acc)}
+.empty{color:var(--mut);padding:8px 0}
+.gform{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.gform input{flex:1 1 100%}.gform select{flex:1 1 120px;width:auto}.gform select[hidden]{display:none}.gform button{flex:1 1 100px}
+.wk{font-weight:700;color:var(--pri)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.chips button{min-height:36px;border-radius:999px;font-size:14px;padding:0 12px}
+.link{background:transparent;padding:0;color:var(--mut);font-weight:400;text-decoration:underline;min-height:36px}
+.hint{font-size:14px;color:var(--mut);margin:-4px 0 12px}
+.head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.head h2{margin:0}
+</style>
+<style>
+#login{position:fixed;inset:0;z-index:50;background:var(--band);color:#fff;display:grid;place-items:center;padding:16px;overflow:auto}
+#login[hidden]{display:none}
+.lbox{width:min(100%,420px)}
+.lbox h1{font-size:48px;line-height:1.05;margin:0 0 4px;font-weight:800}
+.lbox p{margin:0 0 18px;opacity:.85}
+.ulist{display:grid;gap:8px;margin-bottom:16px}
+.ulist button{background:rgba(255,255,255,.14);color:#fff;text-align:start;font-size:18px;min-height:56px}
+.ulist button[aria-pressed=true]{background:#fff;color:var(--band)}
+#fLogin{display:grid;gap:8px}
+#fLogin[hidden],#fLogin input[hidden]{display:none}
+#fLogin input{background:#fff;color:#121826;border:0}
+#fLogin button{background:var(--acc);color:#fff;min-height:52px;font-size:17px}
+#lErr{color:#ffd2c2;font-weight:600;min-height:1.5em;margin:0}
+.me{font-size:14px;font-weight:600}
+.me button{min-height:32px;padding:0 10px;font-size:13px;background:rgba(255,255,255,.16);color:#fff;margin-left:6px}
+.warnbox{border:2px solid var(--acc);margin-bottom:16px}
+.urow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.urow:last-child{border-bottom:0}
+@media(max-width:560px){.urow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.urow input{grid-column:1/-1}}
+.aform{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.aform input,.aform select{flex:1 1 150px;width:auto}
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;align-items:center;text-align:center}
+.score .p{font-size:17px;font-weight:600}
+.score .n{font-size:clamp(48px,12vw,80px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.score .vs{color:var(--mut);font-weight:600}
+.bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--soft);margin:14px 0 8px}
+.lead{text-align:center;font-weight:600;margin:0}
+.crown{display:inline-block;font-size:12px;font-weight:800;color:#fff;background:var(--acc);border-radius:6px;padding:1px 7px;vertical-align:middle}
+.prize{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.prize label{font-weight:600;flex:1 1 100%}
+.prize input{flex:1 1 220px;width:auto}
+.hist .row{gap:12px}.hist .t{flex:1}
+.feed li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.feed li:last-child{border-bottom:0}
+.feed .n{font-weight:800;flex:none;width:34px}
+.pt{font-size:12px;font-weight:700;color:var(--mut);flex:none}
+.partner{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;flex:none;background:var(--soft);color:var(--mut)}
+.partner.on{background:color-mix(in srgb,var(--acc) 18%,transparent);color:light-dark(#b23a12,#ff9a78)}
+#fTodo select{width:auto;flex:none}
+@media(max-width:480px){#fTodo{flex-wrap:wrap}#fTodo input{flex:1 1 100%}#fTodo select{flex:1}}
+@media(max-width:520px){#fGive{flex-wrap:wrap}#fGive input{flex:1 1 100%}#fGive button{flex:1}}
+</style>
+<main class="wrap">
+
+<section id="p-idag">
+<style>
+.dayc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:16px}
+.dring{--p:0;width:108px;aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--soft) 0);display:grid;place-items:center}
+.dring div{width:78%;aspect-ratio:1;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center;font-weight:900;font-size:26px;line-height:1}
+.dring small{font-size:12px;font-weight:700;color:var(--mut)}
+.dayc h2{margin:0 0 4px;font-size:22px}
+.dayc p{margin:0;color:var(--mut)}
+.mini{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.mini span{background:var(--soft);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+@media(max-width:420px){.dring{width:88px}.dring div{font-size:22px}}
+</style>
+<style>
+.hero{position:relative;overflow:hidden;background:var(--band);color:#fff;margin:-20px calc(50% - 50vw) 24px;padding:4px max(16px,calc(50vw - 534px)) 30px;min-height:calc(100svh - var(--hdrh,200px) - var(--navh,0px) - var(--nbh,0px));border-radius:0 0 36px 36px;display:flex;flex-direction:column;gap:14px}
+.hero::before{content:"";position:absolute;width:320px;height:320px;border-radius:50%;background:var(--acc);opacity:.14;left:-140px;bottom:-120px}
+.hero::after{content:"";position:absolute;width:180px;height:180px;border-radius:42% 58% 63% 37%/45% 41% 59% 55%;background:var(--sun);opacity:.12;right:-50px;top:38%}
+.hero>*{position:relative;z-index:1}
+.hrow{display:flex;align-items:center;gap:18px}
+.hring{--p:0;width:120px;aspect-ratio:1;flex:none;border-radius:50%;background:conic-gradient(var(--sun) calc(var(--p)*1%),rgba(255,255,255,.14) 0);display:grid;place-items:center}
+.hring div{width:80%;aspect-ratio:1;border-radius:50%;background:var(--band);display:grid;place-content:center;text-align:center}
+.hring b{font-size:30px;font-weight:900;line-height:1}.hring small{font-size:12px;opacity:.75;font-weight:700}
+.hrow h2{font-size:24px;line-height:1.1;margin:0 0 6px}.hrow p{margin:0;opacity:.8;font-size:15px}
+.glass{background:rgba(255,255,255,.1);border-radius:26px;padding:14px 16px;color:#fff;text-align:start;font-weight:400;display:block;width:100%}
+.glass .lbl{display:flex;justify-content:space-between;font-size:13px;font-weight:800;opacity:.8;margin-bottom:6px}
+.lane{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:8px}
+.lane .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#2b1a2a;font-size:15px}
+.lane .tr{height:12px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}.lane .tr i{display:block;height:100%;border-radius:99px}
+.lane b{font-size:22px;font-weight:900;font-variant-numeric:tabular-nums;min-width:28px;text-align:end}
+.lane .cr{font-size:11px;font-weight:900;background:var(--sun);color:#2b1a2a;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+.nxt{display:flex;align-items:baseline;gap:12px}.nxt b{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}.nxt span{font-size:18px;font-weight:800;overflow-wrap:anywhere}
+.more{font-size:14px;opacity:.75;margin-top:6px}
+.shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:14px}
+.shp{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px;color:#2b1a2a;font-weight:400;gap:2px;min-height:0;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.shp .k{font-size:12px;font-weight:900;opacity:.7}
+.shp .n{font-size:38px;font-weight:900;line-height:1}
+.shp .t{font-size:17px;font-weight:900;line-height:1.15;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.shp .s{font-size:12px;font-weight:700;opacity:.75;line-height:1.25}
+.s-circle{border-radius:50%;background:var(--sun)}
+.s-blob{border-radius:62% 38% 55% 45%/45% 55% 45% 55%;background:#5fd3b8}
+.s-squircle{border-radius:38px;background:var(--acc)}
+.s-leaf{border-radius:50% 12px 50% 12px;background:#eaa8de}
+.s-drop{border-radius:50% 50% 50% 14px;background:#ffd2c2}
+.s-ring{border-radius:50%;background:conic-gradient(var(--rc,#c98cff) calc(var(--p)*1%),rgba(255,255,255,.16) 0);color:#fff;position:relative;box-shadow:none}
+.s-ring::before{content:"";position:absolute;inset:11%;border-radius:50%;background:var(--band)}
+.s-ring>*{position:relative}
+.hrow.sm{gap:14px}.hrow.sm .hring{width:68px}.hrow.sm .hring b{font-size:17px}.hrow.sm h2{font-size:20px;margin-bottom:2px}.hrow.sm p{font-size:14px}
+.dinner2{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:start;background:var(--sun);color:#2b1a2a;border-radius:30px 30px 30px 8px;padding:18px 20px;font-weight:400;box-shadow:0 10px 24px rgba(0,0,0,.2)}
+.dinner2 .k{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:900;opacity:.75}.dinner2 .k svg{width:18px;height:18px}
+.dinner2 .dn{font-size:clamp(28px,8vw,38px);font-weight:900;line-height:1.05;overflow-wrap:anywhere}
+.dinner2 .ds{font-size:15px;font-weight:800}
+.dinner2 .ds2{font-size:13px;font-weight:700;opacity:.7;margin-top:4px}
+.dinner2 .ds3{font-size:14px;font-weight:900;color:#fff;background:#d1343a;border-radius:10px;padding:3px 10px;margin-top:4px}
+.s-blob.urgent{background:#e5484d;color:#fff;animation:nudge 2.4s ease-in-out infinite}
+.urg{background:#e5484d;color:#fff;border-radius:18px;padding:12px 14px;margin:0 0 12px;font-size:15px;line-height:1.45}
+.urg[hidden]{display:none}
+.utag{display:inline-block;background:#e5484d;color:#fff;font-size:11px;font-weight:900;border-radius:6px;padding:1px 7px;margin-right:6px;vertical-align:2px}
+.dinner2.missing{background:#e5484d;color:#fff;animation:nudge 2.4s ease-in-out infinite}
+.dinner2.missing .k{opacity:.9}
+@keyframes nudge{0%,100%{box-shadow:0 10px 24px rgba(0,0,0,.2),0 0 0 0 rgba(229,72,77,.6)}50%{box-shadow:0 10px 24px rgba(0,0,0,.2),0 0 0 8px rgba(229,72,77,0)}}
+.dinner2 .ds2.red{color:#b3261e;opacity:1;font-weight:900}
+.dinner2.missing .ds2.red{color:#fff;text-decoration:underline}
+.pick.missing{border-color:#e5484d;color:#d1343a;background:color-mix(in srgb,#e5484d 8%,transparent)}
+.pick.missing b{font-weight:900}
+.misstxt{color:#d1343a;font-weight:900;margin:-4px 0 10px;display:flex;align-items:center;gap:8px}
+.misstxt::before{content:"!";width:22px;height:22px;border-radius:50%;background:#e5484d;color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.misstxt[hidden]{display:none}
+nav button{position:relative}
+nav button.miss::after{content:"";position:absolute;top:6px;left:calc(50% + 8px);width:11px;height:11px;border-radius:50%;background:#e5484d;border:2px solid var(--card)}
+.dinner2 .pb{width:100%;background:rgba(43,26,42,.15);margin-top:4px}
+.todo2 .trow2{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:16px}
+.todo2 .trow2:last-of-type{border-bottom:0}
+.todo2 .trow2 i{width:10px;height:10px;border-radius:50%;flex:none;transform:translateY(-1px)}
+.todo2 .trow2 b{width:74px;flex:none;font-weight:900;font-size:14px;font-variant-numeric:tabular-nums;opacity:.9}
+.todo2 .trow2>span{font-weight:800;overflow-wrap:anywhere}.todo2 small{font-weight:700;opacity:.6;font-size:12px}
+.shapes.rings{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.shapes.rings .shp{padding:8px}.shapes.rings .n{font-size:26px}.shapes.rings .k{font-size:12px}.shapes.rings .s{font-size:11px}
+.shapes.duo{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.s-pill{aspect-ratio:auto;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-content:center;align-items:center;border-radius:999px;padding:10px 18px;min-height:64px;text-align:start}
+.s-pill .n{font-size:28px;grid-row:1/3;grid-column:1}.s-pill .k{grid-column:2;font-size:13px;opacity:.85;align-self:end}.s-pill .s{grid-column:2;font-size:11px;align-self:start}
+.s-pill.hand{background:#5fd3b8}.s-pill.lag{background:#ffd2c2}.s-pill.urgent{background:#e5484d;color:#fff;animation:nudge 2.4s ease-in-out infinite}
+.shapes.sm{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.shapes.sm .shp{padding:6px}.shapes.sm .n{font-size:24px}.shapes.sm .k{font-size:11px}.shapes.sm .s{font-size:10px}
+.hline{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hline>div:first-child{min-width:0;flex:1}.hline .date{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bubs{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.bub{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800;white-space:nowrap;min-height:28px;display:inline-flex;align-items:center;gap:8px}
+.bub.pts{gap:8px;font-size:12px;padding:4px 10px}
+.bub.pts span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.bub.pts i{width:9px;height:9px;border-radius:50%}
+.bub.pts b{font-weight:900}
+.wkl{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:800;color:rgba(255,255,255,.8);padding-right:4px}
+body.adm .bubs{display:none}
+@media(max-width:400px){header h1{font-size:30px}.hline .date{font-size:15px}.bub{font-size:12px;padding:3px 9px}}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:rgba(255,255,255,.1);color:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;font-weight:800}
+.scroll-hint{align-self:center;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;min-height:40px;padding:0 18px;font-size:14px;margin-top:auto}
+.dash{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:22px}
+.tile{background:var(--card);border-radius:22px;padding:14px;text-align:start;display:flex;flex-direction:column;gap:8px;color:var(--ink);font-weight:400;min-height:132px;box-shadow:0 2px 14px light-dark(rgba(75,35,70,.07),rgba(0,0,0,.3));justify-content:flex-start;align-items:stretch}
+.tile.wide{grid-column:1/-1}
+.tile .ti{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--mut)}
+.tile .ic{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);flex:none}
+.tile .ic svg{width:18px;height:18px}
+.tile .go{margin-left:auto;font-size:18px;color:var(--mut)}
+.tile .big{font-size:30px;font-weight:900;line-height:1}
+.tile .mid{font-size:19px;font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+.tile .sub{font-size:13px;color:var(--mut);font-weight:700}
+.pb{height:9px;border-radius:99px;background:var(--soft);overflow:hidden}.pb i{display:block;height:100%;border-radius:99px;background:var(--c)}
+.race{display:grid;gap:8px}.race div{display:grid;grid-template-columns:minmax(0,90px) minmax(0,1fr) auto;gap:8px;align-items:center;font-weight:800;font-size:15px}
+.race b{font-size:18px;font-variant-numeric:tabular-nums}
+.tile:not(.wide) .race div{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}.tile:not(.wide) .race .pb{grid-column:1/-1;order:3}
+.tev{display:flex;gap:10px;align-items:center;font-size:15px}.tev i{width:10px;height:10px;border-radius:50%;flex:none}.tev b{width:46px;flex:none;font-variant-numeric:tabular-nums}
+.tlist{font-size:14px;color:var(--ink);font-weight:700;line-height:1.4}
+h2.sect{font-size:22px;margin:4px 0 12px}
+</style>
+<div class="hero" id="hero"></div>
+<h2 class="sect" id="gjor">Gjør i dag</h2>
+<div class="grid">
+<div class="card" id="cTodo">
+<h2>Gjøremål</h2>
+<form class="add" id="fTodo"><input id="iTodo" placeholder="Hva må gjøres?" autocomplete="off" aria-label="Nytt gjøremål"><select id="iTodoW" aria-label="Hvem skal gjøre det"></select><button class="pri">Legg til</button></form>
+<p class="hint">Den som krysser av, får 1 poeng.</p>
+<ul id="lTodo"></ul>
+<button class="link" data-a="clrTodo">Fjern fullførte</button>
+</div>
+<div class="card">
+<div class="head"><h2>Vask og rydd i dag</h2><button class="link" data-tab="vask">Alle oppgaver</button></div>
+<ul id="lChoreToday"></ul>
+</div>
+<div class="card" id="cGoals">
+<h2>Mål</h2>
+<p class="hint">Målene er felles, men hver av dere krysser av for seg selv. Hvert kryss gir 1 poeng. Når du når et ukemål, får du 2 poeng ekstra.</p>
+<form class="gform" id="fHab"><input id="iHab" placeholder="Nytt mål, f.eks. trene" autocomplete="off" aria-label="Nytt mål"><select id="gPer" aria-label="Hvor ofte"><option value="d">Hver dag</option><option value="w">Per uke</option></select><select id="gN" aria-label="Ganger per uke" hidden><option value="1">1 gang</option><option value="2">2 ganger</option><option value="3" selected>3 ganger</option><option value="4">4 ganger</option><option value="5">5 ganger</option><option value="6">6 ganger</option></select><button class="pri">Legg til</button></form>
+<div class="chips" id="habSug"></div>
+<ul id="lHab"></ul>
+</div>
+</div>
+</section>
+
+<style>
+.wday{padding:10px 0;border-bottom:1px solid var(--line)}
+.wday:last-child{border-bottom:0}
+.wday h3{font-size:16px;margin:0 0 4px;display:flex;gap:8px;align-items:baseline}
+.wday.today h3{color:var(--acc)}
+.wday.past{opacity:.6}
+.ev{display:flex;align-items:center;gap:10px;min-height:44px}
+.ev .tm{width:48px;flex:none;font-weight:600;font-variant-numeric:tabular-nums}
+.ev .t{flex:1;overflow-wrap:anywhere;background:transparent;color:inherit;text-align:start;padding:0;font-weight:400;min-height:36px}
+.who{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;flex:none;background:var(--soft);color:var(--pri)}
+.who.ab{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn)}
+.new{font-size:11px;font-weight:800;background:var(--acc);color:#fff;border-radius:6px;padding:1px 6px;flex:none}
+.soonday h3{font-size:15px;margin:0 0 4px;color:var(--mut)}
+.editing{outline:2px solid var(--acc);border-radius:14px;padding:8px}
+</style>
+<section id="p-uka" hidden>
+<style>
+.cal{padding:16px}
+.calh{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.calh h2{margin:0;flex:1;font-size:22px}
+.calh h2 small{display:block;font-size:14px;color:var(--mut);font-weight:700}
+.calh button{width:44px;padding:0;font-size:22px;flex:none}
+.vsw{display:flex;background:var(--soft);border-radius:999px;padding:3px;margin-bottom:12px}
+.vsw button{flex:1;background:transparent;color:var(--mut);border-radius:999px;min-height:38px}
+.vsw button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dpill{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;min-height:72px;border-radius:18px;background:transparent;color:var(--ink);font-weight:700}
+.dpill .wd{font-size:12px;color:var(--mut);font-weight:700}
+.dpill .dn{font-size:20px;font-weight:900;line-height:1.1}
+.dpill .ds{display:flex;gap:3px;height:7px}
+.dpill .ds i{width:7px;height:7px;border-radius:50%}
+.dpill.today .dn{color:var(--acc)}
+.dpill.sel{background:var(--pri);color:light-dark(#fff,#1b1320)}
+.dpill.sel .wd,.dpill.sel .dn{color:inherit}
+.mgrid{display:grid;grid-template-columns:28px repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.mgrid .wh{font-size:12px;color:var(--mut);font-weight:800;padding:4px 0}
+.mgrid .wn{font-size:11px;color:var(--mut);display:grid;place-items:center}
+.mday{min-height:48px;padding:4px 0;border-radius:14px;background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:700}
+.mday.out{opacity:.35}
+.mday.today{color:var(--acc);font-weight:900}
+.mday.sel{background:var(--pri);color:light-dark(#fff,#1b1320)}
+.mday .ds{display:flex;gap:2px;height:6px}.mday .ds i{width:6px;height:6px;border-radius:50%}
+.agenda h3{font-size:18px;margin:4px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.agenda h3 span{font-size:14px;color:var(--mut);font-weight:700}
+.evc{display:flex;gap:12px;align-items:stretch;width:100%;text-align:start;background:transparent;padding:0;margin-bottom:10px;color:var(--ink);font-weight:400}
+.evc .tm{width:52px;flex:none;font-weight:900;font-size:16px;padding-top:12px;font-variant-numeric:tabular-nums;text-align:end}
+.evc .tm small{display:block;font-size:11px;color:var(--mut);font-weight:700}
+.evc .bd{flex:1;border-radius:18px;padding:12px 14px;background:color-mix(in srgb,var(--c) 14%,var(--card));border-left:5px solid var(--c);min-width:0}
+.evc .bd b{display:block;font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.evc .bd span{font-size:13px;color:var(--mut);font-weight:700}
+.evc.dinner .bd{--c:var(--sun)}
+.noev{background:var(--soft);border-radius:18px;padding:18px;text-align:center;color:var(--mut)}
+.noev button{margin-top:10px}
+.lat .lh{font-size:13px;font-weight:800;color:var(--mut);margin:14px 0 6px}
+#fab{position:fixed;right:20px;bottom:24px;z-index:25;width:60px;height:60px;border-radius:50%;padding:0;background:var(--acc);color:#fff;font-size:34px;font-weight:400;box-shadow:0 8px 24px rgba(255,122,89,.45);display:grid;place-items:center}
+#fab[hidden]{display:none}
+#fab{bottom:calc(var(--navh,0px) + 20px)}
+</style>
+<div class="card cal">
+<div class="calh"><button data-a="calPrev" aria-label="Forrige">‹</button><h2 id="calTitle"></h2><button data-a="calNext" aria-label="Neste">›</button></div>
+<div class="vsw"><button data-a="calView" data-v="w" id="vW">Uke</button><button data-a="calView" data-v="m" id="vM">Måned</button><button data-a="calToday">I dag</button></div>
+<div id="calBody"></div>
+</div>
+<div class="card agenda" style="margin-top:16px"><h3 id="agTitle"></h3><div id="agList"></div></div>
+<div class="card lat" style="margin-top:16px"><h2>Kommende</h2><p class="hint" id="shareHint">Dere ser og endrer den samme kalenderen. Det dere legger inn, dukker opp hos begge.</p><div id="lLater"></div></div>
+</section>
+
+<style>
+.meal{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1.4fr);gap:8px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.meal:last-child{border-bottom:0}
+.meal b{font-size:15px;padding-top:10px}
+.meal .meta{display:block;font-weight:400}
+.ied{grid-column:1/-1;background:var(--soft);border-radius:14px;padding:10px}
+.ied input,.ied select{background:var(--card)}
+.irow{display:grid;grid-template-columns:84px 84px minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}
+.ied .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.meal .st{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.meal.made input{opacity:.65}
+.ing{font-size:13px;border-radius:999px;padding:3px 10px;background:var(--soft);display:inline-flex;gap:6px;align-items:center}
+.ing::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--pri)}
+.ing.miss::before{background:var(--acc)}.ing.low::before{background:var(--warn)}.ing.warn::before{background:var(--warn)}
+.ing.miss{font-weight:600}
+.st button{min-height:36px;font-size:14px;margin-left:auto}
+.st button.on{background:var(--acc);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+@media(max-width:640px){.irow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;padding-bottom:6px;border-bottom:1px solid var(--line)}.irow [data-in]{grid-column:1/-1;order:-1}.meal{grid-template-columns:minmax(0,1fr)}.meal b{padding:0}.meal .st{grid-column:auto}.st button{margin-left:0}}
+</style>
+<section id="p-poeng" hidden>
+<div class="card">
+<div class="head"><h2 id="scTitle">Denne uka</h2><span class="meta" id="scLeft"></span></div>
+<div class="score" id="score"></div>
+<div class="bar" id="scBar"></div>
+<p class="lead" id="scLead"></p>
+</div>
+<div class="grid" style="margin-top:16px">
+<div class="card">
+<h2>Premier</h2>
+<form class="prize" id="fPrizeW"><label for="pW">Vinneren av uka får</label><input id="pW" placeholder="Bestemme neste date" autocomplete="off"><button class="pri">Lagre</button></form>
+<form class="prize" id="fPrizeM" style="margin-top:12px"><label for="pM" id="pMl">Vinneren av måneden får</label><input id="pM" placeholder="Velge helgetur eller restaurant" autocomplete="off"><button class="pri">Lagre</button></form>
+<div id="lastW" style="margin-top:16px"></div>
+</div>
+<div class="card">
+<h2>Gi et poeng</h2>
+<p class="hint">Gjorde den andre noe fint? Gi et ekstra poeng og si hvorfor.</p>
+<form class="add" id="fGive"><select id="iGiveTo" aria-label="Hvem får poenget" style="width:auto;flex:none"></select><input id="iGive" placeholder="F.eks. lagde god middag" autocomplete="off" aria-label="Hvorfor"><button class="pri" id="giveBtn">Gi poeng</button></form>
+<h2 style="margin-top:16px">Siste poeng</h2>
+<ul class="feed" id="feed"></ul>
+</div>
+</div>
+<div class="grid" style="margin-top:16px">
+<div class="card">
+<h2 id="mTitle">Måneden</h2>
+<div id="mScore"></div>
+</div>
+<div class="card hist">
+<h2>Tidligere uker</h2>
+<ul id="hist"></ul>
+</div>
+</div>
+<div class="card" style="margin-top:16px">
+<h2>Slik får dere poeng</h2>
+<p class="meta" style="font-size:15px;margin:0">Mål krysset av: 1 poeng per mål per dag, og 2 poeng ekstra når et ukemål er nådd · Gjøremål fullført: 1 poeng til den som krysser av · Middag markert som laget: 2 poeng · Vask og rydding: 1–5 poeng, velges per oppgave · Ekstrapoeng fra den andre: 1 poeng. Uka går fra mandag til søndag. Har dere like mange poeng, blir det uavgjort, og dere bestemmer sammen.</p>
+</div>
+</section>
+
+<section id="p-vask" hidden>
+<div class="card">
+<h2>Vask og rydding</h2>
+<p class="hint">Legg inn faste oppgaver og hvor ofte de skal gjøres. Appen holder styr på når det er på tide igjen, og den som trykker «Gjort», får poengene. Med «Bytter på» går oppgaven på rundgang mellom dere.</p>
+<form class="aform" id="fChore" style="margin:0 0 10px"><input id="cT" placeholder="Ny oppgave, f.eks. vaske bad" autocomplete="off" aria-label="Ny oppgave"><select id="cE" aria-label="Hvor ofte"></select><select id="cW" aria-label="Hvem"></select><button class="pri">Legg til</button></form>
+<div class="chips" id="choreSug"></div>
+<ul id="lChore"></ul>
+</div>
+</section>
+
+<div class="wrap0" id="matNav" hidden><div class="seg"><button data-tab="middag">Ukemeny</button><button data-tab="oppskr">Middager</button><button data-tab="handel">Handel</button><button data-tab="lager">Lager</button></div></div>
+
+<section id="p-middag" hidden>
+<div class="card">
+<h2>Ukemeny</h2>
+<p class="misstxt" id="mealMiss" hidden></p>
+<p class="hint" data-old="1" hidden>Skriv inn retten og trykk «Ingredienser» for å legge inn mengde, enhet og vare, én linje per ingrediens. Retter du har laget før, fylles inn automatisk. Når du trykker «Laget», eller dagen er over, trekkes ingrediensene fra lageret.</p>
+<div class="legend"><span class="ing">Har nok</span><span class="ing low">Har for lite</span><span class="ing miss">Mangler</span><span class="ing warn">Sjekk enhet</span></div>
+<datalist id="recipes"></datalist><datalist id="known"></datalist>
+<p class="hint">Velg en middag for hver dag. Ingrediensene hentes fra «Middager», og det som mangler havner automatisk på handlelista. Skal dere ikke lage mat, velger du «Spiser ute», «Hos noen andre» eller «Rester». Når dere trykker «Laget», eller når dagen er over, trekkes ingrediensene fra lageret.</p>
+<div id="lMeal"></div>
+</div>
+</section>
+
+<section id="p-oppskr" hidden>
+<div class="card">
+<div class="head"><h2>Mine middager</h2><button class="pri" data-a="recNew">+ Ny middag</button></div>
+<p class="hint">Middagene dere pleier å lage, med ingrediensene som hører til. Endrer du ingrediensene her, oppdateres ukemenyen og handlelista med en gang.</p>
+<input id="recFind" placeholder="Søk etter middag" autocomplete="off" aria-label="Søk etter middag" style="margin-bottom:12px">
+<div id="lRec"></div>
+</div>
+</section>
+
+<style>
+.buy .amt{font-weight:600;white-space:nowrap}
+.mday2{padding:12px 0;border-bottom:1px solid var(--line)}.mday2:last-child{border-bottom:0}
+.mday2 .dh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.mday2 .dh b{font-size:16px}.mday2 .dh span{font-size:13px;color:var(--mut);font-weight:700}
+.pick{width:100%;min-height:56px;border:2px dashed var(--line);background:transparent;color:var(--mut);border-radius:18px;font-size:16px}
+.chosen{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:18px;padding:10px 12px}
+.chosen .nm2{flex:1;min-width:0}.chosen .nm2 b{display:block;font-size:18px;font-weight:900;overflow-wrap:anywhere}.chosen .nm2 span{font-size:13px;color:var(--mut);font-weight:700}
+.chosen .em{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--sun);color:#2b1a2a}
+.chosen.out .em{background:#c9b6c3}.chosen.made .em{background:#5fd3b8}
+.chosen .em svg{width:22px;height:22px}
+.mday2 .st{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
+.mday2 .st button{min-height:36px;font-size:14px}
+.mday2 .st button.on{background:var(--acc);color:#fff}
+.rcard{display:block;width:100%;text-align:start;background:var(--soft);border-radius:20px;padding:14px;margin-bottom:10px;color:var(--ink);font-weight:400}
+.rcard b{font-size:17px;font-weight:900}.rcard .meta{display:block;margin-top:2px}
+.rcard .ings{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.rcard .ings span{background:var(--card);border-radius:999px;padding:2px 10px;font-size:13px}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-radius:28px 28px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.2);animation:up .25s ease-out;max-width:560px;margin:0 auto}
+.sheet[hidden],.sback[hidden]{display:none}
+.sback{position:fixed;inset:0;z-index:39;background:rgba(43,26,42,.45)}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+.sheet h2{display:flex;justify-content:space-between;align-items:center}
+.outs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.outs button{min-height:48px;background:var(--soft);color:var(--ink)}
+.plist button{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:start;background:transparent;color:var(--ink);border-bottom:1px solid var(--line);border-radius:0;min-height:54px;padding:0 4px;font-weight:800}
+.plist button span{font-size:13px;color:var(--mut);font-weight:700}
+.ied2 .irow{display:grid;grid-template-columns:84px 84px minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}
+@media(max-width:560px){.ied2 .irow{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;padding-bottom:6px;border-bottom:1px solid var(--line)}.ied2 .irow [data-rn]{grid-column:1/-1;order:-1}}
+.sform{display:grid;grid-template-columns:96px 96px minmax(0,1fr) auto;gap:8px;margin-bottom:10px}
+@media(max-width:560px){.sform{grid-template-columns:80px 88px minmax(0,1fr)}.sform button{grid-column:1/-1}}
+.sec{font-size:15px;font-weight:800;margin:18px 0 0;padding-bottom:4px;border-bottom:2px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
+.sec:first-child{margin-top:4px}
+select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100%;border:0;background:var(--soft);color:var(--mut);border-radius:8px;margin-top:3px}
+.buy .t small{display:block;font-size:13px;color:var(--mut)}
+.store{margin-top:18px}.store summary{cursor:pointer;color:var(--mut);min-height:40px;display:flex;align-items:center}
+#lOrder .row button{width:44px;padding:0;flex:none}
+.buy .why{display:block}
+</style>
+<section id="p-handel" hidden>
+<div class="card">
+<div class="head"><h2>Handleliste</h2><button class="pri" data-a="buyAll" id="buyAll">Alt er kjøpt</button></div>
+<div class="urg" id="shopUrg" hidden></div>
+<form class="sform" id="fShop"><input id="sQ" type="number" inputmode="decimal" step="any" min="0" placeholder="Antall" aria-label="Antall"><select id="sU" aria-label="Enhet"></select><input id="iShop" list="known" placeholder="Vare, f.eks. melk" autocomplete="off" aria-label="Vare"><button class="pri">Legg til</button></form>
+<div class="chips" id="shopSug"></div>
+<p class="hint">Sortert etter avdelingene i butikken, så du slipper å gå fram og tilbake. Ligger en vare i feil avdeling, velger du riktig under navnet. Appen husker det til neste gang. Varer med ✓ legges i lageret når du krysser dem av.</p>
+<div id="lShopAll"></div>
+<details class="store"><summary>Rekkefølgen i butikken din</summary><p class="hint" style="margin-top:8px">Flytt avdelingene opp eller ned, slik at de står i den rekkefølgen du går gjennom butikken.</p><ul id="lOrder"></ul></details>
+</div>
+</section>
+
+<style>
+.inv{display:grid;grid-template-columns:minmax(0,1.6fr) 96px 92px 44px 44px 80px 44px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.inv.low .nm{border-left:4px solid var(--acc)}
+.inv.zero .nm{color:var(--mut)}
+.inv button{padding:0;font-size:20px}
+.ihead{font-size:13px;color:var(--mut);border:0;padding-bottom:0}
+@media(max-width:700px){.inv{grid-template-columns:minmax(0,1fr) 80px 44px 44px 44px;}.inv .nm{grid-column:1/-1}.inv .mn{grid-column:auto}.ihead{display:none}.inv .q{order:1}.inv .u{order:2}.inv .m1{order:3}.inv .p1{order:4}.inv .x{order:5}.inv .mn{order:6;grid-column:1/3}}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tools input{flex:1 1 200px;width:auto}
+</style>
+<section id="p-lager" hidden>
+<div class="card">
+<div class="head"><h2>Lager</h2><span class="meta" id="invSum"></span></div>
+<form class="add" id="fInv"><input id="iInv" placeholder="F.eks. 1 kg mel, 12 egg, 3 l melk" autocomplete="off" aria-label="Legg til i lageret"><button class="pri">Legg til</button></form>
+<p class="hint">Finnes varen fra før, legges mengden til. Rett opp antall, enhet eller navn direkte i lista. «Min» er hvor mye du alltid vil ha hjemme, og fyller handlelista automatisk.</p>
+<div class="tools"><input id="iFind" placeholder="Søk i lageret" aria-label="Søk i lageret" autocomplete="off"></div>
+<div class="inv ihead"><span>Vare</span><span>Mengde</span><span>Enhet</span><span></span><span></span><span>Min</span><span></span></div>
+<div id="lInv"></div>
+</div>
+</section>
+
+<style>
+.focus{display:grid;justify-items:center;gap:18px;text-align:center}
+.ring{--p:0;width:min(78vw,320px);aspect-ratio:1;border-radius:50%;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--soft) 0);display:grid;place-items:center}
+.ring div{width:84%;aspect-ratio:1;border-radius:50%;background:var(--card);display:grid;place-content:center}
+#tLeft{font-size:clamp(48px,12vw,72px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#tMode{color:var(--mut);margin-top:6px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btns button[aria-pressed=true]{background:var(--pri);color:light-dark(#fff,#0e1320)}
+</style>
+<section id="p-fokus" hidden>
+<div class="card focus">
+<div class="btns" id="presets"></div>
+<div class="ring" id="ring"><div><span id="tLeft">25:00</span><span id="tMode">Fokus</span></div></div>
+<div class="btns"><button class="pri" data-a="tGo" id="tGo">Start</button><button data-a="tReset">Nullstill</button><button data-a="tSkip">Hopp over</button></div>
+<p class="meta" id="tCount"></p>
+</div>
+</section>
+<section id="p-admin" hidden>
+<div class="card warnbox" id="admWarn" hidden><h2>Bytt admin-passordet</h2><p class="meta" style="font-size:15px;margin:0">Admin bruker fortsatt passordet «admin». Den som kan det, kan nullstille passordene til de andre og logge inn som dem. Bytt det nederst på siden.</p></div>
+<div class="card">
+<h2>Brukere</h2>
+<p class="hint">Gi nytt navn ved å skrive i feltet. «Nullstill passord» gjør at brukeren lager et nytt passord neste gang hun eller han logger inn.</p>
+<div id="uList"></div>
+<form class="aform" id="fAddU"><input id="iAddU" placeholder="Navn på ny bruker" autocomplete="off" aria-label="Navn på ny bruker"><button class="pri">Legg til bruker</button></form>
+</div>
+<div class="grid" style="margin-top:16px">
+<div class="card">
+<h2>Juster poeng</h2>
+<p class="hint">Gi eller trekk poeng, for eksempel hvis noe ble krysset av ved en feil. Bruk minus for å trekke.</p>
+<form class="aform" id="fAdj"><select id="adjU" aria-label="Bruker"></select><input id="adjN" type="number" inputmode="numeric" value="1" step="1" aria-label="Poeng" style="flex:0 1 90px"><input id="adjWhy" placeholder="Grunn" autocomplete="off" aria-label="Grunn"><button class="pri">Lagre</button></form>
+</div>
+<div class="card">
+<h2>Admin-passord</h2>
+<form class="aform" id="fAdmPw"><input id="ap1" type="password" placeholder="Nytt passord" autocomplete="new-password" aria-label="Nytt passord"><input id="ap2" type="password" placeholder="Gjenta" autocomplete="new-password" aria-label="Gjenta passord"><button class="pri">Bytt</button></form>
+</div>
+</div>
+</section>
+</main>
+
+<div id="login"><div class="lbox">
+<h1>Hverdag</h1>
+<p id="lSub">Laster…</p>
+<div class="ulist" id="lUsers"></div>
+<form id="fLogin" hidden>
+<input id="lPw" type="password" placeholder="Passord" autocomplete="current-password" aria-label="Passord">
+<input id="lPw2" type="password" placeholder="Gjenta passordet" autocomplete="new-password" aria-label="Gjenta passordet" hidden>
+<p id="lErr" role="alert"></p>
+<button id="lBtn">Logg inn</button>
+</form>
+</div></div>
+
+<style>
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#toast[hidden]{display:none}
+#toast button{background:transparent;color:var(--acc);flex:none}
+</style>
+<style>
+#party{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:20px;background:rgba(43,26,42,.55)}
+#party[hidden]{display:none}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.pbox{position:relative;background:var(--card);border-radius:28px;padding:28px 24px;max-width:400px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:rise .5s cubic-bezier(.2,1.4,.4,1);margin-top:50px}
+@keyframes rise{from{transform:scale(.6);opacity:0}}
+.pbox svg{width:110px;height:110px;margin:-80px auto 6px;display:block;filter:drop-shadow(0 8px 16px rgba(0,0,0,.2))}
+.pbox h2{font-size:28px;line-height:1.1;margin:0 0 8px;font-weight:900}
+.pbox p{color:var(--mut);margin:0 0 6px}
+.pbox .pz{background:var(--soft);border-radius:16px;padding:12px;margin:14px 0 18px;font-weight:700;color:var(--ink)}
+.pbox button{width:100%;min-height:52px;font-size:18px}
+</style>
+<div id="party" hidden role="dialog" aria-modal="true" aria-labelledby="pTitle"><canvas id="confetti"></canvas><div class="pbox">
+<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#f5b83d"/><path d="M38 30h44v22a22 22 0 0 1-44 0z" fill="#fff6dc"/><path d="M38 36H26a14 14 0 0 0 14 18M82 36h12a14 14 0 0 1-14 18" fill="none" stroke="#fff6dc" stroke-width="6"/><rect x="54" y="72" width="12" height="14" fill="#fff6dc"/><rect x="40" y="86" width="40" height="10" rx="4" fill="#fff6dc"/><path d="M60 38l3.5 7 7.5 1-5.5 5 1.5 7.5-7-3.6-7 3.6 1.5-7.5-5.5-5 7.5-1z" fill="#ff7a59"/></svg>
+<h2 id="pTitle"></h2><p id="pText"></p><div class="pz" id="pPrize"></div>
+<button class="pri" data-a="partyClose" id="pBtn">Hurra!</button></div></div>
+<button id="fab" data-a="evNew" aria-label="Ny avtale" hidden>+</button>
+<style>
+#evBack{position:fixed;inset:0;z-index:39;background:rgba(43,26,42,.45)}
+#evBack[hidden],#evSheet[hidden]{display:none}
+#evSheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-radius:28px 28px 0 0;padding:10px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;box-shadow:0 -10px 40px rgba(0,0,0,.2);animation:up .25s ease-out;max-width:560px;margin:0 auto}
+@keyframes up{from{transform:translateY(40%);opacity:0}}
+#evSheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+#evSheet h2{display:flex;justify-content:space-between;align-items:center}
+#evSheet label{display:block;font-size:14px;font-weight:800;color:var(--mut);margin:14px 0 6px}
+.drow{display:flex;align-items:center;gap:8px}.drow b{flex:1;text-align:center;font-size:17px}.drow button{width:48px;padding:0;font-size:22px;flex:none}
+.qd{display:flex;gap:6px;margin-top:6px}.qd button{flex:1;min-height:36px;font-size:14px}
+.trow{display:flex;gap:8px;align-items:center}.trow select{flex:1}.trow span{font-weight:900}
+.seg2{display:flex;flex-wrap:wrap;gap:6px}.seg2 button{flex:1 1 auto;min-height:40px;background:var(--soft);color:var(--ink)}
+.seg2 button[aria-pressed=true]{background:var(--pri);color:light-dark(#fff,#1b1320)}
+.sacts{display:flex;gap:8px;margin-top:20px}.sacts .pri{flex:1;min-height:52px;font-size:17px}
+.sacts .del{background:transparent;color:var(--acc)}
+</style>
+<div id="evBack" hidden data-a="evClose"></div>
+<form id="evSheet" hidden>
+<div class="grab"></div>
+<h2><span id="evHead">Ny avtale</span><button type="button" class="x" data-a="evClose" aria-label="Lukk">×</button></h2>
+<input id="eT" placeholder="Hva skjer? F.eks. middag hos foreldrene" autocomplete="off" aria-label="Hva skjer">
+<input id="eD" type="hidden">
+<label>Dag</label>
+<div class="drow"><button type="button" data-a="eDay" data-n="-1" aria-label="Dagen før">‹</button><b id="eDtxt"></b><button type="button" data-a="eDay" data-n="1" aria-label="Dagen etter">›</button></div>
+<div class="qd"><button type="button" data-a="eDayQ" data-n="0">I dag</button><button type="button" data-a="eDayQ" data-n="1">I morgen</button><button type="button" data-a="eDay" data-n="7">+1 uke</button></div>
+<label>Klokkeslett</label>
+<div class="trow"><select id="eH" aria-label="Time"></select><span id="eColon">:</span><select id="eM" aria-label="Minutter"></select></div>
+<label>Hvem gjelder det</label>
+<div class="seg2" id="eWho"></div><input id="eW" type="hidden" value="ab">
+<label>Gjentas</label>
+<div class="seg2" id="eRep"><button type="button" data-a="eRep" data-v="" aria-pressed="true">Én gang</button><button type="button" data-a="eRep" data-v="w" aria-pressed="false">Hver uke</button></div><input id="eR" type="hidden" value="">
+<div class="sacts"><button type="button" class="del" data-a="evDelS" id="eDel" hidden>Slett</button><button class="pri" id="eBtn">Lagre</button></div>
+</form>
+<div class="sback" id="pickBack" hidden data-a="pickClose"></div>
+<div class="sheet" id="pickSheet" hidden role="dialog" aria-labelledby="pickHead"><div class="grab"></div>
+<h2><span id="pickHead">Velg middag</span><button type="button" class="x" data-a="pickClose" aria-label="Lukk">×</button></h2>
+<div class="outs"><button data-a="pickOut" data-v="Spiser ute">Spiser ute</button><button data-a="pickOut" data-v="Hos noen andre">Hos noen andre</button><button data-a="pickOut" data-v="Rester">Rester</button><button data-a="pickOut" data-v="Ingen middag">Ingen middag</button></div>
+<input id="pickFind" placeholder="Søk i middagene dine" autocomplete="off" aria-label="Søk" style="margin-bottom:6px">
+<div class="plist" id="pickList"></div>
+<div style="display:flex;gap:8px;margin-top:14px"><button class="pri" data-a="recNewPick" style="flex:1">+ Ny middag</button><button data-a="pickClear" id="pickClear">Tøm dagen</button></div>
+</div>
+<div class="sback" id="recBack" hidden data-a="recClose"></div>
+<form class="sheet" id="recSheet" hidden role="dialog" aria-labelledby="recHead"><div class="grab"></div>
+<h2><span id="recHead">Ny middag</span><button type="button" class="x" data-a="recClose" aria-label="Lukk">×</button></h2>
+<input id="recName" placeholder="Navn, f.eks. taco" autocomplete="off" aria-label="Navn på middagen">
+<label style="display:block;font-size:14px;font-weight:800;color:var(--mut);margin:14px 0 6px">Ingredienser</label>
+<div class="ied2" id="recRows"></div>
+<button type="button" data-a="recRow">+ Ingrediens</button>
+<div style="display:flex;gap:8px;margin-top:18px"><button type="button" data-a="recDel" id="recDel" style="background:transparent;color:var(--acc)" hidden>Slett</button><button class="pri" style="flex:1;min-height:52px;font-size:17px">Lagre</button></div>
+</form>
+<div id="toast" hidden role="status"><span id="toastT"></span><button data-a="undo" id="undoB">Angre</button></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const LS='hverdag.v1';
+const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+
+let items=load(LS+'.home',{}), pending=new Set(load(LS+'.homep',[])), db=null, base='home/', ready=false;
+const cache=()=>{save(LS+'.home',items);save(LS+'.homep',[...pending])};
+const status=t=>{$('#status').textContent=t};
+let batching=0;
+function put(o){items[o.id]=o;write(o.id)}
+function del(id){if(items[id]){delete items[id];write(id)}}
+function write(id){
+  if(db){const o=items[id];(o?db.doc(base+id).set(o):db.doc(base+id).delete()).catch(()=>{pending.add(id);cache();roWarn()})}
+  else pending.add(id);
+  cache();if(!batching)render();
+}
+let roShown=false;
+function roWarn(){status('Kunne ikke lagre');if(roShown)return;roShown=true;setTimeout(()=>toast('Endringen ble ikke lagret. Du har kanskje bare lesetilgang. Be den som eier appen om å gi deg tilgang til å gjøre endringer.',null),0)}
+const all=k=>Object.values(items).filter(o=>o.k===k);
+
+// Endringer med angre: tar vare på tilstanden før og gjenoppretter den
+function tx(msg,fn,undoable=true){
+  const before=JSON.stringify(items),b=JSON.parse(before);batching++;
+  try{fn()}finally{batching--}
+  render();
+  if(!msg)return;
+  const ids=new Set([...Object.keys(b),...Object.keys(items)]),prev=[];
+  ids.forEach(id=>{if(JSON.stringify(b[id])!==JSON.stringify(items[id]))prev.push([id,b[id]||null])});
+  toast(msg,undoable&&prev.length?prev:null);
+}
+
+// ---------- Delt ukeplan ----------
+let plan=load(LS+'.plan',{}),pendP=new Set(load(LS+'.planp',[])),pdb=null,myId=load(LS+'.me','');
+let names={a:'',b:'',...load(LS+'.names',{})},wk=0,editId=null;
+let seen=load(LS+'.seen',0);
+const saveP=()=>{save(LS+'.plan',plan);save(LS+'.planp',[...pendP])};
+function writeP(id){if(pdb){const o=plan[id];(o?pdb.doc('plan/'+id).set(o):pdb.doc('plan/'+id).delete()).catch(()=>{pendP.add(id);saveP();roWarn()})}else pendP.add(id);saveP();render()}
+const putP=o=>{plan[o.id]=o;writeP(o.id)};
+const delP=id=>{delete plan[id];writeP(id)};
+// ---------- Brukere og innlogging ----------
+const PAL=['var(--pri)','var(--acc)','var(--warn)','#1f9d8a','#9b4dca'];
+const uDoc=u=>items['user-'+u];
+const users=()=>all('user').filter(x=>!x.admin).sort((a,b)=>a.c-b.c).map(x=>x.u);
+const col=w=>PAL[Math.max(0,users().indexOf(w))%PAL.length];
+const nm=w=>w==='ab'?(users().length>2?'Alle':'Begge'):((uDoc(w)||{}).name||'Ukjent');
+let session=load(LS+'.session',null);
+const validSession=()=>{const d=session&&uDoc(session.u);return d&&d.hash&&d.hash.slice(0,16)===session.h?d:null};
+const meW=()=>{const d=validSession();return d&&!d.admin?d.u:null};
+const isAdmin=()=>{const d=validSession();return !!(d&&d.admin)};
+const chip=w=>`<span class="who ${w==='ab'?'ab':''}"${w==='ab'?'':` style="background:color-mix(in srgb,${col(w)} 16%,transparent);color:${col(w)}"`}>${esc(nm(w))}</span>`;
+async function hashPw(pw,salt){const enc=new TextEncoder(),k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']);
+  const b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:120000,hash:'SHA-256'},k,256);return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+async function setPw(u,pw,extra={}){const salt=nid()+nid(),hash=await hashPw(pw,salt);put({...uDoc(u),salt,hash,...extra});return hash}
+// Første gang: lager brukerne ut fra navnene dere hadde, pluss admin/admin
+let seeding=false;
+async function seed(){if(seeding||all('user').length)return;seeding=true;
+  let n=names;try{if(pdb){const sn=await pdb.doc('household/names').get();if(sn.exists)n={...n,...sn.data()}}}catch(e){}
+  if(all('user').length)return;
+  batching++;
+  put({id:'user-a',k:'user',u:'a',name:n.a||'Person 1',c:1});
+  put({id:'user-b',k:'user',u:'b',name:n.b||'Person 2',c:2});
+  put({id:'user-admin',k:'user',u:'admin',name:'admin',admin:true,c:0,def:true});
+  batching--;
+  await setPw('admin','admin',{def:true});render();
+}
+// Poeng: én post per ting som gir poeng, så de blir stående selv om gjøremålet slettes
+const pid=(ref,w)=>'pt-'+ref+'-'+w;
+function award(ref,w,n,why){if(w)put({id:pid(ref,w),k:'pt',who:w,n,why,d:day(),c:Date.now()})}
+function unaward(ref,w){if(w)del(pid(ref,w))}
+function score(from,to){const r={};users().forEach(u=>r[u]=0);all('pt').forEach(p=>{if(p.d>=from&&p.d<=to&&r[p.who]!=null)r[p.who]+=p.n||0});return r}
+const tot=sc=>Object.values(sc).reduce((a,b)=>a+b,0);
+const scTxt=sc=>users().map(u=>sc[u]).join('–');
+const hlog=(h,w)=>(h.logs&&h.logs[w])||(w==='a'&&h.log)||[];
+function winner(sc){const e=Object.entries(sc).sort((a,b)=>b[1]-a[1]);return !e.length||!e[0][1]||(e[1]&&e[1][1]===e[0][1])?null:e[0][0]}
+function eventsOn(d){const wd=dObj(d).getDay();return Object.values(plan).filter(e=>e.d===d||(e.rep==='w'&&e.d<=d&&dObj(e.d).getDay()===wd)).sort((a,b)=>(a.tm||'').localeCompare(b.tm||'')||a.c-b.c)}
+const isNew=e=>e.by&&e.by!==meW()&&e.by!==myId&&(e.m||e.c)>seen&&!isAdmin();
+function weekDays(o){const t=new Date(),wd=(t.getDay()+6)%7,start=-wd+o*7;return[0,1,2,3,4,5,6].map(i=>day(start+i))}
+function isoWeek(s){const d=dObj(s);d.setDate(d.getDate()+3-(d.getDay()+6)%7);const y=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-y)/864e5-3+(y.getDay()+6)%7)/7)}
+function evRow(e,d,full){const c=e.w&&e.w!=='ab'?col(e.w):'var(--warn)';
+  return `<button type="button" class="evc" data-a="evEdit" data-id="${esc(e.id)}" style="--c:${c}"><span class="tm">${e.tm?esc(e.tm):'<small>Hele<br>dagen</small>'}</span><span class="bd"><b>${esc(e.t)}${isNew(e)?' <span class="new">Ny</span>':''}</b><span>${esc(nm(e.w||'ab'))}${e.rep==='w'?' · hver uke':''}</span></span></button>`}
+let selDay=day(),calView=load(LS+'.calv','w'),calMonth=null;
+const WDS=['man.','tir.','ons.','tor.','fre.','lør.','søn.'];
+const mondayOf=s=>{const d=dObj(s);return addDays(s,-((d.getDay()+6)%7))};
+const longDate=s=>{const o=dObj(s);return cap(WD[o.getDay()])+' '+o.getDate()+'. '+MO[o.getMonth()]+(o.getFullYear()!==new Date().getFullYear()?' '+o.getFullYear():'')};
+const dotsFor=d=>eventsOn(d).slice(0,3).map(e=>`<i style="background:${e.w&&e.w!=='ab'?col(e.w):'var(--warn)'}"></i>`).join('');
+function drawCal(){
+  const t=day(),mon=mondayOf(selDay);
+  $('#vW').setAttribute('aria-pressed',calView==='w');$('#vM').setAttribute('aria-pressed',calView==='m');
+  if(calView==='w'){
+    const ds=[0,1,2,3,4,5,6].map(i=>addDays(mon,i)),a=dObj(ds[0]),b=dObj(ds[6]);
+    $('#calTitle').innerHTML=`Uke ${isoWeek(mon)}<small>${a.getDate()}. ${MO[a.getMonth()].slice(0,3)}${a.getMonth()!==b.getMonth()?'':''} – ${b.getDate()}. ${MO[b.getMonth()]} ${b.getFullYear()}</small>`;
+    $('#calBody').innerHTML=`<div class="strip">${ds.map((d,i)=>`<button class="dpill ${d===t?'today':''} ${d===selDay?'sel':''}" data-a="selDay" data-d="${d}" aria-label="${esc(longDate(d))}"><span class="wd">${WDS[i]}</span><span class="dn">${dObj(d).getDate()}</span><span class="ds">${dotsFor(d)}</span></button>`).join('')}</div>`;
+  }else{
+    const m=calMonth||selDay.slice(0,7),first=m+'-01',start=mondayOf(first),fo=dObj(first);
+    $('#calTitle').innerHTML=`${cap(MO[fo.getMonth()])}<small>${fo.getFullYear()}</small>`;
+    let cells=`<span></span>${WDS.map(w=>`<span class="wh">${w.slice(0,2)}</span>`).join('')}`;
+    for(let w=0;w<6;w++){const ws=addDays(start,w*7);if(w>3&&ws.slice(0,7)!==m)break;
+      cells+=`<span class="wn">${isoWeek(ws)}</span>`+[0,1,2,3,4,5,6].map(i=>{const d=addDays(ws,i);return `<button class="mday ${d.slice(0,7)!==m?'out':''} ${d===t?'today':''} ${d===selDay?'sel':''}" data-a="selDay" data-d="${d}" aria-label="${esc(longDate(d))}">${dObj(d).getDate()}<span class="ds">${dotsFor(d)}</span></button>`}).join('')}
+    $('#calBody').innerHTML=`<div class="mgrid">${cells}</div>`;
+  }
+  // Valgt dag
+  const ev=eventsOn(selDay),ml=items['meal-'+selDay];
+  $('#agTitle').innerHTML=`${esc(selDay===t?'I dag':selDay===addDays(t,1)?'I morgen':cap(WD[dObj(selDay).getDay()]))}<span>${esc(dObj(selDay).getDate()+'. '+MO[dObj(selDay).getMonth()])}</span>`;
+  const din=ml&&ml.t?`<div class="evc dinner"><span class="tm"><small>Middag</small></span><span class="bd"><b>${esc(ml.t)}</b><span>${ml.made?'Laget':'Planlagt middag'}</span></span></div>`:'';
+  $('#agList').innerHTML=ev.length||din?ev.map(e=>evRow(e,selDay,true)).join('')+din:`<div class="noev">Ingenting planlagt denne dagen.<br><button class="pri" data-a="evNew">Legg til en avtale</button></div>`;
+  // Kommende
+  const later=Object.values(plan).filter(e=>!e.rep&&e.d>t&&e.d<=addDays(t,120)&&e.d!==selDay).sort((a,b)=>a.d.localeCompare(b.d)||(a.tm||'').localeCompare(b.tm||'')).slice(0,15);
+  let last='';$('#lLater').innerHTML=later.length?later.map(e=>{const h=e.d!==last?`<div class="lh">${esc(longDate(e.d))}</div>`:'';last=e.d;return h+evRow(e,e.d,true)}).join(''):'<p class="meta" style="margin:0">Ingen avtaler lenger fram ennå. Trykk på en dag i kalenderen og så på + for å legge inn.</p>';
+  $('#fab').hidden=$('#p-uka').hidden||isAdmin();
+}
+// Avtale-arket
+function fillTime(tm){const[h,m]=(tm||'').split(':');
+  $('#eH').innerHTML='<option value="">Hele dagen</option>'+Array.from({length:24},(_,i)=>String(i).padStart(2,'0')).map(x=>`<option${x===h?' selected':''}>${x}</option>`).join('');
+  const mm=['00','05','10','15','20','25','30','35','40','45','50','55'];if(m&&!mm.includes(m))mm.push(m);
+  $('#eM').innerHTML=mm.sort().map(x=>`<option${x===(m||'00')?' selected':''}>${x}</option>`).join('');syncTime()}
+function syncTime(){const on=!!$('#eH').value;$('#eM').hidden=!on;$('#eColon').hidden=!on}
+function setEDay(d){$('#eD').value=d;$('#eDtxt').textContent=longDate(d)}
+function setWho(w){$('#eW').value=w;$('#eWho').innerHTML=['ab',...users()].map(x=>`<button type="button" data-a="eWho" data-v="${esc(x)}" aria-pressed="${x===w}">${esc(nm(x))}</button>`).join('')}
+function setRep(v){$('#eR').value=v;document.querySelectorAll('#eRep button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+function openSheet(e){editId=e?e.id:null;$('#evHead').textContent=e?'Endre avtale':'Ny avtale';$('#eT').value=e?e.t:'';setEDay(e?e.d:selDay);fillTime(e?e.tm:'');setWho(e?e.w||'ab':(meW()||'ab'));setRep(e?e.rep||'':'');$('#eDel').hidden=!e;
+  $('#evSheet').hidden=false;$('#evBack').hidden=false;if(!e)setTimeout(()=>$('#eT').focus(),50)}
+function closeSheet(){$('#evSheet').hidden=true;$('#evBack').hidden=true;editId=null}
+
+// ---------- Ingredienser og enheter ----------
+const UN={kg:['g',1000],g:['g',1],gram:['g',1],l:['ml',1000],liter:['ml',1000],dl:['ml',100],cl:['ml',10],ml:['ml',1],stk:['stk',1],pk:['pk',1],pakke:['pk',1],pakker:['pk',1],boks:['boks',1],bokser:['boks',1],ss:['ss',1],ts:['ts',1],fedd:['fedd',1],skive:['skive',1],skiver:['skive',1],glass:['glass',1],flaske:['flaske',1],flasker:['flaske',1],pose:['pose',1],poser:['pose',1],beger:['beger',1],brett:['brett',1]};
+const UNITS=['g','ml','stk','pk','boks','pose','flaske','glass','beger','brett','ss','ts','fedd','skive'];
+const key=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ');
+function parse(s){
+  s=String(s).trim().replace(/\s+/g,' ');if(!s)return null;
+  const m=s.match(/^(\d+(?:[.,]\d+)?|½|¼|¾)\s*(.*)$/);
+  if(!m||!m[2])return{t:s,k:key(s),q:0,u:''};
+  let q=({'½':.5,'¼':.25,'¾':.75})[m[1]]??parseFloat(m[1].replace(',','.')),rest=m[2],u='stk';
+  const w=rest.match(/^([a-zæøå]+)\.?\s+(.+)$/i);
+  if(w&&UN[w[1].toLowerCase()]){const[b,f]=UN[w[1].toLowerCase()];u=b;q*=f;rest=w[2]}
+  return{t:rest,k:key(rest),q,u};
+}
+const nf=n=>String(Math.round(n*100)/100).replace('.',',');
+function fmt(q,u){if(u==='g'&&q>=1000)return nf(q/1000)+' kg';if(u==='ml'){if(q>=1000)return nf(q/1000)+' l';if(q>=100)return nf(q/100)+' dl'}return nf(q)+' '+u}
+const ings=m=>{if(!m||m.out)return[];const rc=m.rid&&items[m.rid];return((rc?rc.g:m.g)||'').split(',').map(parse).filter(Boolean)};
+function invBy(){const r={};all('inv').forEach(i=>r[i.key]=i);return r}
+const step=u=>u==='g'||u==='ml'?100:1;
+
+function addInv(p){ // legger til i lageret, eller øker mengden
+  const h=invBy()[p.k];
+  if(h){
+    if(!p.q){if(h.q<=0)put({...h,q:1})}            // uten mengde: «har det»
+    else if(h.u===p.u)put({...h,q:h.q+p.q})          // samme enhet: legg til
+    else put({...h,q:p.q,u:p.u});                     // ny enhet: siste kjøp gjelder
+  }
+  else put({id:nid(),k:'inv',key:p.k,t:p.t.charAt(0).toUpperCase()+p.t.slice(1),q:p.q||1,u:p.u||'stk',min:0,c:Date.now()});
+}
+
+// Hva trengs: middager som ikke er laget + minimumsnivå − det du har
+function needs(){
+  const inv=invBy(),req={},out=[];
+  for(let i=0;i<7;i++){const m=items['meal-'+day(i)];if(!m||m.made)continue;
+    for(const p of ings(m)){const r=req[p.k]||(req[p.k]={t:p.t,k:p.k,q:0,u:p.u,meals:[],pres:false,first:i});
+      if(m.t&&!r.meals.includes(m.t))r.meals.push(m.t);
+      if(p.q>0){if(r.q>0&&r.u!==p.u)continue;r.u=p.u;r.q+=p.q}else r.pres=true}}
+  const manual=new Set(all('shop').filter(s=>!s.done).map(s=>{const p=parse(s.t);return p&&p.k}));
+  for(const r of Object.values(req)){if(manual.has(r.k))continue;const h=inv[r.k];let miss=0;
+    if(r.q>0){if(!h||h.q<=0)miss=r.q+(h?h.min||0:0);else if(h.u!==r.u)continue;else miss=r.q+(h.min||0)-h.q}
+    else if(!h||h.q<=0)miss=h&&h.min?h.min:'har';
+    if(miss==='har'||miss>0.0001)out.push({k:r.k,t:h?h.t:r.t,q:miss==='har'?0:miss,u:r.q>0?r.u:(h?h.u:''),why:'Til '+(r.meals.join(', ')||'middag'),first:r.first});
+  }
+  for(const h of Object.values(inv)){if(req[h.key]||manual.has(h.key))continue;
+    if(h.min>0&&h.q<h.min)out.push({k:h.key,t:h.t,q:h.min-h.q,u:h.u,why:'Under minimum ('+fmt(h.min,h.u)+')'})}
+  return out.sort((a,b)=>a.t.localeCompare(b.t,'no'));
+}
+
+// Laget middag: trekk fra lageret og husk hva som ble trukket
+function make(m,manual){
+  const used=[];
+  for(const p of ings(m)){if(p.q<=0)continue;const h=invBy()[p.k];if(!h||h.u!==p.u)continue;
+    const nq=Math.max(0,h.q-p.q);used.push([h.id,h.q-nq]);put({...h,q:nq})}
+  const w=meW();put({...m,made:true,used,madeBy:w||null});if(manual)award('m-'+m.d,w,2,'Laget middag: '+(m.t||''));
+}
+function unmake(m){for(const[id,q]of m.used||[]){const h=items[id];if(h)put({...h,q:h.q+q})}unaward('m-'+m.d,m.madeBy);put({...m,made:false,used:[],madeBy:null})}
+
+let autoDone=false;
+function autoMake(){
+  if(autoDone)return;if(db&&(!meW()||meW()!==users()[0])){if(meW()||isAdmin())autoDone=true;return}autoDone=true; // bare én bruker trekker fra, så det ikke skjer to ganger
+  const past=[];for(let i=1;i<=14;i++){const m=items['meal-'+day(-i)];if(m&&!m.made&&ings(m).length)past.push(m)}
+  if(past.length)tx(past.length===1?'«'+(past[0].t||'Middag')+'» er trukket fra lageret':past.length+' tidligere middager er trukket fra lageret',()=>past.forEach(make));
+}
+
+// ---------- Synk ----------
+(async()=>{
+  try{
+    if(!window.claude)return local();
+    const d=await claude.use('db'),u=await claude.use('user');
+    if(!d||!u)return local();
+    const uid=await u.id();myId=uid;save(LS+'.me',uid);
+    // Ukeplan, navn og alt annet er felles for alle som har tilgang til appen
+    d.collection('plan').onSnapshot(s=>{const n={};s.docs.forEach(x=>{const v=x.data();if(v&&v.id)n[v.id]={...v}});
+      for(const p of pendP){if(plan[p])n[p]=plan[p];else delete n[p]}
+      if(!(s.metadata&&s.metadata.fromCache)&&pendP.size){for(const p of pendP){(plan[p]?d.doc('plan/'+p).set(plan[p]):d.doc('plan/'+p).delete()).catch(()=>{})}pendP.clear()}
+      pdb=d;plan=n;saveP();render()},()=>{});
+    d.doc('household/names').onSnapshot(s=>{if(s.exists){names={...names,...s.data()};save(LS+'.names',names);render()}},()=>{});
+    let migrated=false;
+    d.collection('home').onSnapshot(s=>{
+      const cached=s.metadata&&s.metadata.fromCache,n={};
+      s.docs.forEach(x=>{const v=x.data();if(v&&v.id)n[v.id]={...v}});
+      for(const p of pending){if(items[p])n[p]=items[p];else delete n[p]}
+      if(!cached&&pending.size){for(const p of pending){(items[p]?d.doc(base+p).set(items[p]):d.doc(base+p).delete()).catch(()=>{})}pending.clear()}
+      db=d;items=n;cache();render();
+      status(cached?'Synker…':'Delt og synkronisert');
+      if(!cached){ready=true;seed();autoMake();if(!migrated){migrated=true;migrate(d,uid)}}
+    },()=>local());
+  }catch(e){local()}
+})();
+// Flytter det som lå privat fra før over i den felles appen
+async function migrate(d,uid){try{
+  const sn=await d.collection('data/users/'+uid).get(),docs=sn.docs.map(x=>x.data()).filter(v=>v&&v.id);
+  if(!docs.length)return;batching++;
+  for(let v of docs){if(!items[v.id]){if(v.k==='habit'){v={...v,logs:{a:v.log||[]}};delete v.log}put(v)}d.doc('data/users/'+uid+'/'+v.id).delete().catch(()=>{})}
+  batching--;render();toast('Det du hadde lagt inn, er flyttet over til den felles appen',null);
+}catch(e){batching=0}}
+function local(){status('Lagres på denne enheten');$('#shareHint').textContent='Ukeplanen deles når dere begge er logget inn og har tilgang til appen. Nå lagres den bare på denne enheten.';ready=true;seed();autoMake()}
+setTimeout(()=>{if(!ready&&!db)local()},12000);
+
+// ---------- Faner ----------
+const TABS=['idag','uka','mat','vask','poeng','middag','oppskr','handel','lager','fokus','admin'],MAT=['middag','oppskr','handel','lager'];let lastMat=load(LS+'.mat','middag');
+let seenT=0;
+function show(t){if(t==='mat')t=lastMat;if(MAT.includes(t)){lastMat=t;save(LS+'.mat',t)}if(t==='admin'&&!isAdmin())t='idag';if(isAdmin())t='admin';clearTimeout(seenT);if(t==='uka')seenT=setTimeout(()=>{seen=Date.now();save(LS+'.seen',seen);render()},5000);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t||(b.dataset.tab==='mat'&&MAT.includes(t))));document.querySelectorAll('#matNav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));$('#matNav').hidden=!MAT.includes(t);$('#fab').hidden=t!=='uka'||isAdmin();window.scrollTo(0,0);document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='p-'+t);try{history.replaceState(null,'','#'+t)}catch(e){}}
+if(TABS.includes(location.hash.slice(1)))show(location.hash.slice(1));
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h))show(h)});
+
+const WD=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
+const MO=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const dObj=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+function streak(log){const set=new Set(log);let i=set.has(day())?0:1,n=0;while(set.has(day(-i))){n++;i++}return n}
+const busy=el=>{const a=document.activeElement;return el.contains(a)&&(a.tagName==='INPUT'||a.tagName==='SELECT')};
+
+// ---------- Tegning ----------
+function render(){
+  const now=new Date();
+  $('#date').textContent=cap(WD[now.getDay()])+' '+now.getDate()+'. '+MO[now.getMonth()];
+  const todos=all('todo'),habs=all('habit'),shop=all('shop'),need=needs(),inv=invBy(),invs=Object.values(inv);
+  const me=meW(),left=todos.filter(t=>!t.done).length,hd=habs.filter(h=>hlog(h,me).includes(day())).length;
+  const tm=items['meal-'+day()];
+  const nNew=Object.values(plan).filter(isNew).length,nToday=eventsOn(day()).length;
+  const wd=weekDays(0),ws=score(wd[0],wd[6]);
+  $('#stats').innerHTML=`<span class="stat">Uka: <b>${users().map(u=>esc(nm(u))+' '+ws[u]).join(' · ')}</b></span><span class="stat"><b>${nToday}</b> ${nToday===1?'avtale':'avtaler'} i dag</span>${nNew?`<span class="stat"><b>${nNew}</b> nye i ukeplanen</span>`:''}<span class="stat"><b>${all('chore').filter(c=>dueIn(c)<=0&&c.last!==day()).length}</b> å vaske i dag</span><span class="stat"><b>${left}</b> gjøremål igjen</span><span class="stat"><b>${hd}/${habs.length}</b> mål i dag</span><span class="stat">Middag: <b>${esc(tm&&tm.t||'ikke bestemt')}</b></span><span class="stat"><b>${need.length+shop.filter(s=>!s.done).length}</b> å handle</span>`;
+
+  drawLogin();
+  drawChores();
+  drawDay(habs);
+  drawDash(habs,need,shop,invs);
+  checkParty();
+  const opts=['ab',...users()],tw=$('#iTodoW'),tv=tw.value||'ab';tw.innerHTML=opts.map(w=>`<option value="${w}"${w===tv?' selected':''}>${esc(nm(w))}</option>`).join('');
+  drawComp(ws,wd);
+
+
+  // Kalender
+  drawCal();
+
+  // Gjøremål og mål
+  todos.sort((a,b)=>(a.done-b.done)||(a.c-b.c));
+  $('#lTodo').innerHTML=todos.length?todos.map(t=>`<li class="row ${t.done?'done':''}"><button class="chk" data-a="tog" data-id="${esc(t.id)}" aria-label="Fullført">✓</button><span class="t">${esc(t.t)}${t.done&&t.doneBy?` <span class="meta">· gjort av ${esc(nm(t.doneBy))}</span>`:''}</span>${chip(t.w||'ab')}<button class="x" data-a="del" data-id="${esc(t.id)}" aria-label="Slett">×</button></li>`).join(''):'<li class="empty">Ingenting på lista. Legg til det du vil huske i dag.</li>';
+  habs.sort((a,b)=>a.c-b.c);
+  const wds=weekDays(0);
+  $('#lHab').innerHTML=habs.length?habs.map(h=>{const log=me?hlog(h,me):[],on=log.includes(day()),wkly=h.per==='w',
+    others=users().filter(u=>u!==me).map(u=>{const ul=hlog(h,u),po=ul.includes(day()),cnt=wds.filter(d=>ul.includes(d)).length;return `<span class="partner ${po?'on':''}">${esc(nm(u))} ${wkly?cnt+'/'+(h.n||1):po?'✓':'–'}</span>`}).join('');
+    let info,dots;
+    if(wkly){const cnt=wds.filter(d=>log.includes(d)).length,n=h.n||1;info=`<span class="wk"> · ${cnt} av ${n} denne uka${cnt>=n?' – nådd!':''}</span>`;dots=wds.map(d=>`<i class="${log.includes(d)?'on':''}" title="${d}"></i>`).join('')}
+    else{const st=streak(log);info=`<span class="meta"> · hver dag · ${st} ${st===1?'dag':'dager'} på rad</span>`;dots=[6,5,4,3,2,1,0].map(i=>`<i class="${log.includes(day(-i))?'on':''}"></i>`).join('')}
+    return `<li class="row ${on?'done':''}"><button class="chk" data-a="hab" data-id="${esc(h.id)}" aria-label="Gjort i dag">✓</button><span class="t" style="text-decoration:none;color:inherit">${esc(h.t)}${info}<span class="dots" aria-label="${wkly?'Denne uka':'Siste 7 dager'}">${dots}</span></span>${others}<button class="x" data-a="del" data-id="${esc(h.id)}" aria-label="Slett">×</button></li>`}).join(''):'<li class="empty">Ingen mål ennå. Velg et forslag over eller skriv ditt eget.</li>';
+  const hn=new Set(habs.map(h=>h.t.toLowerCase()));
+  $('#habSug').innerHTML=[['Gå tur 20 min','d'],['Drikke 2 liter vann','d'],['Lese 15 min','d'],['Ingen skjerm etter 22','d'],['Trene','w',3],['Lage middag sammen','w',2],['Date-kveld','w',1],['Ringe familien','w',1]].filter(([x])=>!hn.has(x.toLowerCase())).map(([x,p,n])=>`<button data-a="addHab" data-t="${esc(x)}" data-p="${p}" data-n="${n||1}">+ ${esc(x)}${p==='w'?' '+n+'×/uke':''}</button>`).join('');
+
+  // Middager
+  $('#recipes').innerHTML=all('rec').map(r=>`<option value="${esc(r.t)}">`).join('');
+  // Ukemeny
+  const missD=[0,1,2,3,4,5,6].filter(i=>{const m=items['meal-'+day(i)];return !m||(!m.t&&!m.out)});
+  $('#mealMiss').hidden=!missD.length;$('#mealMiss').textContent=missD.length===7?'Ingen middager er valgt for de neste 7 dagene':missD.length+(missD.length===1?' dag mangler middag':' dager mangler middag')+(missD.includes(0)?', blant annet i dag':'');
+  $('nav [data-tab=mat]').classList.toggle('miss',missD.includes(0)||missD.includes(1)||need.some(n=>n.first===0||n.first===1));
+  const recs=all('rec').sort((a,b)=>a.t.localeCompare(b.t,'no'));
+  $('#lMeal').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=day(i),m=items['meal-'+d],o=dObj(d);
+    const name=i===0?'I dag':i===1?'I morgen':cap(WD[o.getDay()]);
+    const dh=`<div class="dh"><b>${name}</b><span>${o.getDate()}. ${MO[o.getMonth()]}</span></div>`;
+    if(!m||(!m.t&&!m.out))return `<div class="mday2">${dh}<button class="pick missing" data-a="mealPick" data-d="${d}"><b>Ikke valgt</b> · trykk for å velge middag</button></div>`;
+    if(m.out)return `<div class="mday2">${dh}<div class="chosen out"><span class="em">${MI.out}</span><span class="nm2"><b>${esc(m.out)}</b><span>Ingen handling trengs</span></span><button data-a="mealPick" data-d="${d}">Bytt</button></div></div>`;
+    const ig=ings(m),rc=m.rid&&items[m.rid];
+    const chips=ig.map(p=>{const h=inv[p.k];let c='',tip='Har nok';
+      if(m.made){tip='Brukt'}
+      else if(p.q>0){if(!h||h.q<=0){c='miss';tip='Mangler'}else if(h.u!==p.u){c='warn';tip='Lageret bruker '+h.u}else if(h.q<p.q){c='low';tip='Har bare '+fmt(h.q,h.u)}}
+      else if(!h||h.q<=0){c='miss';tip='Mangler'}
+      return `<span class="ing ${c}" title="${esc(tip)}">${esc(p.t)}${p.q?' '+fmt(p.q,p.u):''}</span>`}).join('');
+    const miss=ig.filter(p=>{const h=inv[p.k];return !h||h.q<=0||(p.q>0&&h.u===p.u&&h.q<p.q)}).length;
+    const sub=m.made?'Laget – trukket fra lageret':!ig.length?'Ingen ingredienser lagt inn':miss?miss+(miss===1?' ingrediens mangler':' ingredienser mangler'):'Alt er hjemme';
+    return `<div class="mday2">${dh}<div class="chosen ${m.made?'made':''}"><span class="em">${MI.pot}</span><span class="nm2"><b>${esc(m.t)}</b><span>${esc(sub)}</span></span><button data-a="mealPick" data-d="${d}">Bytt</button></div>
+      ${ig.length?`<div class="st">${chips}</div>`:''}
+      <div class="st">${ig.length?(m.made?`<button class="on" data-a="unmake" data-d="${d}">Laget ✓ · Angre</button>`:`<button data-a="make" data-d="${d}">Laget</button>`):''}${rc?`<button data-a="recEdit" data-id="${esc(rc.id)}">Endre ingredienser</button>`:''}</div></div>`}).join('');
+  // Mine middager
+  const rf=key($('#recFind').value||''),rl=recs.filter(x=>!rf||x.key.includes(rf));
+  const planned={};for(let i=0;i<7;i++){const m=items['meal-'+day(i)];if(m&&m.rid)planned[m.rid]=(planned[m.rid]||0)+1}
+  $('#lRec').innerHTML=rl.length?rl.map(x=>{const ig=ings(x);return `<button class="rcard" data-a="recEdit" data-id="${esc(x.id)}"><b>${esc(x.t)}</b><span class="meta">${ig.length} ${ig.length===1?'ingrediens':'ingredienser'}${planned[x.id]?' · på ukemenyen':''}</span>${ig.length?`<span class="ings">${ig.slice(0,8).map(p=>`<span>${esc(p.t)}${p.q?' '+esc(fmt(p.q,p.u)):''}</span>`).join('')}${ig.length>8?'<span>…</span>':''}</span>`:''}</button>`}).join(''):`<p class="empty">${rf?'Ingen treff.':'Ingen middager ennå. Trykk «+ Ny middag» og legg inn det dere pleier å lage, for eksempel taco eller lasagne.'}</p>`;
+  if(!$('#pickSheet').hidden)drawPick();
+
+  // Handleliste, gruppert etter avdeling i butikken
+  const knownSet=new Set([...invs.map(h=>h.t),...all('rec').flatMap(r=>ings(r).map(p=>cap(p.t))),...shop.map(x=>{const p=parse(x.t);return p?cap(p.t):''})].filter(Boolean));
+  $('#known').innerHTML=[...knownSet].sort((a,b)=>a.localeCompare(b,'no')).map(t=>`<option value="${esc(t)}">`).join('');
+  const sU=$('#sU'),suv=sU.value;sU.innerHTML=SUNITS.map(u=>`<option value="${u}"${u===suv?' selected':''}>${u||'enhet'}</option>`).join('');
+  const lines=[...need.map(n=>({kind:'need',k:n.k,t:cap(n.t),amt:n.q?fmt(Math.ceil(n.q*100)/100,n.u):'',why:n.why,first:n.first})),
+    ...shop.filter(x=>!x.done).map(x=>{const p=parse(x.t)||{t:x.t,k:key(x.t),q:0};return{kind:'shop',id:x.id,k:p.k,t:cap(p.t),amt:p.q?fmt(p.q,p.u):'',why:''}})];
+  const u0=need.filter(n=>n.first===0),u1=need.filter(n=>n.first===1);
+  $('#shopUrg').hidden=!(u0.length||u1.length);
+  $('#shopUrg').innerHTML=(u0.length?`<b>Må handles før middag i dag:</b> ${esc(u0.map(n=>cap(n.t)).join(', '))}`:'')+(u0.length&&u1.length?'<br>':'')+(u1.length?`<b>Trengs til i morgen:</b> ${esc(u1.map(n=>cap(n.t)).join(', '))}`:'');
+  const ord=storeOrder(),groups={};lines.forEach(l=>{(groups[catOf(l.k)]=groups[catOf(l.k)]||[]).push(l)});
+  const catSel=k=>`<select class="cat" data-ck="${esc(k)}" aria-label="Avdeling">${CATS.map(c=>`<option${c===catOf(k)?' selected':''}>${esc(c)}</option>`).join('')}</select>`;
+  if(!busy($('#lShopAll')))$('#lShopAll').innerHTML=lines.length?ord.filter(c=>groups[c]).map(c=>`<h3 class="sec">${esc(c)}<span class="meta">${groups[c].length}</span></h3><ul>${groups[c].sort((a,b)=>a.t.localeCompare(b.t,'no')).map(l=>`<li class="row buy">${l.kind==='need'?`<button class="chk" data-a="buy" data-k="${esc(l.k)}" aria-label="Kjøpt">✓</button>`:`<button class="chk" data-a="shopBuy" data-id="${esc(l.id)}" aria-label="Kjøpt">✓</button>`}<span class="t">${l.first===0?'<span class="utag">I dag</span>':l.first===1?'<span class="utag">I morgen</span>':''}${esc(l.t)}${l.why?`<small>${esc(l.why)}</small>`:''}${catSel(l.k)}</span><span class="amt">${esc(l.amt)}</span>${l.kind==='shop'?`<button class="x" data-a="del" data-id="${esc(l.id)}" aria-label="Slett">×</button>`:'<span style="width:44px;flex:none"></span>'}</li>`).join('')}</ul>`).join(''):'<p class="empty">Handlelista er tom. Varer til middagene dukker opp her av seg selv.</p>';
+  $('#buyAll').hidden=!lines.length;
+  $('#lOrder').innerHTML=ord.map((c,i)=>`<li class="row"><span class="t">${i+1}. ${esc(c)}</span><button data-a="ordUp" data-i="${i}" aria-label="Flytt opp"${i?'':' disabled'}>↑</button><button data-a="ordDn" data-i="${i}" aria-label="Flytt ned"${i<ord.length-1?'':' disabled'}>↓</button></li>`).join('');
+  const sn=new Set(lines.map(l=>l.k));
+  $('#shopSug').innerHTML=['Melk','Brød','Egg','Smør','Ost','Kaffe','Bananer','Pålegg','Yoghurt','Toalettpapir'].filter(x=>!sn.has(key(x))).map(x=>`<button data-a="addShop" data-t="${esc(x)}">+ ${esc(x)}</button>`).join('');
+
+  // Lager
+  const low=invs.filter(h=>h.q<=0||(h.min>0&&h.q<h.min)).length;
+  $('#invSum').textContent=invs.length?`${invs.length} varer · ${low} tomme eller under minimum`:'';
+  if(!busy($('#lInv')))drawInv();
+}
+function drawComp(ws,wd){
+  const me=meW(),us=users(),lead=winner(ws),srt=Object.values(ws).sort((a,b)=>b-a),diff=srt.length>1?srt[0]-srt[1]:0,tt=tot(ws);
+  const crown=w=>lead===w?' <span class="crown">Leder</span>':'';
+  $('#scTitle').textContent='Uke '+isoWeek(wd[0]);
+  const dl=6-((new Date().getDay()+6)%7);$('#scLeft').textContent=dl?dl+(dl===1?' dag':' dager')+' igjen':'Siste dag!';
+  $('#score').innerHTML=us.map(w=>`<div><div class="p">${esc(nm(w))}${crown(w)}</div><div class="n" style="color:${col(w)}">${ws[w]}</div></div>`).join(us.length===2?'<div class="vs">mot</div>':'');
+  $('#score').style.gridTemplateColumns=us.length===2?'minmax(0,1fr) auto minmax(0,1fr)':'';
+  $('#scBar').innerHTML=tt?us.map(w=>`<i style="width:${100*ws[w]/tt}%;background:${col(w)}"></i>`).join(''):'';
+  const pw=(items['comp-w-'+wd[0]]||{}).p;
+  $('#scLead').textContent=(!tt?'Ingen poeng ennå denne uka. Første kryss gjelder!':lead?nm(lead)+' leder med '+diff+(diff===1?' poeng':' poeng'):'Helt likt!')+(pw?' · Premie: '+pw:'');
+  if(!busy($('#fPrizeW')))$('#pW').value=pw||'';
+  const mk=day().slice(0,7),pm=(items['comp-m-'+mk]||{}).p;
+  if(!busy($('#fPrizeM')))$('#pM').value=pm||'';
+  $('#pMl').textContent='Vinneren av '+MO[new Date().getMonth()]+' får';
+  // Forrige uke
+  const lw=weekDays(-1),ls=score(lw[0],lw[6]),lwin=winner(ls),lc=items['comp-w-'+lw[0]]||{};
+  if(!busy($('#lastW')))$('#lastW').innerHTML=tot(ls)?`<h2 style="font-size:17px;margin:0 0 6px">Forrige uke: ${lwin?esc(nm(lwin))+' vant':'uavgjort'} (${scTxt(ls)})</h2>${lc.p?`<p class="meta" style="margin:0 0 8px">Premien var: ${esc(lc.p)}</p>`:''}<form class="prize" id="fChosen" data-id="${esc('comp-w-'+lw[0])}"><label for="iChosen">${lwin?'Hva bestemte '+esc(nm(lwin))+'?':'Hva ble dere enige om?'}</label><input id="iChosen" value="${esc(lc.ch||'')}" placeholder="F.eks. sushi og kino på fredag" autocomplete="off"><button class="pri">Lagre</button></form><button class="link" data-a="replay">Se feiringen igjen</button>`:'';
+  // Måneden
+  const md=dObj(mk+'-01'),mEnd=day(0).slice(0,7)+'-31',ms=score(mk+'-01',mEnd),mw=winner(ms);
+  $('#mTitle').textContent=cap(MO[md.getMonth()]);
+  const pmk=(()=>{const d=new Date(md);d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')})(),pms=score(pmk+'-01',pmk+'-31'),pmw=winner(pms);
+  $('#mScore').innerHTML=`<p style="margin:0 0 6px;font-size:22px;font-weight:800">${us.map(u=>`<span style="color:${col(u)}">${esc(nm(u))} ${ms[u]}</span>`).join(' · ')}</p><p class="meta" style="margin:0">${tot(ms)?(mw?esc(nm(mw))+' leder måneden':'Likt så langt'):'Ingen poeng ennå denne måneden'}${pm?' · Premie: '+esc(pm):''}</p>${tot(pms)?`<p class="meta" style="margin:8px 0 0">${cap(MO[dObj(pmk+'-01').getMonth()])}: ${pmw?esc(nm(pmw))+' vant':'uavgjort'} (${scTxt(pms)})${(items['comp-m-'+pmk]||{}).p?' · Premie: '+esc(items['comp-m-'+pmk].p):''}</p>`:''}`;
+  // Historikk
+  const rows=[];for(let o=-1;o>=-12;o--){const ds=weekDays(o),sc=score(ds[0],ds[6]);if(!tot(sc))continue;const w=winner(sc),c=items['comp-w-'+ds[0]]||{};
+    rows.push(`<li class="row"><span class="t"><b>Uke ${isoWeek(ds[0])}:</b> ${w?esc(nm(w))+' vant':'Uavgjort'}${c.ch?`<span class="meta" style="display:block">${esc(c.ch)}</span>`:''}</span><span class="pt">${scTxt(sc)}</span></li>`)}
+  $('#hist').innerHTML=rows.join('')||'<li class="empty">Resultatene havner her når den første uka er ferdig.</li>';
+  // Siste poeng
+  const ps=all('pt').sort((a,b)=>b.c-a.c).slice(0,12);
+  $('#feed').innerHTML=ps.length?ps.map(p=>`<li><span class="n" style="color:${col(p.who)}">${p.n>0?'+':''}${p.n}</span><span>${esc(nm(p.who))} · ${esc(p.why)}<span class="meta"> · ${p.d===day()?'i dag':dObj(p.d).getDate()+'. '+MO[dObj(p.d).getMonth()].slice(0,3)}</span></span></li>`).join(''):'<li class="empty" style="border:0">Kryss av en vane eller et gjøremål for å få det første poenget.</li>';
+  const gs=$('#iGiveTo'),gv=gs.value;gs.innerHTML=us.filter(u=>u!==me).map(u=>`<option value="${esc(u)}"${u===gv?' selected':''}>${esc(nm(u))}</option>`).join('');
+  drawAdmin();
+}
+const openIng=new Set(),drafts={};
+function ingEditor(d,m){const rows=drafts[d]||(drafts[d]=rowsFrom(m.g));if(!rows.length)rows.push({q:'',u:'',t:''});
+  return `<div class="ied">${rows.map((r,i)=>`<div class="irow"><input data-iq data-d="${d}" data-i="${i}" type="number" inputmode="decimal" step="any" min="0" value="${esc(r.q)}" placeholder="Mengde" aria-label="Mengde"><select data-iu data-d="${d}" data-i="${i}" aria-label="Enhet">${SUNITS.map(u=>`<option value="${u}"${u===(r.u||'')?' selected':''}>${u||'enhet'}</option>`).join('')}</select><input data-in data-d="${d}" data-i="${i}" list="known" value="${esc(r.t)}" placeholder="Ingrediens" autocomplete="off" aria-label="Ingrediens"><button class="x" data-a="ingDel" data-d="${d}" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}<div class="acts"><button data-a="ingAdd" data-d="${d}">+ Ingrediens</button><button class="pri" data-a="ingEd" data-d="${d}">Ferdig</button></div></div>`}
+function saveIng(d){const id='meal-'+d,m={...(items[id]||{id,k:'meal',d,t:'',g:''})};m.g=(drafts[d]||[]).map(rowTxt).filter(Boolean).join(', ');
+  batching++;if(!m.t&&!m.g)del(id);else put(m);if(m.t&&m.g){const r=all('rec').find(r=>r.key===key(m.t));put({...(r||{id:nid(),k:'rec',key:key(m.t)}),t:m.t,g:m.g})}batching--}
+function drawInv(){
+  const f=key($('#iFind').value||''),invs=all('inv').filter(h=>!f||h.key.includes(f)).sort((a,b)=>a.t.localeCompare(b.t,'no'));
+  $('#lInv').innerHTML=invs.length?invs.map(h=>{const id=esc(h.id),low=h.q<=0||(h.min>0&&h.q<h.min);
+    const us=UNITS.includes(h.u)?UNITS:[h.u,...UNITS];
+    return `<div class="inv ${low?'low':''} ${h.q<=0?'zero':''}"><input class="nm" data-id="${id}" data-f="t" value="${esc(h.t)}" aria-label="Navn"><input class="q" data-id="${id}" data-f="q" type="number" inputmode="decimal" min="0" step="any" value="${Math.round(h.q*100)/100}" aria-label="Mengde"><select class="u" data-id="${id}" data-f="u" aria-label="Enhet">${us.map(u=>`<option${u===h.u?' selected':''}>${esc(u)}</option>`).join('')}</select><button class="m1" data-a="dec" data-id="${id}" aria-label="Mindre">−</button><button class="p1" data-a="inc" data-id="${id}" aria-label="Mer">+</button><input class="mn" data-id="${id}" data-f="min" type="number" inputmode="decimal" min="0" step="any" value="${h.min||''}" placeholder="Min" aria-label="Minimum"><button class="x" data-a="del" data-id="${id}" aria-label="Slett">×</button></div>`}).join(''):`<p class="empty">${f?'Ingen treff.':'Lageret er tomt. Legg inn det du har hjemme, eller kryss av varer som kjøpt i handlelista, så fylles det opp.'}</p>`;
+}
+
+// ---------- Hendelser ----------
+const addTodo=t=>put({id:nid(),k:'todo',t,w:$('#iTodoW').value||'ab',by:meW()||null,done:false,c:Date.now()});
+const addHab=(t,per,n)=>put({id:nid(),k:'habit',t,per:per||'d',n:per==='w'?(+n||1):1,logs:{},c:Date.now()});
+$('#gPer').addEventListener('change',()=>{$('#gN').hidden=$('#gPer').value!=='w'});
+const addShop=t=>{const have=new Set(all('shop').filter(s=>!s.done).map(s=>key(s.t)));batching++;t.split(',').map(s=>s.trim()).filter(Boolean).forEach((s,i)=>{if(!have.has(key(s))){have.add(key(s));put({id:nid(),k:'shop',t:s,done:false,c:Date.now()+i})}});batching--;render()};
+function onSubmit(f,inp,fn){$(f).addEventListener('submit',e=>{e.preventDefault();const v=$(inp).value.trim();if(v){fn(v);$(inp).value=''}$(inp).focus()})}
+onSubmit('#fTodo','#iTodo',addTodo);onSubmit('#fHab','#iHab',t=>addHab(t,$('#gPer').value,$('#gN').value));
+onSubmit('#fInv','#iInv',v=>{const ps=v.split(',').map(parse).filter(Boolean);tx(ps.length===1?'«'+cap(ps[0].t)+'» lagt i lageret':ps.length+' varer lagt i lageret',()=>ps.forEach(addInv))});
+$('#iFind').addEventListener('input',drawInv);
+$('#recFind').addEventListener('input',()=>render());
+$('#pickFind').addEventListener('input',drawPick);
+$('#recSheet').addEventListener('submit',e=>{e.preventDefault();saveRec()});
+$('#recRows').addEventListener('change',e=>{const el=e.target,rw=recRows[+el.dataset.i];if(!rw)return;
+  if('rq' in el.dataset)rw.q=el.value;else if('ru' in el.dataset)rw.u=el.value;else{rw.t=el.value.trim();if(rw.t&&!rw.q){const p=parse(rw.t);if(p&&p.q){const[q,u]=niceQ(p.q,p.u);rw.q=q;rw.u=u;rw.t=p.t;drawRecRows()}}}});
+$('#fShop').addEventListener('submit',e=>{e.preventDefault();const n=$('#iShop').value.trim();if(!n){$('#iShop').focus();return}
+  const q=$('#sQ').value,u=$('#sU').value;addShop(q?rowTxt({q,u,t:n}):n);$('#iShop').value='';$('#sQ').value='';$('#sU').value='';$('#iShop').focus()});
+$('#lShopAll').addEventListener('change',e=>{const k=e.target.dataset.ck;if(!k)return;setCat(k,e.target.value);toast('Flyttet til '+e.target.value+'. Appen husker det.',null)});
+function setComp(id,f,v){put({...(items[id]||{id,k:'comp'}),[f]:v})}
+$('#fPrizeW').addEventListener('submit',e=>{e.preventDefault();setComp('comp-w-'+weekDays(0)[0],'p',$('#pW').value.trim());$('#pW').blur();toast('Ukepremien er lagret',null)});
+$('#fPrizeM').addEventListener('submit',e=>{e.preventDefault();setComp('comp-m-'+day().slice(0,7),'p',$('#pM').value.trim());$('#pM').blur();toast('Månedspremien er lagret',null)});
+document.addEventListener('submit',e=>{if(e.target.id!=='fChosen')return;e.preventDefault();setComp(e.target.dataset.id,'ch',$('#iChosen').value.trim());$('#iChosen').blur();render();toast('Lagret',null)});
+$('#fGive').addEventListener('submit',e=>{e.preventDefault();const v=$('#iGive').value.trim(),me=meW(),to=$('#iGiveTo').value;if(!v){$('#iGive').focus();return}
+  if(!me){toast('Logg inn som en bruker for å gi poeng',null);return}if(!to)return;
+  award('g'+nid(),to,1,'Fra '+nm(me)+': '+v);$('#iGive').value='';toast(nm(to)+' fikk et poeng',null)});
+for(const el of [$('#fPrizeW'),$('#fPrizeM'),$('#lastW')])el.addEventListener('focusout',()=>setTimeout(()=>{if(!busy(el))render()},0));
+$('#eH').addEventListener('change',syncTime);
+$('#evSheet').addEventListener('submit',e=>{e.preventDefault();const t=$('#eT').value.trim();if(!t){$('#eT').focus();return}
+  const h=$('#eH').value,o={t,d:$('#eD').value||selDay,tm:h?h+':'+$('#eM').value:'',w:$('#eW').value||'ab',rep:$('#eR').value||'',by:meW()||myId,m:Date.now()};
+  if(editId&&plan[editId]){putP({...plan[editId],...o});toast('Endringen er lagret',null)}
+  else{putP({id:nid(),c:Date.now(),...o});toast('Lagt inn '+longDate(o.d).toLowerCase(),null)}
+  selDay=o.d;calMonth=null;closeSheet();render()});
+
+let undoBuf=null,toastT=0;
+function toast(msg,buf){undoBuf=buf;$('#toastT').textContent=msg;$('#undoB').hidden=!buf;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;undoBuf=null},7000)}
+
+// Middag: lagre, og fyll inn ingredienser fra retter du har laget før
+$('#lMeal').addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.i!=null&&el.dataset.d){const d=el.dataset.d,r=(drafts[d]||[])[+el.dataset.i];if(!r)return;
+    if('iq' in el.dataset)r.q=el.value;else if('iu' in el.dataset)r.u=el.value;else r.t=el.value.trim();
+    if('in' in el.dataset&&r.t&&!r.q){const p=parse(r.t);if(p&&p.q){const[q,u]=niceQ(p.q,p.u);r.q=q;r.u=u;r.t=p.t}} // «2 dl fløte» i navnefeltet
+    saveIng(d);setTimeout(render,0);return}
+  const d=el.dataset.m||el.dataset.g;if(!d)return;const id='meal-'+d,m={...(items[id]||{id,k:'meal',d,t:'',g:''})};
+  if(el.dataset.m){m.t=el.value.trim();if(!m.g&&m.t){const r=all('rec').find(r=>r.key===key(m.t));if(r){m.g=r.g;delete drafts[d]}}}
+  else m.g=el.value.split(',').map(s=>s.trim()).filter(Boolean).join(', ');
+  batching++;
+  if(!m.t&&!m.g)del(id);else put(m);
+  if(m.t&&m.g){const r=all('rec').find(r=>r.key===key(m.t));put({...(r||{id:nid(),k:'rec',key:key(m.t)}),t:m.t,g:m.g})}
+  batching--;setTimeout(render,0)});
+// Lager: rett opp felter direkte
+$('#lInv').addEventListener('change',e=>{const el=e.target,h=items[el.dataset.id];if(!h)return;const f=el.dataset.f;let v=el.value;batching++;setTimeout(()=>{batching--;render()},0);
+  if(f==='q'||f==='min'){v=Math.max(0,parseFloat(String(v).replace(',','.'))||0)}
+  if(f==='t'){v=v.trim();if(!v){el.value=h.t;return}put({...h,t:v,key:key(v)});return}
+  put({...h,[f]:v})});
+for(const el of [$('#lMeal'),$('#lInv')])el.addEventListener('focusout',()=>setTimeout(()=>{if(!busy(el))render()},0));
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-tab],[data-a]');if(!b)return;
+  if(b.dataset.tab)return show(b.dataset.tab);
+  if(b.dataset.a==='mealPick'){openPick(b.dataset.d);return}
+  if(b.dataset.a==='pickClose'){closePick();return}
+  if(b.dataset.a==='pickRec'&&pickDay){const x=items[b.dataset.id];if(x){const d=pickDay;closePick();setMeal(d,{t:x.t,rid:x.id});toast('«'+x.t+'» valgt'+(ings(x).length?'. Handlelista er oppdatert.':''),null)}return}
+  if(b.dataset.a==='pickOut'&&pickDay){const d=pickDay;closePick();setMeal(d,{t:b.dataset.v,out:b.dataset.v});return}
+  if(b.dataset.a==='pickClear'&&pickDay){const d=pickDay,old=items['meal-'+d];closePick();if(old)tx('Dagen er tømt',()=>setMeal(d,{}));return}
+  if(b.dataset.a==='recNew'){openRec(null);return}
+  if(b.dataset.a==='recNewPick'){const d=pickDay;openRec(null,d);return}
+  if(b.dataset.a==='recEdit'){openRec(b.dataset.id);return}
+  if(b.dataset.a==='recClose'){closeRec();return}
+  if(b.dataset.a==='recRow'){recRows.push({q:'',u:'',t:''});drawRecRows();const ns=document.querySelectorAll('#recRows [data-rn]');ns[ns.length-1].focus();return}
+  if(b.dataset.a==='recRowDel'){recRows.splice(+b.dataset.i,1);drawRecRows();return}
+  if(b.dataset.a==='recDel'&&recId){const x=items[recId];closeRec();if(x)tx('«'+x.t+'» er slettet',()=>{for(let i=0;i<7;i++){const m=items['meal-'+day(i)];if(m&&m.rid===x.id)put({...m,rid:null,g:x.g})}del(x.id)});return}
+  if(b.dataset.a==='goto'){const t=$(b.dataset.t);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(b.dataset.a==='partyClose'){partyOn=false;$('#party').hidden=true;return}
+  if(b.dataset.a==='replay'){checkParty(true);return}
+  if(b.dataset.a==='pick'){pick=b.dataset.u;$('#lErr').textContent='';drawLogin();setTimeout(()=>$('#lPw').focus(),0);return}
+  if(b.dataset.a==='logout'){session=null;save(LS+'.session',null);pick=null;render();return}
+  if(b.dataset.a==='resetPw'&&isAdmin()){const d=uDoc(b.dataset.u);if(d){const{salt,hash,...rest}=d;put(rest);toast('Passordet til '+d.name+' er nullstilt',null)}return}
+  if(b.dataset.a==='delUser'&&isAdmin()){const d=uDoc(b.dataset.u);if(d)tx(d.name+' er fjernet',()=>del(d.id));return}
+  const a=b.dataset.a,id=b.dataset.id,o=items[id];
+  if((a==='tog'||a==='hab')&&o&&o.k!=='shop'&&!meW()){toast('Logg inn som en vanlig bruker for å krysse av',null);return}
+  if(a==='tog'&&o){batching++;if(o.k==='todo'){if(o.done)unaward('t-'+o.id,o.doneBy);else award('t-'+o.id,meW(),1,'Gjøremål: '+o.t)}
+    put({...o,done:!o.done,doneBy:o.done?null:meW()});batching--;render()}
+  else if(a==='hab'&&o){const w=meW(),log=new Set(hlog(o,w)),ref='h-'+o.id+'-'+day();batching++;
+    if(log.has(day())){log.delete(day());unaward(ref,w)}else{log.add(day());award(ref,w,1,'Mål: '+o.t)}
+    if(o.per==='w'){const wds=weekDays(0),cnt=wds.filter(d=>log.has(d)).length,bref='gw-'+o.id+'-'+wds[0];
+      if(cnt>=(o.n||1)){if(!items[pid(bref,w)]){award(bref,w,2,'Nådde ukemålet: '+o.t);setTimeout(()=>toast('Ukemålet «'+o.t+'» er nådd! +2 poeng ekstra',null),0)}}else unaward(bref,w)}
+    const logs={...(o.logs||{a:o.log||[]}),[w]:[...log].filter(d=>d>=day(-120)).sort()},n={...o,logs};delete n.log;put(n);batching--;render()}
+  else if(a==='del'&&o)tx('«'+o.t+'» slettet',()=>del(id));
+  else if(a==='addHab')addHab(b.dataset.t,b.dataset.p,b.dataset.n);
+  else if(a==='addChore')addChore(b.dataset.t,b.dataset.e,'rot');
+  else if(a==='choreDone'&&o){const me=meW();if(!me){toast('Logg inn som en vanlig bruker for å krysse av',null);return}
+    if(o.last===day()){toast('Allerede gjort i dag'+(o.lastBy?' av '+nm(o.lastBy):''),null);return}
+    tx('«'+o.t+'» gjort · +'+(o.p||2)+' poeng',()=>{put({...o,last:day(),lastBy:me,prev:o.last||null});award('c-'+o.id+'-'+day(),me,o.p||2,'Vask: '+o.t)})}
+  else if(a==='addShop')addShop(b.dataset.t);
+  else if(a==='clrTodo'||a==='clrShop'){const gone=all(a==='clrTodo'?'todo':'shop').filter(x=>x.done);if(gone.length)tx(gone.length+' fjernet',()=>gone.forEach(x=>del(x.id)))}
+  else if(a==='undo'&&typeof undoBuf==='function'){const f=undoBuf;undoBuf=null;$('#toast').hidden=true;f()}
+  else if(a==='evDel'&&plan[id]){const p=plan[id];delP(id);toast('«'+p.t+'» slettet'+(p.rep==='w'?' (alle uker)':''),()=>putP(p))}
+  else if(a==='evEdit'&&plan[id])openSheet(plan[id]);
+  else if(a==='evNew')openSheet(null);
+  else if(a==='evClose')closeSheet();
+  else if(a==='evDelS'&&editId&&plan[editId]){const p=plan[editId];delP(editId);closeSheet();toast('«'+p.t+'» slettet'+(p.rep==='w'?' (alle uker)':''),()=>putP(p))}
+  else if(a==='eDay')setEDay(addDays($('#eD').value||selDay,+b.dataset.n));
+  else if(a==='eDayQ')setEDay(day(+b.dataset.n));
+  else if(a==='eWho')setWho(b.dataset.v);
+  else if(a==='eRep')setRep(b.dataset.v);
+  else if(a==='selDay'){selDay=b.dataset.d;drawCal()}
+  else if(a==='calView'){calView=b.dataset.v;calMonth=null;save(LS+'.calv',calView);drawCal()}
+  else if(a==='calToday'){selDay=day();calMonth=null;drawCal()}
+  else if(a==='calPrev'||a==='calNext'){const n=a==='calPrev'?-1:1;
+    if(calView==='w'){selDay=addDays(selDay,7*n)}else{const m=dObj((calMonth||selDay.slice(0,7))+'-01');m.setMonth(m.getMonth()+n);calMonth=m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0');if(selDay.slice(0,7)!==calMonth)selDay=calMonth+'-01';calMonth=null}
+    drawCal()}
+  else if(a==='undo'&&undoBuf){const u=undoBuf;undoBuf=null;$('#toast').hidden=true;batching++;u.forEach(([id,p])=>p?put(p):del(id));batching--;render()}
+  else if(a==='buy'){const n=needs().find(n=>n.k===b.dataset.k);if(n)tx('«'+cap(n.t)+'» lagt i lageret',()=>addInv({t:n.t,k:n.k,q:n.q,u:n.u}))}
+  else if(a==='buyAll'){const ns=needs(),ms=all('shop').filter(x=>!x.done);tx((ns.length+ms.length)+' varer kjøpt og lagt i lageret',()=>{ns.forEach(n=>addInv({t:n.t,k:n.k,q:n.q,u:n.u}));ms.forEach(x=>{const p=parse(x.t);if(p)addInv(p);del(x.id)})})}
+  else if(a==='ordUp'||a==='ordDn'){const o=storeOrder(),i=+b.dataset.i,j=a==='ordUp'?i-1:i+1;if(j<0||j>=o.length)return;[o[i],o[j]]=[o[j],o[i]];put({...(items['cfg-order']||{id:'cfg-order',k:'cfg'}),order:o})}
+  else if(a==='ingEd'){const d=b.dataset.d;if(openIng.has(d)){openIng.delete(d);delete drafts[d]}else openIng.add(d);render()}
+  else if(a==='ingAdd'){const d=b.dataset.d;drafts[d]=drafts[d]||rowsFrom((items['meal-'+d]||{}).g);drafts[d].push({q:'',u:'',t:''});render();const ns=document.querySelectorAll(`[data-in][data-d="${d}"]`);if(ns.length)ns[ns.length-1].focus()}
+  else if(a==='ingDel'){const d=b.dataset.d;if(drafts[d]){drafts[d].splice(+b.dataset.i,1);saveIng(d);render()}}
+  else if(a==='shopBuy'&&o){if(o.done)put({...o,done:false});else tx('«'+o.t+'» kjøpt og lagt i lageret',()=>{const p=parse(o.t);if(p)addInv(p);del(id)})}
+  else if(a==='make'){const m=items['meal-'+b.dataset.d];if(m)tx('«'+(m.t||'Middag')+'» er trukket fra lageret',()=>make(m,true))}
+  else if(a==='unmake'){const m=items['meal-'+b.dataset.d];if(m)tx('Ingrediensene er lagt tilbake i lageret',()=>unmake(m),false)}
+  else if((a==='inc'||a==='dec')&&o)put({...o,q:Math.max(0,Math.round((o.q+(a==='inc'?1:-1)*step(o.u))*100)/100)});
+  else if(a==='tGo')timerGo();
+  else if(a==='tReset')timerReset();
+  else if(a==='tSkip')timerDone(false);
+  else if(a==='preset'){preset=PRE[+b.dataset.i];save(LS+'.preset',+b.dataset.i);timerReset()}
+});
+
+// ---------- Butikkavdelinger ----------
+const CATS=['Frukt og grønt','Brød og bakst','Kjøtt og fisk','Meieri, ost og egg','Pålegg','Tørrvarer og krydder','Hermetikk og sauser','Frysevarer','Drikke','Snacks og godteri','Husholdning','Hygiene','Annet'];
+const KW={
+'Frukt og grønt':'eple|banan|appelsin|klementin|sitron|lime|druer|pære|kiwi|bær|jordbær|blåbær|bringebær|avokado|mango|ananas|melon|tomat|cherrytomat|agurk|salat|isberg|ruccola|løk|rødløk|vårløk|sjalottløk|hvitløk|potet|gulrot|gulrøtter|paprika|brokkoli|blomkål|squash|sopp|sjampinjong|spinat|ingefær|chili|purre|selleri|asparges|rosenkål|kål|rødkål|rødbet|søtpotet|persille|basilikum|koriander|dill|gressløk|urter|frukt|grønnsak',
+'Brød og bakst':'brød|rundstykke|lompe|tortilla|pita|baguette|knekkebrød|polarbrød|wraps|kake|boller|ciabatta|naan|hamburgerbrød|pølsebrød|loff',
+'Kjøtt og fisk':'kjøttdeig|kylling|svin|biff|bacon|pølse|kjøtt|laks|torsk|fisk|reker|karbonade|entrecote|lam|kalkun|fiskekaker|kjøttboller|indrefilet|koteletter|ribbe|pinnekjøtt|sei|ørret|kyllingfilet|kjøttkaker|kebab|svinenakke|medisterkaker',
+'Meieri, ost og egg':'melk|lettmelk|helmelk|skummet|fløte|matfløte|kremfløte|rømme|lettrømme|yoghurt|smør|ost|kremost|revet ost|mozzarella|parmesan|feta|egg|crème fraîche|creme fraiche|kesam|cottage|skyr|margarin|kulturmelk|brunost|norvegia|jarlsberg|smøreost',
+'Pålegg':'pålegg|leverpostei|servelat|kaviar|prim|nugatti|syltetøy|skinke|salami|kalkunpålegg|hamburgerrygg|peanøttsmør|makrell i tomat',
+'Tørrvarer og krydder':'pasta|spagetti|makaroni|ris|mel|hvetemel|sukker|havre|havregryn|gryn|müsli|frokostblanding|nudler|couscous|bulgur|krydder|tacokrydder|taco krydder|salt|pepper|buljong|bakepulver|gjær|olje|olivenolje|eddik|honning|nøtter|mandler|rosiner|kakao|vaniljesukker|melis|linser|quinoa|paprikapulver|kanel|oregano',
+'Hermetikk og sauser':'hermetisk|hakkede tomater|tomatpuré|bønner|kikerter|mais|tunfisk|kokosmelk|salsa|saus|pastasaus|pizzasaus|tacosaus|ketchup|sennep|majones|soyasaus|soya|pesto|dressing|sylteagurk|oliven|sweet chili|buljongterning',
+'Frysevarer':'frossen|frosne|fryst|is|iskrem|pizza|fiskepinner|pommes frites|wok|grønnsaksblanding',
+'Drikke':'kaffe|te|juice|brus|vann|farris|øl|saft|cola|pepsi|solo|eplejuice|appelsinjuice|smoothie|vin',
+'Snacks og godteri':'sjokolade|chips|godteri|kjeks|popcorn|snacks|potetgull|smågodt|nøttemiks|kvikk lunsj|seigmenn',
+'Husholdning':'toalettpapir|dopapir|tørkerull|oppvask|oppvasktabletter|zalo|vaskemiddel|tøymykner|søppelpose|rengjøring|klut|svamp|folie|aluminiumsfolie|plastfolie|bakepapir|fryseposer|batteri|lyspære|telys|stearinlys',
+'Hygiene':'sjampo|balsam|såpe|håndsåpe|tannkrem|tannbørste|deodorant|bind|tamponger|bleier|barberhøvel|bomull|plaster|dusjsåpe|kremer|solkrem'};
+const KWL=Object.entries(KW).flatMap(([c,ws])=>ws.split('|').map(w=>[w,c]));
+function guessCat(k){let best='',cat='Annet';for(const[w,c]of KWL){if(w.length<=best.length)continue;
+  const hit=w.length>=4?k.includes(w):k.split(/[\s-]/).some(t=>t.startsWith(w));
+  if(hit){best=w;cat=c}}return cat}
+const catOf=k=>((items['cfg-cats']||{}).map||{})[k]||guessCat(k);
+function setCat(k,c){const d=items['cfg-cats']||{id:'cfg-cats',k:'cfg',map:{}};put({...d,map:{...d.map,[k]:c}})}
+function storeOrder(){const o=((items['cfg-order']||{}).order||[]).filter(c=>CATS.includes(c));return[...o,...CATS.filter(c=>!o.includes(c))]}
+const SUNITS=['','stk','g','kg','dl','l','ml','pk','boks','pose','flaske','glass','beger','brett','ss','ts','fedd'];
+function niceQ(q,u){if(!q)return['',''];if(u==='g'&&q>=1000&&q%100===0)return[q/1000,'kg'];if(u==='ml'){if(q>=1000&&q%100===0)return[q/1000,'l'];if(q>=100&&q%100===0)return[q/100,'dl']}return[Math.round(q*100)/100,u]}
+const rowsFrom=g=>(g||'').split(',').map(parse).filter(Boolean).map(p=>{const[q,u]=niceQ(p.q,p.u);return{q,u,t:p.t}});
+const rowTxt=r=>{const t=String(r.t||'').replace(/,/g,' ').trim();if(!t)return'';return r.q?`${String(r.q).replace(',','.')} ${r.u&&r.u!==''?r.u+' ':''}${t}`:t};
+
+// ---------- Mine middager (oppskrifter) ----------
+const MI={pot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M2 11h20M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/></svg>',
+  out:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 3-3 6s1 4 3 4v8"/></svg>'};
+let pickDay=null,recId=null,recRows=[],recForDay=null;
+function setMeal(d,patch){const id='meal-'+d,old=items[id]||{id,k:'meal',d};
+  if(old.made)unmake(old);
+  const m={id,k:'meal',d,t:'',g:'',rid:null,out:null,made:false,used:[],madeBy:null,...patch};
+  if(!m.t&&!m.out){del(id);return}put(m)}
+function openPick(d){pickDay=d;const o=dObj(d);$('#pickHead').textContent='Middag '+(d===day()?'i dag':d===day(1)?'i morgen':WD[o.getDay()]+' '+o.getDate()+'.');$('#pickFind').value='';$('#pickClear').hidden=!items['meal-'+d];
+  drawPick();$('#pickSheet').hidden=false;$('#pickBack').hidden=false}
+function closePick(){$('#pickSheet').hidden=true;$('#pickBack').hidden=true;pickDay=null}
+function drawPick(){const f=key($('#pickFind').value||''),cur=pickDay&&items['meal-'+pickDay],rl=all('rec').filter(x=>!f||x.key.includes(f)).sort((a,b)=>a.t.localeCompare(b.t,'no'));
+  $('#pickList').innerHTML=rl.length?rl.map(x=>`<button data-a="pickRec" data-id="${esc(x.id)}">${esc(x.t)}${cur&&cur.rid===x.id?' ✓':''}<span>${ings(x).length} ${ings(x).length===1?'ingrediens':'ingredienser'}</span></button>`).join(''):`<p class="empty">${f?'Ingen middag heter det. Trykk «+ Ny middag».':'Ingen middager ennå. Trykk «+ Ny middag».'}</p>`}
+function openRec(id,forDay){recId=id;recForDay=forDay||null;const x=id&&items[id];
+  $('#recHead').textContent=x?'Endre middag':'Ny middag';$('#recName').value=x?x.t:($('#pickFind').value||'');
+  recRows=x?rowsFrom(x.g):[];while(recRows.length<3)recRows.push({q:'',u:'',t:''});
+  $('#recDel').hidden=!x;drawRecRows();closePick();$('#recSheet').hidden=false;$('#recBack').hidden=false;if(!x)setTimeout(()=>$('#recName').focus(),50)}
+function closeRec(){$('#recSheet').hidden=true;$('#recBack').hidden=true;recId=null;recForDay=null}
+function drawRecRows(){$('#recRows').innerHTML=recRows.map((r,i)=>`<div class="irow"><input data-rq data-i="${i}" type="number" inputmode="decimal" step="any" min="0" value="${esc(r.q)}" placeholder="Mengde" aria-label="Mengde"><select data-ru data-i="${i}" aria-label="Enhet">${SUNITS.map(u=>`<option value="${u}"${u===(r.u||'')?' selected':''}>${u||'enhet'}</option>`).join('')}</select><input data-rn data-i="${i}" list="known" value="${esc(r.t)}" placeholder="Ingrediens" autocomplete="off" aria-label="Ingrediens"><button type="button" class="x" data-a="recRowDel" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}
+function saveRec(){const t=$('#recName').value.trim();if(!t){$('#recName').focus();return}
+  const g=recRows.map(rowTxt).filter(Boolean).join(', '),ex=recId&&items[recId],dup=!ex&&all('rec').find(x=>x.key===key(t));
+  const x={...(ex||dup||{id:nid(),k:'rec'}),t,key:key(t),g};
+  batching++;put(x);
+  // planlagte dager med samme navn uten kobling får koblingen
+  for(let i=0;i<7;i++){const m=items['meal-'+day(i)];if(m&&!m.rid&&!m.out&&key(m.t||'')===x.key)put({...m,rid:x.id,g:''})}
+  if(recForDay)setMeal(recForDay,{t:x.t,rid:x.id});
+  batching--;render();const fd=recForDay;closeRec();toast(fd?'«'+t+'» lagt på '+(fd===day()?'i dag':WD[dObj(fd).getDay()]):'«'+t+'» er lagret',null)}
+// ---------- Vask og rydding ----------
+const EV=[[1,'Hver dag'],[2,'Annenhver dag'],[3,'Hver 3. dag'],[7,'Hver uke'],[14,'Hver 2. uke'],[30,'Hver måned']];
+const dd=(a,b)=>Math.round((dObj(b)-dObj(a))/864e5);
+const addDays=(s,n)=>{const d=dObj(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dueOf=c=>c.last?addDays(c.last,c.every||7):day();
+const dueIn=c=>dd(day(),dueOf(c));
+function turn(c){if(c.w!=='rot')return c.w||'ab';const us=users();if(!us.length)return 'ab';const i=us.indexOf(c.lastBy);return us[(i+1)%us.length]}
+const evLabel=n=>(EV.find(e=>e[0]===n)||[0,'Hver '+n+'. dag'])[1];
+function choreRow(c,full){const n=dueIn(c),done=c.last===day(),id=esc(c.id),t=turn(c);
+  const st=done?'Gjort i dag'+(c.lastBy?' av '+nm(c.lastBy):''):n<0?'Forfalt for '+(-n)+(n===-1?' dag':' dager')+' siden':n===0?'I dag':n===1?'I morgen':'Om '+n+' dager';
+  const who=t==='ab'?'':' · '+(c.w==='rot'?nm(t)+' sin tur':nm(t));
+  const ed=full?`<details class="ced-d" data-oid="${id}"${openEd.has(c.id)?' open':''}><summary>Endre</summary><div class="ced"><select data-cid="${id}" data-cf="every" aria-label="Hvor ofte">${EV.map(([v,l])=>`<option value="${v}"${v===c.every?' selected':''}>${l}</option>`).join('')}</select><select data-cid="${id}" data-cf="w" aria-label="Hvem">${choreWho(c.w)}</select><select data-cid="${id}" data-cf="p" aria-label="Poeng">${[1,2,3,4,5].map(v=>`<option value="${v}"${v===(c.p||2)?' selected':''}>${v} poeng</option>`).join('')}</select><button class="x" data-a="del" data-id="${id}" aria-label="Slett">×</button></div></details>`:'';
+  return `<li class="row chore ${n<0&&!done?'over':''}"><span class="t"><b>${esc(c.t)}</b><span class="meta">${esc(st)}${full?' · '+evLabel(c.every):''}${esc(who)} · ${c.p||2} p</span>${ed}</span>${done?'<button class="sm ok" data-a="choreDone" data-id="'+id+'">Gjort ✓</button>':'<button class="pri sm" data-a="choreDone" data-id="'+id+'">Gjort</button>'}</li>`}
+const openEd=new Set();
+const choreWho=v=>[['ab',users().length>2?'Alle':'Begge'],['rot','Bytter på'],...users().map(u=>[u,nm(u)])].map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
+function drawChores(){
+  const cs=all('chore').sort((a,b)=>dueIn(a)-dueIn(b)||a.c-b.c);
+  const today=cs.filter(c=>dueIn(c)<=0||c.last===day());
+  $('#lChoreToday').innerHTML=today.length?today.map(c=>choreRow(c,false)).join(''):`<li class="empty">${cs.length?'Ingenting som må gjøres i dag.':'Ingen oppgaver ennå. Legg dem inn under Vask.'}</li>`;
+  if(!busy($('#lChore')))$('#lChore').innerHTML=cs.length?cs.map(c=>choreRow(c,true)).join(''):'<li class="empty">Ingen oppgaver ennå. Velg forslag over, eller skriv dine egne.</li>';
+  const ce=$('#cE'),cev=ce.value||'7';ce.innerHTML=EV.map(([v,l])=>`<option value="${v}"${String(v)===cev?' selected':''}>${l}</option>`).join('');
+  const cw=$('#cW'),cwv=cw.value||'rot';cw.innerHTML=choreWho(cwv);
+  const have=new Set(cs.map(c=>key(c.t)));
+  $('#choreSug').innerHTML=SUG.filter(([t])=>!have.has(key(t))).map(([t,e])=>`<button data-a="addChore" data-t="${esc(t)}" data-e="${e}">+ ${esc(t)}</button>`).join('');
+}
+const SUG=[['Støvsuge',7],['Vaske gulv',7],['Vaske bad',7],['Vaske toalett',7],['Tørke av kjøkkenbenk',1],['Tømme søppel',3],['Ta ut av oppvaskmaskinen',1],['Vaske klær',3],['Skifte sengetøy',14],['Tørke støv',14],['Rydde kjøleskapet',14],['Vaske vinduer',30]];
+const addChore=(t,e,w)=>put({id:nid(),k:'chore',t,every:+e||7,w:w||'rot',p:2,c:Date.now()});
+$('#fChore').addEventListener('submit',e=>{e.preventDefault();const t=$('#cT').value.trim();if(!t){$('#cT').focus();return}addChore(t,$('#cE').value,$('#cW').value);$('#cT').value=''});
+$('#lChore').addEventListener('change',e=>{const el=e.target,c=items[el.dataset.cid];if(!c)return;const f=el.dataset.cf;put({...c,[f]:f==='w'?el.value:+el.value})});
+$('#lChore').addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('details');if(d&&d.dataset.oid){d.open?openEd.add(d.dataset.oid):openEd.delete(d.dataset.oid)}},true);
+$('#lChore').addEventListener('focusout',()=>setTimeout(()=>{if(!busy($('#lChore')))render()},0));
+
+const DI={cal:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',pot:'<path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M2 11h20M9 7c0-2 2-2 2-4M14 7c0-2 2-2 2-4"/>',cart:'<path d="M3 4h2l2.5 11h10L20 8H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>',spark:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/>',target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',check:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8 12l3 3 5-6"/>'};
+const ico=(k,c)=>`<span class="ic" style="--c:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${DI[k]}</svg></span>`;
+const tile=(go,k,c,title,body,wide)=>`<button class="tile${wide?' wide':''}" ${go[0]==='#'?`data-a="goto" data-t="${go}"`:`data-tab="${go}"`} style="--c:${c}"><span class="ti">${ico(k,c)}${title}<span class="go">›</span></span>${body}</button>`;
+const bar=(p,c)=>`<span class="pb"><i style="width:${Math.max(0,Math.min(100,p))}%;${c?'background:'+c:''}"></i></span>`;
+const ICO_T='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8"/></svg>';
+function drawDash(habs,need,shop,invs){
+  const me=meW(),us=users(),h=new Date().getHours(),wd=weekDays(0),ws=score(wd[0],wd[6]),mx=Math.max(1,...Object.values(ws)),lead=winner(ws),dl=6-((new Date().getDay()+6)%7);
+  // Dagens fremdrift: mine mål + dagens vaskeoppgaver
+  const gl=habs.filter(x=>x.per!=='w'||!me||wd.filter(d=>hlog(x,me).includes(d)&&d!==day()).length<(x.n||1));
+  const hd=me?gl.filter(x=>hlog(x,me).includes(day())).length:0;
+  const cs=all('chore').filter(c=>dueIn(c)<=0||c.last===day()),cd=cs.filter(c=>c.last===day()).length,ov=cs.filter(c=>dueIn(c)<0&&c.last!==day()).length;
+  const t2=gl.length+cs.length,done=hd+cd,p=t2?Math.round(100*done/t2):0;
+  const hi=(h<10?'God morgen':h<17?'Hei':h<22?'God kveld':'God natt')+(me?', '+nm(me):'')+'!';
+  const txt=!t2?'Legg inn mål og vaskeoppgaver, så fylles ringen.':done===t2?'Alt er gjort i dag. Godt jobbet!':`${done} av ${t2} mål og oppgaver er gjort i dag.`;
+  const HP=['#eaa8de','#ff9b7f','#f5b83d','#5fd3b8','#c98cff'],hc=u=>HP[Math.max(0,us.indexOf(u))%HP.length];
+  $('#bubs').innerHTML=`<span class="wkl"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Uke ${isoWeek(wd[0])}</span><button class="bub pts" data-tab="poeng">${us.map(u=>`<span><i style="background:${hc(u)}"></i>${esc(nm(u).length>8?nm(u).slice(0,7)+'.':nm(u))} <b>${ws[u]}</b></span>`).join('')}</button>`;
+  const lanes=us.map(u=>`<div class="lane"><span class="av" style="background:${hc(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span><span><span style="font-weight:800">${esc(nm(u))}</span>${lead===u?'<span class="cr">Leder</span>':''}<span class="tr" style="display:block;margin-top:4px"><i style="width:${100*ws[u]/mx}%;background:${hc(u)}"></i></span></span><b>${ws[u]}</b></div>`).join('');
+  const now=String(h).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0'),ev=eventsOn(day()),evT=eventsOn(day(1));
+  const nx=ev.find(e=>e.tm&&e.tm>=now)||ev.find(e=>!e.tm);
+  const cal=nx?`<div class="nxt"><b>${esc(nx.tm||'I dag')}</b><span>${esc(nx.t)}</span></div><div class="more">${ev.length>1?ev.length+' avtaler i dag · ':''}I morgen: ${evT.length?evT.length+(evT.length===1?' avtale':' avtaler'):'ingenting'}</div>`:`<div class="nxt"><span>${ev.length?'Ferdig for i dag':'Ingenting i dag'}</span></div><div class="more">I morgen: ${evT.length?esc(evT.slice(0,2).map(e=>(e.tm?e.tm+' ':'')+e.t).join(', ')):'ingenting planlagt'}</div>`;
+  const ml=items['meal-'+day()],inv=invBy(),ig=ml?ings(ml):[],ok=ig.filter(q=>{const x=inv[q.k];return x&&x.q>0&&(!q.q||x.u!==q.u||x.q>=q.q)}).length;
+  const sl=need.length+shop.filter(x=>!x.done).length,low=invs.filter(x=>x.q<=0||(x.min>0&&x.q<x.min)).length,td=all('todo').filter(t=>!t.done).length;
+  const gTot=habs.filter(x=>x.per!=='w').length,gDone=me?habs.filter(x=>x.per!=='w'&&hlog(x,me).includes(day())).length:0;
+  const shp=(cls,go,inner,st)=>`<button class="shp ${cls}" ${go[0]==='#'?`data-a="goto" data-t="${go}"`:`data-tab="${go}"`}${st?` style="${st}"`:''}>${inner}</button>`;
+  // «I dag skal vi»: avtaler, vaskeoppgaver som venter og åpne gjøremål
+  const todoL=[...ev.map(e=>({o:e.tm||'00:00',dot:e.w&&e.w!=='ab'?hc(e.w):'#fff',tm:e.tm||'Hele dagen',t:e.t,who:e.w&&e.w!=='ab'?nm(e.w):''})),
+    ...cs.filter(c=>c.last!==day()).map(c=>({o:'99',dot:'#c98cff',tm:'Vask',t:c.t,who:turn(c)!=='ab'&&turn(c)?nm(turn(c)):''})),
+    ...(me?gl.filter(x=>!hlog(x,me).includes(day())).map(x=>({o:'9999',dot:'#ff9b7f',tm:'Mål',t:x.t+(x.per==='w'?' ('+wd.filter(d=>hlog(x,me).includes(d)).length+'/'+(x.n||1)+' denne uka)':''),who:''})):[]),
+    ...all('todo').filter(t=>!t.done).sort((a,b)=>a.c-b.c).map(t=>({o:'999',dot:'#5fd3b8',tm:'Gjør',t:t.t,who:t.w&&t.w!=='ab'?nm(t.w):''}))].sort((a,b)=>a.o.localeCompare(b.o));
+  const tl=todoL.slice(0,6).map(x=>`<span class="trow2"><i style="background:${x.dot}"></i><b>${esc(x.tm)}</b><span>${esc(x.t)}${x.who?` <small>${esc(x.who)}</small>`:''}</span></span>`).join('');
+  const urg=need.filter(n=>n.first===0||n.first===1),urg0=need.filter(n=>n.first===0);
+  const missNames=ig.filter(q=>{const x=inv[q.k];return !(x&&x.q>0&&(!q.q||x.u!==q.u||x.q>=q.q))}).map(q=>q.t);
+  const dinSub=ml&&ml.out?'Ingen matlaging i dag':ml&&ml.t?(ml.made?'Laget – godt jobbet!':ig.length?(ok===ig.length?'Alt er hjemme':(ig.length-ok)+' av '+ig.length+' ingredienser mangler'):'Ingen ingredienser lagt inn'):'Trykk for å velge fra middagene deres';
+  const tomorrow=items['meal-'+day(1)];
+  const noDin=!ml||(!ml.t&&!ml.out),noTom=!tomorrow||(!tomorrow.t&&!tomorrow.out);
+  $('#hero').innerHTML=`
+  <button class="dinner2${noDin?' missing':''}" data-tab="middag"><span class="k">${MI.pot} Middag i dag</span><span class="dn">${noDin?'Ikke valgt!':esc(ml.t)}</span><span class="ds">${noDin?'Trykk her for å velge middag':esc(dinSub)}</span>${!noDin&&ml&&!ml.made&&missNames.length?`<span class="ds3">Må handles: ${esc(missNames.slice(0,4).join(', '))}${missNames.length>4?' …':''}</span>`:''}${ig.length&&!ml.made&&ok<ig.length?bar(100*ok/ig.length,'#2b1a2a'):''}<span class="ds2${noTom?' red':''}">I morgen: ${noTom?'ikke valgt ennå':esc(tomorrow.t)}</span></button>
+  <button class="glass todo2" data-a="goto" data-t="#gjor"><span class="lbl"><span>I dag skal vi</span><span>${todoL.length?todoL.length+' ting':''} ›</span></span>${tl||'<span class="trow2"><span>Ingenting planlagt. Kos dere!</span></span>'}${todoL.length>6?`<span class="more">+${todoL.length-6} til</span>`:''}<span class="more">I morgen: ${evT.length?esc(evT.slice(0,2).map(e=>(e.tm?e.tm+' ':'')+e.t).join(', '))+(evT.length>2?' …':''):'ingen avtaler'}</span></button>
+  <div class="shapes rings">
+   ${shp('s-ring','vask',`<span class="k">Vask</span><span class="n">${cd}/${cs.length}</span><span class="s">${ov?ov+' over tid':'i dag'}</span>`,`--p:${cs.length?100*cd/cs.length:0}`)}
+   ${shp('s-ring','#cGoals',`<span class="k">Mål</span><span class="n">${hd}/${gl.length}</span><span class="s">${!me?'logg inn':!gl.length?'ingen i dag':hd===gl.length?'alt nådd':'i dag'}</span>`,`--p:${gl.length?100*hd/gl.length:0};--rc:#ff9b7f`)}
+   ${shp('s-ring','#gjor',`<span class="k">Totalt</span><span class="n">${t2?p+'%':'–'}</span><span class="s">${t2?done+' av '+t2:'ingen i dag'}</span>`,`--p:${p};--rc:var(--sun)`)}
+  </div>
+  <div class="shapes duo">
+   ${urg.length?shp('s-pill urgent','handel',`<span class="k">Må handles!</span><span class="n">${urg.length}</span><span class="s">${urg0.length?'til i dag':'til i morgen'}</span>`):shp('s-pill hand','handel',`<span class="k">Handle</span><span class="n">${sl}</span><span class="s">${sl?'varer':'alt handlet'}</span>`)}
+   ${shp('s-pill lag','lager',`<span class="k">Lager</span><span class="n">${low}</span><span class="s">${invs.length?'lite/tomt':'tomt'}</span>`)}
+  </div>`;
+
+}
+function drawDay(){}
+
+// ---------- Feiring av ukevinneren ----------
+let partyOn=false;
+function checkParty(force){
+  const me=meW();if(!me||partyOn||!ready)return;
+  const lw=weekDays(-1),ls=score(lw[0],lw[6]),k=LS+'.party.'+lw[0];
+  if(!tot(ls)||(!force&&load(k,false)))return;
+  const w=winner(ls),c=items['comp-w-'+lw[0]]||{},wk=isoWeek(lw[0]);
+  $('#pTitle').textContent=!w?'Uavgjort i uke '+wk+'!':w===me?'Gratulerer, '+nm(me)+'!':nm(w)+' vant uke '+wk+'!';
+  $('#pText').textContent=(w===me?'Du vant uke '+wk+'. ':'')+'Sluttstilling: '+users().map(u=>nm(u)+' '+ls[u]).join(' · ');
+  $('#pPrize').textContent=w===me?(c.p?'Premien din: '+c.p:'Du bestemmer noe hyggelig denne uka.'):w?(c.p?'Premien: '+c.p+'. Ny sjanse denne uka!':nm(w)+' bestemmer noe hyggelig denne uka. Ny sjanse nå!'):'Dere bestemmer premien sammen.';
+  $('#pBtn').textContent=w===me?'Hurra!':'Gratulerer!';
+  partyOn=true;$('#party').hidden=false;save(k,true);confetti();
+}
+function confetti(){
+  const cv=$('#confetti'),ctx=cv.getContext('2d');if(!ctx)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const dpr=devicePixelRatio||1,W=cv.width=innerWidth*dpr,H=cv.height=innerHeight*dpr,cols=['#ff7a59','#f5b83d','#6d2f66','#eaa8de','#1f9d8a','#ffffff'];
+  const ps=Array.from({length:160},()=>({x:Math.random()*W,y:-Math.random()*H*.6,vx:(Math.random()-.5)*4,vy:2+Math.random()*5,r:Math.random()*6,vr:(Math.random()-.5)*.3,s:(6+Math.random()*8)*dpr,c:cols[Math.random()*cols.length|0]}));
+  const t0=performance.now();
+  const f=t=>{ctx.clearRect(0,0,W,H);const el=t-t0;
+    for(const p of ps){p.x+=p.vx;p.y+=p.vy*dpr;p.vy+=.03;p.r+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.globalAlpha=Math.max(0,1-el/5000);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);ctx.restore()}
+    if(el<5000&&partyOn)requestAnimationFrame(f);else ctx.clearRect(0,0,W,H)};
+  requestAnimationFrame(f);
+}
+
+// ---------- Innloggingsskjerm ----------
+let pick=null;
+function drawLogin(){
+  const ok=!!validSession(),us=all('user').sort((a,b)=>(!!a.admin-!!b.admin)||a.c-b.c);
+  $('#login').hidden=ok;
+  const d=validSession();
+  $('#meBox').innerHTML=d?`${esc(d.admin?'Admin':d.name)}${d.admin?'':'<button data-tab="fokus">Fokus</button>'}<button data-a="logout">Logg ut</button>`:'';
+  document.body.classList.toggle('adm',isAdmin());
+  if(ok){if(isAdmin()&&$('#p-admin').hidden)show('admin');else if(!isAdmin()&&!$('#p-admin').hidden)show('idag');return}
+  if(!us.length){$('#lSub').textContent='Laster…';$('#lUsers').innerHTML='';$('#fLogin').hidden=true;return}
+  $('#lSub').textContent=pick?'':'Hvem er du?';
+  $('#lUsers').innerHTML=us.map(u=>`<button type="button" data-a="pick" data-u="${esc(u.u)}" aria-pressed="${pick===u.u}">${esc(u.admin?'Admin':u.name)}</button>`).join('');
+  const pu=pick&&uDoc(pick);$('#fLogin').hidden=!pu;
+  if(pu){const nw=!pu.hash;$('#lPw2').hidden=!nw;$('#lPw').autocomplete=nw?'new-password':'current-password';$('#lPw').placeholder=nw?'Lag et passord':'Passord';$('#lBtn').textContent=nw?'Lag passord og logg inn':'Logg inn';
+    if(nw)$('#lSub').textContent='Første gang for '+pu.name+': lag et passord som bare du kan.'}
+}
+$('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const pu=pick&&uDoc(pick),pw=$('#lPw').value;$('#lErr').textContent='';if(!pu)return;
+  if(!pw){$('#lErr').textContent='Skriv inn passordet';return}
+  try{
+    if(!pu.hash){if(pw.length<4){$('#lErr').textContent='Bruk minst 4 tegn';return}if(pw!==$('#lPw2').value){$('#lErr').textContent='Passordene er ikke like';return}
+      const h=await setPw(pu.u,pw);session={u:pu.u,h:h.slice(0,16)}}
+    else{const h=await hashPw(pw,pu.salt);if(h!==pu.hash){$('#lErr').textContent='Feil passord';$('#lPw').select();return}session={u:pu.u,h:h.slice(0,16)}}
+  }catch(err){$('#lErr').textContent='Innlogging virker ikke i denne nettleseren';return}
+  save(LS+'.session',session);$('#lPw').value='';$('#lPw2').value='';pick=null;autoDone=false;autoMake();render();show(isAdmin()?'admin':'idag');
+});
+
+// ---------- Admin ----------
+function drawAdmin(){
+  if(!isAdmin())return;
+  const ad=uDoc('admin');$('#admWarn').hidden=!(ad&&ad.def);
+  const us=users();
+  if(!busy($('#uList')))$('#uList').innerHTML=us.map(u=>{const d=uDoc(u);return `<div class="urow"><input data-ren="${esc(u)}" value="${esc(d.name)}" aria-label="Navn"><button data-a="resetPw" data-u="${esc(u)}">${d.hash?'Nullstill passord':'Har ikke passord'}</button><button class="x" data-a="delUser" data-u="${esc(u)}" aria-label="Fjern bruker" style="width:auto;padding:0 12px;font-size:15px">Fjern</button></div>`}).join('')||'<p class="empty">Ingen brukere.</p>';
+  const s2=$('#adjU'),v=s2.value;s2.innerHTML=us.map(u=>`<option value="${esc(u)}"${u===v?' selected':''}>${esc(nm(u))}</option>`).join('');
+}
+$('#uList').addEventListener('change',e=>{const u=e.target.dataset.ren,d=u&&uDoc(u),v=e.target.value.trim();if(!d||!isAdmin())return;if(!v){e.target.value=d.name;return}put({...d,name:v});toast('Navnet er endret',null)});
+$('#uList').addEventListener('focusout',()=>setTimeout(()=>{if(!busy($('#uList')))render()},0));
+$('#fAddU').addEventListener('submit',e=>{e.preventDefault();const v=$('#iAddU').value.trim();if(!v||!isAdmin())return;const u=nid();put({id:'user-'+u,k:'user',u,name:v,c:Date.now()});$('#iAddU').value='';toast(v+' er lagt til. Første innlogging lager passordet.',null)});
+$('#fAdj').addEventListener('submit',e=>{e.preventDefault();if(!isAdmin())return;const u=$('#adjU').value,n=parseInt($('#adjN').value,10),why=$('#adjWhy').value.trim();if(!u||!n)return;
+  award('adm'+nid(),u,n,'Justert av admin'+(why?': '+why:''));$('#adjWhy').value='';toast((n>0?'+':'')+n+' poeng til '+nm(u),null)});
+$('#fAdmPw').addEventListener('submit',async e=>{e.preventDefault();if(!isAdmin())return;const p1=$('#ap1').value;
+  if(p1.length<4){toast('Bruk minst 4 tegn',null);return}if(p1!==$('#ap2').value){toast('Passordene er ikke like',null);return}
+  const h=await setPw('admin',p1,{def:false});session={u:'admin',h:h.slice(0,16)};save(LS+'.session',session);$('#ap1').value='';$('#ap2').value='';render();toast('Admin-passordet er byttet',null)});
+
+// ---------- Fokustimer ----------
+const PRE=[{n:'25 / 5',w:25,p:5},{n:'50 / 10',w:50,p:10},{n:'15 / 3',w:15,p:3}];
+let preset=PRE[load(LS+'.preset',0)]||PRE[0],mode='w',total=preset.w*60,left=total,endAt=0,tick=0,ac=null;
+const cnt=()=>{const c=load(LS+'.count',{});return c[day()]||0};
+function drawT(){const m=Math.floor(left/60),s=Math.round(left%60);$('#tLeft').textContent=String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0');$('#tMode').textContent=mode==='w'?'Fokus':'Pause';$('#ring').style.setProperty('--p',(100*(1-left/total)).toFixed(2));$('#tGo').textContent=tick?'Pause':'Start';
+  $('#presets').innerHTML=PRE.map((p,i)=>`<button data-a="preset" data-i="${i}" aria-pressed="${p===preset}">${p.n} min</button>`).join('');
+  const c=cnt();$('#tCount').textContent=c?`${c} fokusøkt${c===1?'':'er'} fullført i dag`:'Velg lengde og trykk Start. Du får et lydsignal når tiden er ute.';
+  document.title=tick?$('#tLeft').textContent+' · '+(mode==='w'?'Fokus':'Pause'):'Hverdag'}
+function beep(){try{if(!ac)return;[0,.35,.7].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.3);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.3)})}catch(e){}}
+function timerGo(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
+  if(tick){clearInterval(tick);tick=0;drawT();return}
+  endAt=Date.now()+left*1000;tick=setInterval(()=>{left=Math.max(0,(endAt-Date.now())/1000);if(left<=0)timerDone(true);else drawT()},250);drawT()}
+function timerDone(sound){clearInterval(tick);tick=0;if(sound)beep();
+  if(mode==='w'&&sound){const c=load(LS+'.count',{});c[day()]=(c[day()]||0)+1;save(LS+'.count',c)}
+  mode=mode==='w'?'p':'w';total=left=(mode==='w'?preset.w:preset.p)*60;drawT()}
+function timerReset(){clearInterval(tick);tick=0;mode='w';total=left=preset.w*60;drawT()}
+
+render();drawT();
+if(window.claude)document.querySelectorAll('[data-rom-del]').forEach(b=>b.hidden=false);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+// Mål hvor mye plass menyen og toppen tar, så innholdet aldri havner bak menyen
+{const nb=$('.navbar'),hd=$('header'),root=document.documentElement;
+ const fit=()=>{const mob=innerWidth<=760;root.style.setProperty('--navh',(mob?nb.offsetHeight:0)+'px');root.style.setProperty('--nbh',(mob?0:nb.offsetHeight)+'px');root.style.setProperty('--hdrh',hd.offsetHeight+'px')};
+ const ro=new ResizeObserver(fit);ro.observe(nb);ro.observe(hd);addEventListener('resize',fit);fit()}
+}
+</script>
+</body>
+</html>
