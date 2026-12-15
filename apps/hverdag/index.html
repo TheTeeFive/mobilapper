@@ -65,12 +65,13 @@ header{padding:16px 0 14px}
 .stats{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}
 .stat{flex:none}
 }
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin-bottom:8px;min-height:32px}
-#status{opacity:.75}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;margin-bottom:2px;min-height:34px}
+#status{opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+#status::before{content:"";width:8px;height:8px;border-radius:50%;background:#5fd3b8;flex:none}
 </style>
 <header>
 <div class="wrap">
-<div class="top"><span><span id="status">Lagres på denne enheten</span><button class="rom" data-rom-del hidden>Inviter</button></span><span class="me" id="meBox"></span></div>
+<div class="top"><span id="status">Lagres på denne enheten</span><span class="me" id="meBox"></span></div>
 <div class="hline"><div><h1><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M12 18s-3-1.8-3-3.6a1.6 1.6 0 0 1 3-.8 1.6 1.6 0 0 1 3 .8C15 16.2 12 18 12 18z" fill="var(--acc)" stroke="none"/></svg>Hverdag</h1>
 <p class="date" id="date"></p></div><div class="bubs" id="bubs"></div></div>
 <div class="stats" id="stats"></div>
@@ -148,7 +149,13 @@ ul{list-style:none;margin:0;padding:0}
 #fLogin button{background:var(--acc);color:#fff;min-height:52px;font-size:17px}
 #lErr{color:#ffd2c2;font-weight:600;min-height:1.5em;margin:0}
 .me{font-size:14px;font-weight:600}
-.me button{min-height:32px;padding:0 10px;font-size:13px;background:rgba(255,255,255,.16);color:#fff;margin-left:6px}
+.me .mebtn{width:34px;min-height:34px;height:34px;padding:0;border-radius:50%;font-size:15px;font-weight:900;background:rgba(255,255,255,.2);color:#fff}
+#meMenu{position:fixed;z-index:45;top:calc(env(safe-area-inset-top) + 56px);right:12px;min-width:210px;background:var(--card);color:var(--ink);border-radius:18px;padding:8px;box-shadow:0 12px 36px rgba(0,0,0,.28);display:grid;gap:2px}
+#meMenu[hidden]{display:none}
+#meMenu .who2{font-size:13px;color:var(--mut);padding:6px 10px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+#meMenu button{background:transparent;color:var(--ink);text-align:start;font-weight:700;border-radius:12px;min-height:44px}
+#meMenu button:hover{background:var(--soft)}
+#meMenu button[hidden]{display:none}
 .warnbox{border:2px solid var(--acc);margin-bottom:16px}
 .urow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .urow:last-child{border-bottom:0}
@@ -665,6 +672,7 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <button type="button" data-a="recRow">+ Ingrediens</button>
 <div style="display:flex;gap:8px;margin-top:18px"><button type="button" data-a="recDel" id="recDel" style="background:transparent;color:var(--acc)" hidden>Slett</button><button class="pri" style="flex:1;min-height:52px;font-size:17px">Lagre</button></div>
 </form>
+<div id="meMenu" hidden role="menu"><div class="who2" id="meName"></div><button data-rom-del hidden role="menuitem">Inviter en til</button><button data-tab="fokus" id="meFokus" role="menuitem">Fokus-timer</button><button data-reload role="menuitem">Last inn på nytt</button><button data-nytt role="menuitem">Hva er nytt</button><button data-a="logout" role="menuitem">Logg ut</button></div>
 <div id="toast" hidden role="status"><span id="toastT"></span><button data-a="undo" id="undoB">Angre</button></div>
 
 <script>
@@ -1334,7 +1342,7 @@ function drawLogin(){
   const ok=!!validSession(),us=all('user').sort((a,b)=>(!!a.admin-!!b.admin)||a.c-b.c);
   $('#login').hidden=ok;
   const d=validSession();
-  $('#meBox').innerHTML=d?`${esc(d.admin?'Admin':d.name)}${d.admin?'':'<button data-tab="fokus">Fokus</button>'}<button data-a="logout">Logg ut</button>`:'';
+  {const n=d?(d.admin?'Admin':d.name):'';$('#meBox').innerHTML=d?`<button class="mebtn" data-meny aria-label="Meny for ${esc(n)}" aria-haspopup="menu">${esc(n.charAt(0).toUpperCase())}</button>`:'';$('#meName').textContent=d?'Logget inn som '+n:'';$('#meFokus').hidden=!d||!!d.admin;if(!d)$('#meMenu').hidden=true}
   document.body.classList.toggle('adm',isAdmin());
   if(ok){if(isAdmin()&&$('#p-admin').hidden)show('admin');else if(!isAdmin()&&!$('#p-admin').hidden)show('idag');return}
   if(!us.length){$('#lSub').textContent='Laster…';$('#lUsers').innerHTML='';$('#fLogin').hidden=true;return}
@@ -1390,6 +1398,8 @@ function timerReset(){clearInterval(tick);tick=0;mode='w';total=left=preset.w*60
 
 render();drawT();
 if(window.claude)document.querySelectorAll('[data-rom-del]').forEach(b=>b.hidden=false);
+document.addEventListener('click',e=>{const m=$('#meMenu');if(e.target.closest('[data-meny]')){m.hidden=!m.hidden;return}
+  if(m.hidden)return;if(e.target.closest('#meMenu button')||!e.target.closest('#meMenu'))setTimeout(()=>{m.hidden=true},0)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 // Mål hvor mye plass menyen og toppen tar, så innholdet aldri havner bak menyen
 {const nb=$('.navbar'),hd=$('header'),root=document.documentElement;
