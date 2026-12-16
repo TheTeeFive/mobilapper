@@ -178,5 +178,11 @@
     "dato": "2026-12-16",
     "app": "abonnement",
     "tekst": "Abonnement: temaer, ikoner, oversikt over hvor pengene går, og angre når du sletter."
+  },
+  {
+    "id": 31,
+    "dato": "2026-12-16",
+    "app": "abonnement",
+    "tekst": "Abonnement deles nå i husstanden (samme innlogging som Hverdag), så alle ser de samme abonnementene."
   }
 ]

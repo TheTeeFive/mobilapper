@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="no" data-app="abonnement" data-tema="mint">
+<html lang="no" data-app="abonnement" data-lokal="abonnement.v1" data-tema="mint">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -36,6 +36,7 @@
         <span class="brikke" id="per-dag">0 kr om dagen</span>
       </div>
       <div class="neste" id="neste" hidden></div>
+      <button class="deling" id="deling" data-husstand hidden></button>
     </div>
   </section>
 
@@ -69,15 +70,6 @@
 
     <button id="ny" class="stor">＋ Legg til abonnement</button>
 
-    <details class="kopi">
-      <summary>Sikkerhetskopi</summary>
-      <p>Alt lagres bare på denne telefonen. Lagre en kopi til fil innimellom, så mister du ikke noe hvis du bytter telefon.</p>
-      <div class="knapper">
-        <button id="eksporter" class="sekundar">Lagre kopi</button>
-        <button id="importer" class="sekundar">Hent fra kopi</button>
-      </div>
-      <input id="fil" type="file" accept=".json,application/json" hidden>
-    </details>
   </main>
 
   <dialog id="skjema">
@@ -115,6 +107,10 @@
 
   <div id="beskjed" class="beskjed" role="status" hidden><span id="beskjed-tekst"></span><button id="angre" hidden>Angre</button></div>
 
+  <script src="../../felles/supabase.js"></script>
+  <script src="../../felles/oppsett.js"></script>
+  <script src="../../felles/delt.js"></script>
+  <script src="../../felles/husstand-db.js"></script>
   <script src="../../felles/oppdater.js"></script>
   <script src="app.js"></script>
 </body>
