@@ -14,20 +14,39 @@
   window.TESTMILJO = true;
 
   const APP = document.documentElement.dataset.app || location.pathname.split('/').filter(Boolean).slice(-1)[0] || 'galleri';
-  const PREFIKS = 'test:';
-  const LOGGNOKKEL = 'testlogg:' + APP;
   const S = Storage.prototype;
   const ekte = window.localStorage;
   const les = (k) => S.getItem.call(ekte, k);
   const skriv = (k, v) => S.setItem.call(ekte, k, v);
   const fjern = (k) => S.removeItem.call(ekte, k);
 
+  // ---------- Testbrukere ----------
+  // Hver testbruker (1, 2, 3 …) har sin egen lagring, og dermed sin egen innlogging,
+  // så man kan være flere brukere på samme telefon. Velg i 🐞-panelet, eller åpne
+  // appen med ?bruker=2 i en egen fane for å se to brukere side om side.
+  // Valget huskes per fane (sessionStorage) og som standard for nye faner.
+  const VALGT_BRUKER = 'testbruker:valgt';
+  const BRUKERE = 'testbruker:liste';
+  const fraUrl = new URLSearchParams(location.search).get('bruker');
+  let bruker = (fraUrl && /^\d{1,2}$/.test(fraUrl) && fraUrl) || sessionStorage.getItem(VALGT_BRUKER) || les(VALGT_BRUKER) || '1';
+  try { sessionStorage.setItem(VALGT_BRUKER, bruker); } catch { /* privat modus */ }
+  let brukerListe = [];
+  try { brukerListe = JSON.parse(les(BRUKERE) || '[]'); } catch { brukerListe = []; }
+  if (!brukerListe.includes('1')) brukerListe.unshift('1');
+  if (!brukerListe.includes(bruker)) brukerListe.push(bruker);
+  skriv(BRUKERE, JSON.stringify(brukerListe));
+  // Bruker 1 beholder de gamle testdataene (test:…); andre får test:b<n>:…
+  const prefiksFor = (b) => (b === '1' ? 'test:' : 'test:b' + b + ':');
+  const ANNEN_BRUKER = /^test:b\d+:/;
+  const PREFIKS = prefiksFor(bruker);
+  const LOGGNOKKEL = 'testlogg:' + APP;
+
   // ---------- 1. Egen lagring for testdata ----------
   function testNokler() {
     const ut = [];
     for (let i = 0; i < ekte.length; i++) {
       const k = S.key.call(ekte, i);
-      if (k && k.startsWith(PREFIKS)) ut.push(k.slice(PREFIKS.length));
+      if (k && k.startsWith(PREFIKS) && (bruker !== '1' || !ANNEN_BRUKER.test(k))) ut.push(k.slice(PREFIKS.length));
     }
     return ut;
   }
@@ -127,6 +146,12 @@
       font:14px/1.4 system-ui,-apple-system,sans-serif;padding:calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 10px)}
     #tm-panel h2{margin:0 0 6px;font-size:18px;color:#fb923c}
     #tm-panel .info{font-size:13px;color:#94a3b8;margin-bottom:8px;white-space:pre-wrap}
+    #tm-panel .brukere{background:#1e293b;border-radius:12px;padding:8px;margin-bottom:8px}
+    #tm-panel .brukere .tittel{font-size:12px;color:#94a3b8;margin-bottom:6px}
+    #tm-panel .brukere .rad{display:flex;flex-wrap:wrap;gap:6px}
+    #tm-panel .brukere .rad button{min-height:38px;padding:0 12px;font-size:14px;background:#334155}
+    #tm-panel .brukere .rad button[aria-pressed=true]{background:#f97316}
+    #tm-panel .brukere button.lenke{min-height:34px;background:none;color:#fdba74;font-size:13px;text-decoration:underline;padding:0;margin-top:4px}
     #tm-panel .filter{display:flex;gap:6px;margin-bottom:8px}
     #tm-panel .logg{flex:1;overflow:auto;background:#020617;border-radius:10px;padding:8px;font:12px/1.45 ui-monospace,Menlo,monospace}
     #tm-panel .logg div{padding:3px 0;border-bottom:1px solid #1e293b;white-space:pre-wrap;word-break:break-word}
@@ -141,7 +166,7 @@
   function oppdaterKnapp() {
     if (!knapp) return;
     knapp.classList.toggle('feil', feilSidenApnet > 0);
-    knapp.innerHTML = '🐞 TEST' + (feilSidenApnet ? ` <b>${feilSidenApnet}</b>` : '');
+    knapp.innerHTML = '🐞 TEST' + (brukerListe.length > 1 ? ' · B' + bruker : '') + (feilSidenApnet ? ` <b>${feilSidenApnet}</b>` : '');
   }
   const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
@@ -151,10 +176,30 @@
     return [
       `App: ${APP} · versjon ${window.__testVersjon || '?'}`,
       `Database: ${db}`,
+      `Testbruker: ${bruker}${brukerNavn(bruker) ? ' (' + brukerNavn(bruker) + ')' : ''}`,
       `Testdata: ${skilt ? testNokler().length + ' nøkler, skilt fra ekte data' : 'IKKE skilt fra ekte data'}`,
       `Nett: ${navigator.onLine ? 'på' : 'av'} · ${fritt ? 'fra hjemskjermen' : 'i nettleseren'} · ${innerWidth}×${innerHeight}`,
       navigator.userAgent,
     ].join('\n');
+  }
+  // Viser navnet brukeren har i appen (Hverdag: husstand.valgt), hvis det finnes.
+  function brukerNavn(b) {
+    try {
+      const v = JSON.parse(les(prefiksFor(b) + 'husstand.valgt') || 'null');
+      return (v && (v.mittNavn || v.epost)) || '';
+    } catch { return ''; }
+  }
+  function byttBruker(b) {
+    skriv(VALGT_BRUKER, b);
+    try { sessionStorage.setItem(VALGT_BRUKER, b); } catch { /* privat modus */ }
+    const u = new URL(location.href); u.searchParams.delete('bruker');
+    location.replace(u.href);
+  }
+  function brukerKnapper() {
+    return brukerListe.map((b) => {
+      const navn = brukerNavn(b);
+      return `<button data-b="${b}" aria-pressed="${b === bruker}">Bruker ${b}${navn ? ' · ' + esc(navn) : ''}</button>`;
+    }).join('') + '<button data-b="ny">+ Ny</button>';
   }
   function loggTekst() { return infoTekst() + '\n\n' + logg.map((l) => `${l.t} [${l.n}] ${l.m}`).join('\n'); }
 
@@ -173,12 +218,15 @@
     panel.id = 'tm-panel';
     panel.setAttribute('role', 'dialog');
     panel.innerHTML = `<h2>🐞 Testmiljø</h2><div class="info"></div>
+      <div class="brukere"><div class="tittel">Testbruker (egen innlogging og egne data for hver)</div>
+        <div class="rad">${brukerKnapper()}</div>
+        <button data-k="fane" class="lenke">Åpne en annen bruker i ny fane (side om side)</button></div>
       <div class="filter"><button data-f="alle" aria-pressed="true">Alt</button><button data-f="feil" aria-pressed="false">Bare feil og advarsler</button></div>
       <div class="logg"></div>
       <div class="knapper">
         <button class="pri" data-k="kopier">Kopier logg</button><button data-k="lukk">Lukk</button>
         <button data-k="tom">Tøm logg</button><button data-k="last">Last inn på nytt</button>
-        <button class="fare" data-k="slett" style="grid-column:1/-1">Slett testdata og start på nytt</button>
+        <button class="fare" data-k="slett" style="grid-column:1/-1">Slett alle testdata og start på nytt</button>
       </div>`;
     panel.addEventListener('click', async (e) => {
       const f = e.target.closest('[data-f]');
@@ -187,8 +235,25 @@
         panel.querySelectorAll('[data-f]').forEach((b) => b.setAttribute('aria-pressed', String(b === f)));
         visLogg(); return;
       }
+      const bb = e.target.closest('[data-b]');
+      if (bb) {
+        let b = bb.dataset.b;
+        if (b === 'ny') {
+          b = String(Math.max(...brukerListe.map(Number)) + 1);
+          brukerListe.push(b); skriv(BRUKERE, JSON.stringify(brukerListe));
+        }
+        if (b !== bruker) byttBruker(b);
+        return;
+      }
       const k = e.target.closest('[data-k]');
       if (!k) return;
+      if (k.dataset.k === 'fane') {
+        const annen = brukerListe.find((b) => b !== bruker) || String(Number(bruker) + 1);
+        if (!brukerListe.includes(annen)) { brukerListe.push(annen); skriv(BRUKERE, JSON.stringify(brukerListe)); }
+        const u = new URL(location.href); u.searchParams.set('bruker', annen); u.hash = '';
+        window.open(u.href, '_blank');
+        return;
+      }
       if (k.dataset.k === 'lukk') { panel.remove(); panel = null; }
       if (k.dataset.k === 'last') location.reload();
       if (k.dataset.k === 'tom') { logg = []; skriv(LOGGNOKKEL, '[]'); visLogg(); }
@@ -202,9 +267,12 @@
         setTimeout(() => { k.textContent = 'Kopier logg'; }, 2000);
       }
       if (k.dataset.k === 'slett') {
-        if (!confirm('Slette alle testdata på denne telefonen (gjelder bare testversjonen, ikke de ekte appene)?')) return;
-        testNokler().forEach((n) => fjern(PREFIKS + n));
-        for (let i = ekte.length - 1; i >= 0; i--) { const n = S.key.call(ekte, i); if (n && n.startsWith('testlogg:')) fjern(n); }
+        if (!confirm('Slette alle testdata for alle testbrukere på denne telefonen (gjelder bare testversjonen, ikke de ekte appene)?')) return;
+        for (let i = ekte.length - 1; i >= 0; i--) {
+          const n = S.key.call(ekte, i);
+          if (n && (n.startsWith('test:') || n.startsWith('testlogg:') || n.startsWith('testbruker:'))) fjern(n);
+        }
+        try { sessionStorage.removeItem(VALGT_BRUKER); } catch { /* privat modus */ }
         try { for (const c of await caches.keys()) if (c.startsWith('test.')) await caches.delete(c); } catch { /* ingen cache */ }
         location.reload();
       }
