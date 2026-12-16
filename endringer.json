@@ -154,5 +154,11 @@
     "dato": "2026-12-16",
     "app": "hverdag",
     "tekst": "Flere pakkelister med egne navn (f.eks. Hytta og Syden). Velg hvilken lista en reise skal bruke."
+  },
+  {
+    "id": 27,
+    "dato": "2026-12-16",
+    "app": "abonnement",
+    "tekst": "Ny app: Abonnement. Skriv inn hva du betaler, og se totalen per måned og år."
   }
 ]
