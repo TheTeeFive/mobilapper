@@ -53,7 +53,7 @@ as $$
     where husstand_id = p_husstand and bruker_id = auth.uid()
   );
 $$;
-revoke all on function public.er_medlem(uuid) from public;
+revoke all on function public.er_medlem(uuid) from public, anon;
 grant execute on function public.er_medlem(uuid) to authenticated;
 
 -- Tilgangsregler
@@ -118,7 +118,7 @@ begin
   return k;
 end;
 $$;
-revoke all on function public.ny_husstandskode() from public;
+revoke all on function public.ny_husstandskode() from public, anon;
 
 -- Lag en ny husstand. Den som lager den, blir eier.
 create or replace function public.lag_husstand(p_navn text, p_mitt_navn text)
@@ -235,12 +235,12 @@ begin
 end;
 $$;
 
-revoke all on function public.lag_husstand(text, text) from public;
-revoke all on function public.bli_med_i_husstand(text, text) from public;
-revoke all on function public.ny_kode_for_husstand(uuid) from public;
-revoke all on function public.flytt_fra_rom(uuid, text, text) from public;
-revoke all on function public.slett_husstand(uuid) from public;
-revoke all on function public.slett_min_konto() from public;
+revoke all on function public.lag_husstand(text, text) from public, anon;
+revoke all on function public.bli_med_i_husstand(text, text) from public, anon;
+revoke all on function public.ny_kode_for_husstand(uuid) from public, anon;
+revoke all on function public.flytt_fra_rom(uuid, text, text) from public, anon;
+revoke all on function public.slett_husstand(uuid) from public, anon;
+revoke all on function public.slett_min_konto() from public, anon;
 grant execute on function public.lag_husstand(text, text) to authenticated;
 grant execute on function public.bli_med_i_husstand(text, text) to authenticated;
 grant execute on function public.ny_kode_for_husstand(uuid) to authenticated;
