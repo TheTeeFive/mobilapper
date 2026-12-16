@@ -996,7 +996,7 @@ function autoMake(){
 // ---------- Synk ----------
 (async()=>{
   try{
-    if(!window.claude)return local();
+    if(!window.claude)return setTimeout(local,0); // vent til resten av skriptet er lastet
     const d=await claude.use('db'),u=await claude.use('user');
     if(!d||!u)return local();
     const uid=await u.id();myId=uid;save(LS+'.me',uid);
@@ -1038,7 +1038,7 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS
 const WD=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
 const MO=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
-const dObj=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+function dObj(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 function streak(log){const set=new Set(log);let i=set.has(day())?0:1,n=0;while(set.has(day(-i))){n++;i++}return n}
 const busy=el=>{const a=document.activeElement;return el.contains(a)&&(a.tagName==='INPUT'||a.tagName==='SELECT')};
 
@@ -1414,7 +1414,7 @@ function saveRec(){const t=$('#recName').value.trim();if(!t){$('#recName').focus
 // ---------- Vask og rydding ----------
 const EV=[[1,'Hver dag'],[2,'Annenhver dag'],[3,'Hver 3. dag'],[7,'Hver uke'],[14,'Hver 2. uke'],[30,'Hver måned']];
 const dd=(a,b)=>Math.round((dObj(b)-dObj(a))/864e5);
-const addDays=(s,n)=>{const d=dObj(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function addDays(s,n){const d=dObj(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 const dueOf=c=>c.last?addDays(c.last,c.every||7):day();
 const dueIn=c=>dd(day(),dueOf(c));
 function turn(c){if(c.w!=='rot')return c.w||'ab';const us=users();if(!us.length)return 'ab';const i=us.indexOf(c.lastBy);return us[(i+1)%us.length]}
