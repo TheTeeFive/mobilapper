@@ -83,6 +83,7 @@ input:focus { outline: 2px solid var(--farge); outline-offset: 1px; }
 .topp-linje { display: flex; justify-content: space-between; align-items: center; max-width: 40rem; margin: 0 auto; position: relative; z-index: 1; }
 h1 { font-size: 1.35rem; font-weight: 800; opacity: 0.95; }
 .rund {
+  display: grid; place-items: center;
   width: 2.6rem; height: 2.6rem; padding: 0; border-radius: 50%; font-size: 1.2rem;
   background: rgba(255,255,255,.18); color: #fff;
 }
@@ -133,9 +134,14 @@ h1 { font-size: 1.35rem; font-weight: 800; opacity: 0.95; }
 @keyframes inn { from { transform: translateY(-8px) scale(.97); opacity: 0; } 50% { box-shadow: 0 0 0 3px var(--farge); } }
 
 .tom { text-align: center; color: var(--dempet); margin: 1rem 0 1.5rem; line-height: 1.5; }
-.tom-ikon { font-size: 3.4rem; animation: vugg 3s ease-in-out infinite; }
+.tom-ikon { display: block; margin: 0 auto 0.3rem; overflow: visible; }
+.tom-ikon .mynt { animation: hopp 2.4s ease-in-out infinite; }
+.tom-ikon .kort-fram { animation: vugg 4s ease-in-out infinite; transform-origin: 63px 78px; }
+.tom-ikon .glimt { animation: glimt 2.4s ease-in-out infinite; transform-origin: 18px 25px; }
+@keyframes hopp { 50% { transform: translateY(-7px); } }
+@keyframes glimt { 50% { transform: scale(.5); opacity: .4; } }
 .tom strong { color: var(--tekst); font-size: 1.1rem; }
-@keyframes vugg { 50% { transform: rotate(-8deg) translateY(-4px); } }
+@keyframes vugg { 50% { transform: rotate(-3deg); } }
 button.stor { width: 100%; font-size: 1.1rem; padding: 1rem; border-radius: 1.2rem; box-shadow: 0 8px 20px color-mix(in srgb, var(--farge) 35%, transparent); }
 
 /* ---------- Sikkerhetskopi ---------- */
