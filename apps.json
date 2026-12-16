@@ -1,4 +1,5 @@
 [
   {"id": "hverdag", "navn": "Hverdag", "sti": "apps/hverdag/", "ikon": "apps/hverdag/ikon-192.png", "beskrivelse": "Felles hverdagsapp: gjøremål, uka, middager, handel og poeng", "delt": true},
+  {"id": "abonnement", "navn": "Abonnement", "sti": "apps/abonnement/", "ikon": "apps/abonnement/ikon-192.png", "beskrivelse": "Oversikt over abonnementene du betaler for (lagres bare på telefonen)", "delt": false},
   {"id": "synkstatus", "navn": "Synkstatus", "sti": "apps/synkstatus/", "ikon": "apps/synkstatus/ikon-192.png", "beskrivelse": "Viser om dataene synkes mellom appene og telefonene", "delt": false}
 ]
