@@ -142,5 +142,11 @@
     "dato": "2026-12-16",
     "app": "hverdag",
     "tekst": "Juletemaet har fått julelys, juletre og snø som faller."
+  },
+  {
+    "id": 25,
+    "dato": "2026-12-16",
+    "app": "hverdag",
+    "tekst": "Reiser kan vare flere dager (Til-dato), og dere settes som borte på middag mens dere er på reise. Ny pakkeliste som gjenbrukes."
   }
 ]
