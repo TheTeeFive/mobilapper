@@ -723,7 +723,7 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <label>Hvem gjelder det</label>
 <div class="seg2" id="eWho"></div><input id="eW" type="hidden" value="ab">
 <label>Kategori</label>
-<div class="seg2 ecat" id="eCat"></div><input id="eK" type="hidden" value="">
+<div class="seg2 ecat" id="eCat"></div><input id="eK" type="hidden" value=""><input id="ePL" type="hidden" value="">
 <button type="button" class="packbtn" id="ePack" data-a="packOpen" hidden>🧳 Pakkeliste</button>
 <label>Gjentas</label>
 <div class="seg2" id="eRep"><button type="button" data-a="eRep" data-v="" aria-pressed="true">Én gang</button><button type="button" data-a="eRep" data-v="w" aria-pressed="false">Hver uke</button><button type="button" data-a="eRep" data-v="y" aria-pressed="false">Hvert år</button></div><input id="eR" type="hidden" value="">
@@ -741,9 +741,13 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 </div>
 <div class="sback" id="recBack" hidden data-a="recClose"></div>
 <div class="sback" id="packBack" hidden data-a="packClose"></div><div class="sheet" id="packSheet" hidden role="dialog" aria-labelledby="packHead"><div class="grab"></div><h2><span id="packHead">🧳 Pakkeliste</span><button type="button" class="x" data-a="packClose" aria-label="Lukk">×</button></h2>
-<form class="add" id="fPack"><input id="iPack" placeholder="F.eks. lader" autocomplete="off" aria-label="Ny ting"><button class="pri">Legg til</button></form>
+<div class="seg2" id="packLists"></div>
+<form class="add" id="fPackL" hidden style="margin-top:8px"><input id="iPackL" placeholder="Navn, f.eks. Syden" autocomplete="off" aria-label="Navn på lista"><button class="pri">Lag</button></form>
+<p class="hint" id="packUse" hidden style="margin-top:8px"></p>
+<form class="add" id="fPack" style="margin-top:12px"><input id="iPack" placeholder="F.eks. lader" autocomplete="off" aria-label="Ny ting"><button class="pri">Legg til</button></form>
 <p class="meta" id="packN"></p><ul id="lPack"></ul>
-<button type="button" data-a="packReset" id="packReset" style="width:100%;margin-top:12px">Start på nytt til neste reise</button></div>
+<button type="button" data-a="packReset" id="packReset" style="width:100%;margin-top:12px">Start på nytt til neste reise</button>
+<button type="button" class="del" data-a="packLDel" id="packLDel" style="width:100%;margin-top:8px">Slett denne lista</button></div>
 <div class="sback" id="skinBack" hidden data-a="skinClose"></div><div class="sheet" id="skinSheet" hidden role="dialog" aria-labelledby="skinHead"><div class="grab"></div><h2><span id="skinHead">Tema</span><button type="button" class="x" data-a="skinClose" aria-label="Lukk">×</button></h2><div id="skinList"></div></div>
 <form class="sheet" id="recSheet" hidden role="dialog" aria-labelledby="recHead"><div class="grab"></div>
 <h2><span id="recHead">Ny middag</span><button type="button" class="x" data-a="recClose" aria-label="Lukk">×</button></h2>
@@ -805,7 +809,7 @@ body.on-idag .hero{background:linear-gradient(180deg,var(--gm) 0%,var(--g2) 60%,
 :root[data-skin=jul] .hero::after{opacity:0}
 :root[data-skin=jul] .hline h1::after{content:" 🎄";font-size:.7em}
 @media (prefers-reduced-motion:reduce){:root[data-skin=jul] header,:root[data-skin=jul] body.on-idag .hero,:root[data-skin=jul] header::before{animation:none}}
-.packbtn{width:100%;margin-top:10px}
+.packbtn{width:100%;margin-top:10px}#fPackL[hidden],#packUse[hidden]{display:none}
 #skinList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #skinList button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;padding:10px 4px;background:var(--soft);color:var(--ink)}
 #skinList button i{width:100%;height:46px;border-radius:12px}
@@ -936,18 +940,33 @@ function tripAway(o,n){const keep=new Set(),nd=tripDays(n),nw=tripWho(n);batchin
     nd.forEach(d=>nw.forEach(u=>{if(!awayOf(d)[u])setAway(d,u,TRIP);if(isWeekend(d)&&!awayOf(d,'awaybf-')[u])setAway(d,u,TRIP,'awaybf-')}))}
   finally{batching--}}
 
-// ---------- Pakkeliste (gjenbrukes til neste reise) ----------
-const packs=()=>all('pack').sort((a,b)=>(a.c||0)-(b.c||0));
-function drawPack(){const ps=packs(),n=ps.filter(x=>x.ok).length;
-  $('#packN').textContent=ps.length?n+' av '+ps.length+' pakket':'';$('#packReset').hidden=!n;
-  $('#lPack').innerHTML=ps.length?ps.map(x=>`<li class="row${x.ok?' done':''}"><button class="chk" data-a="packChk" data-id="${esc(x.id)}" aria-label="Pakket">✓</button><span class="t">${esc(x.t)}</span><button class="x" data-a="packDel" data-id="${esc(x.id)}" aria-label="Slett">×</button></li>`).join(''):'<li class="empty">Legg til det du pleier å ta med. Lista blir liggende til neste reise.</li>'}
-function openPack(){$('#meMenu').hidden=true;drawPack();$('#packSheet').hidden=false;$('#packBack').hidden=false}
-function closePack(){$('#packSheet').hidden=true;$('#packBack').hidden=true}
+// ---------- Pakkelister (flere, med navn, gjenbrukes) ----------
+const PSTD='packl-std';
+let curPack=load(LS+'.pack',PSTD),packEv=false;
+function packLists(){const raw=all('packl'),ls=raw.filter(l=>!l.gone).sort((a,b)=>(a.c||0)-(b.c||0));
+  if(!raw.some(l=>l.id===PSTD)&&(!ls.length||all('pack').some(x=>!x.l)))ls.unshift({id:PSTD,t:'Min liste',c:0});return ls}
+const packName=id=>(packLists().find(l=>l.id===id)||{}).t||'';
+const packs=(l=curPack)=>all('pack').filter(x=>(x.l||PSTD)===l).sort((a,b)=>(a.c||0)-(b.c||0));
+function packBtnTxt(){const id=$('#ePL').value,n=id&&packName(id);$('#ePack').textContent='🧳 Pakkeliste'+(n?': '+n:'')}
+function drawPack(){const ls=packLists();if(!ls.some(l=>l.id===curPack))curPack=ls[0].id;
+  $('#packLists').innerHTML=ls.map(l=>`<button type="button" data-a="packL" data-v="${esc(l.id)}" aria-pressed="${l.id===curPack}">${esc(l.t)}</button>`).join('')+`<button type="button" data-a="packNew">+ Ny liste</button>`;
+  $('#packUse').hidden=!packEv;$('#packUse').textContent='Denne lista brukes til reisen.';
+  const ps=packs(),n=ps.filter(x=>x.ok).length;
+  $('#packN').textContent=ps.length?n+' av '+ps.length+' pakket':'';$('#packReset').hidden=!n;$('#packLDel').hidden=ls.length<2;
+  $('#lPack').innerHTML=ps.length?ps.map(x=>`<li class="row${x.ok?' done':''}"><button class="chk" data-a="packChk" data-id="${esc(x.id)}" aria-label="Pakket">✓</button><span class="t">${esc(x.t)}</span><button class="x" data-a="packDel" data-id="${esc(x.id)}" aria-label="Slett">×</button></li>`).join(''):'<li class="empty">Legg til det du pleier å ta med.</li>'}
+function setPack(id){curPack=id;save(LS+'.pack',id);if(packEv){$('#ePL').value=id;packBtnTxt()}drawPack()}
+function openPack(id,fromEv){$('#meMenu').hidden=true;packEv=!!fromEv;$('#fPackL').hidden=true;
+  if(fromEv)id=$('#ePL').value||curPack;if(id)curPack=id;drawPack();if(fromEv){$('#ePL').value=curPack;packBtnTxt()}
+  $('#packSheet').hidden=false;$('#packBack').hidden=false}
+function closePack(){$('#packSheet').hidden=true;$('#packBack').hidden=true;packEv=false}
+$('#fPackL').addEventListener('submit',e=>{e.preventDefault();const t=$('#iPackL').value.trim();if(!t)return;
+  if(curPack===PSTD&&!all('packl').some(l=>l.id===PSTD))put({id:PSTD,k:'packl',t:'Min liste',c:0});
+  const id='packl-'+nid();put({id,k:'packl',t,c:Date.now()});$('#iPackL').value='';$('#fPackL').hidden=true;setPack(id)});
 // Kommende reise på I dag (innen 3 dager)
 function tripSoon(){const t=day(),lim=addDays(t,3);return Object.values(plan).filter(e=>e.cat==='reise'&&!e.rep&&e.d<=lim&&(e.til||e.d)>=t).sort((a,b)=>a.d.localeCompare(b.d))[0]}
-function tripCard(){const e=tripSoon();if(!e)return'';const n=dd(day(),e.d),ps=packs(),ok=ps.filter(x=>x.ok).length;
-  return `<button class="glass soonx" data-a="packOpen"><span class="lbl"><span>🧳 ${esc(e.t)} ${n<=0?'nå':n===1?'i morgen':'om '+n+' d'}</span><span>›</span></span><span class="sx"><span>${ps.length?ok+' av '+ps.length+' pakket':'Lag pakkeliste'}</span></span></button>`}
-$('#fPack').addEventListener('submit',e=>{e.preventDefault();const t=$('#iPack').value.trim();if(!t)return;put({id:nid(),k:'pack',t,ok:false,c:Date.now()});$('#iPack').value='';drawPack()});
+function tripCard(){const e=tripSoon();if(!e)return'';const n=dd(day(),e.d),pl=e.pl||curPack,ps=packs(pl),ok=ps.filter(x=>x.ok).length;
+  return `<button class="glass soonx" data-a="packOpen" data-v="${esc(pl)}"><span class="lbl"><span>🧳 ${esc(e.t)} ${n<=0?'nå':n===1?'i morgen':'om '+n+' d'}</span><span>›</span></span><span class="sx"><span>${ps.length?ok+' av '+ps.length+' pakket':'Lag pakkeliste'}</span></span></button>`}
+$('#fPack').addEventListener('submit',e=>{e.preventDefault();const t=$('#iPack').value.trim();if(!t)return;put({id:nid(),k:'pack',l:curPack,t,ok:false,c:Date.now()});$('#iPack').value='';drawPack()});
 
 // ---------- Hendelser for det nye ----------
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
@@ -956,10 +975,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='sugMore'){sugSeed=Math.random();drawPick()}
   else if(a==='fillWeek')fillWeek();
   else if(a==='eTil'){const v=$('#eTil').value||$('#eD').value;setTil(addDays(v,+b.dataset.n))}
-  else if(a==='packOpen')openPack();else if(a==='packClose')closePack();
+  else if(a==='packOpen')openPack(b.dataset.v,b.id==='ePack');
+  else if(a==='packL')setPack(b.dataset.v);
+  else if(a==='packNew'){$('#fPackL').hidden=false;$('#iPackL').focus()}
+  else if(a==='packLDel'){const l=curPack,nm2=packName(l);tx('«'+nm2+'» er slettet',()=>{packs(l).forEach(x=>del(x.id));if(items[l])del(l);else put({id:PSTD,k:'packl',t:'Min liste',c:0,gone:1})});curPack=packLists()[0]?.id||PSTD;drawPack()}else if(a==='packClose')closePack();
   else if(a==='packChk'&&items[b.dataset.id]){const x=items[b.dataset.id];put({...x,ok:!x.ok});drawPack()}
   else if(a==='packDel'&&items[b.dataset.id]){const x=items[b.dataset.id];del(x.id);drawPack();toast('«'+x.t+'» fjernet',[[x.id,x]])}
-  else if(a==='packReset')tx('Alt er tatt av igjen',()=>packs().forEach(x=>{if(x.ok)put({...x,ok:false})}));
+  else if(a==='packReset')tx('Alt er tatt av igjen',()=>packs(curPack).forEach(x=>{if(x.ok)put({...x,ok:false})}));
   else if(a==='runStart'){const me=meW();if(me)put({id:'run-shop',k:'run',who:me,at:Date.now()})}
   else if(a==='runStop')del('run-shop');
   else if(a==='noteF'){noteF=b.dataset.v;save(LS+'.notef',noteF);if(noteF)$('#iNoteK').value=noteF;drawNotes()}
@@ -1060,7 +1082,7 @@ function isoWeek(s){const d=dObj(s);d.setDate(d.getDate()+3-(d.getDay()+6)%7);co
 const ECATS=[['','Ingen',''],['bursdag','Bursdag','#f43f5e'],['date','Date','#e5484d'],['fest','Fest','#9b4dca'],['venner','Venner','#1f9d8a'],['aktivitet','Aktivitet','#f59e0b'],['familie','Familie','#3b82f6'],['trening','Trening','#16a34a'],['jobb','Jobb','#64748b'],['helse','Helse','#ec4899'],['reise','Reise','#0ea5e9']];
 const ecat=k=>ECATS.find(c=>c[0]===k);
 const evCol=e=>{const c=e.cat&&ecat(e.cat);return c&&c[2]?c[2]:e.w&&e.w!=='ab'?col(e.w):'var(--warn)'};
-function setECat(v){$('#eK').value=v;$('#eCat').innerHTML=ECATS.map(([k,n,c])=>`<button type="button" data-a="eCat" data-v="${k}" aria-pressed="${k===v}" style="--cc:${c||'var(--mut)'}"><i></i>${n}</button>`).join('');$('#ePack').hidden=v!=='reise'}
+function setECat(v){$('#eK').value=v;$('#eCat').innerHTML=ECATS.map(([k,n,c])=>`<button type="button" data-a="eCat" data-v="${k}" aria-pressed="${k===v}" style="--cc:${c||'var(--mut)'}"><i></i>${n}</button>`).join('');$('#ePack').hidden=v!=='reise';packBtnTxt()}
 // Norske helligdager (rød dag) og høytider/merkedager, regnet ut lokalt
 const HCACHE={};
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0')}
@@ -1122,7 +1144,7 @@ function setEDay(d){$('#eD').value=d;$('#eDtxt').textContent=longDate(d);setTil(
 function setTil(v){const d=$('#eD').value;if(!v||v<=d)v='';$('#eTil').value=v;$('#eTiltxt').textContent=v?longDate(v):'Samme dag'}
 function setWho(w){$('#eW').value=w;$('#eWho').innerHTML=['ab',...users()].map(x=>`<button type="button" data-a="eWho" data-v="${esc(x)}" aria-pressed="${x===w}">${esc(nm(x))}</button>`).join('')}
 function setRep(v){$('#eR').value=v;$('#eTilW').hidden=!!v;document.querySelectorAll('#eRep button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
-function openSheet(e){editId=e?e.id:null;$('#evHead').textContent=e?'Endre avtale':'Ny avtale';$('#eT').value=e?e.t:'';$('#eTil').value=e&&e.til||'';setEDay(e?e.d:selDay);fillTime(e?e.tm:'');setWho(e?e.w||'ab':(meW()||'ab'));setRep(e?e.rep||'':'');setECat(e?e.cat||'':'');$('#eDel').hidden=!e;
+function openSheet(e){editId=e?e.id:null;$('#evHead').textContent=e?'Endre avtale':'Ny avtale';$('#eT').value=e?e.t:'';$('#eTil').value=e&&e.til||'';$('#ePL').value=e&&e.pl||'';setEDay(e?e.d:selDay);fillTime(e?e.tm:'');setWho(e?e.w||'ab':(meW()||'ab'));setRep(e?e.rep||'':'');setECat(e?e.cat||'':'');$('#eDel').hidden=!e;
   $('#evSheet').hidden=false;$('#evBack').hidden=false;if(!e)setTimeout(()=>$('#eT').focus(),50)}
 function closeSheet(){$('#evSheet').hidden=true;$('#evBack').hidden=true;editId=null}
 
@@ -1406,6 +1428,7 @@ $('#eH').addEventListener('change',syncTime);
 $('#evSheet').addEventListener('submit',e=>{e.preventDefault();const t=$('#eT').value.trim();if(!t){$('#eT').focus();return}
   const h=$('#eH').value,o={t,d:$('#eD').value||selDay,tm:h?h+':'+$('#eM').value:'',w:$('#eW').value||'ab',rep:$('#eR').value||'',cat:$('#eK').value||'',by:meW()||myId,m:Date.now()};
   o.til=!o.rep&&$('#eTil').value>o.d?$('#eTil').value:'';
+  if(o.cat==='reise'&&$('#ePL').value)o.pl=$('#ePL').value;
   const old=editId&&plan[editId]?plan[editId]:null;tripAway(old,o);
   if(editId&&plan[editId]){putP({...plan[editId],...o});toast('Endringen er lagret',null)}
   else{putP({id:nid(),c:Date.now(),...o});toast('Lagt inn '+longDate(o.d).toLowerCase(),null)}
