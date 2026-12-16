@@ -130,5 +130,11 @@
     "dato": "2026-12-16",
     "app": "hverdag",
     "tekst": "Hverdag har fått egne kontoer og husstander. Lag en konto, og ta med alt dere har lagt inn. Inviter med en kode fra menyen."
+  },
+  {
+    "id": 23,
+    "dato": "2026-12-16",
+    "app": "hverdag",
+    "tekst": "Nytt: foreslå middag og fyll uka, bursdager hvert år, notater, «jeg handler», best før i lageret, frist på gjøremål, ukesoppsummering på søndager og 6 temaer under Tema i menyen."
   }
 ]
