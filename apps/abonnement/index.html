@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="no" data-app="abonnement" data-tema="mint">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Abonnement</title>
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Abonnement">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Sett temaet før siden tegnes, så det ikke blinker.
+    try { const t = localStorage.getItem('abonnement.tema'); if (t) document.documentElement.dataset.tema = t; } catch {}
+  </script>
+</head>
+<body>
+  <section class="topp" id="topp">
+    <div class="topp-linje">
+      <h1>Abonnement</h1>
+      <button id="tema-knapp" class="rund" aria-label="Bytt tema"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+        <defs><clipPath id="halv"><rect x="12" y="0" width="12" height="24"/></clipPath></defs>
+        <path d="M12 2.8s-6.5 7-6.5 11.7a6.5 6.5 0 0 0 13 0C18.5 9.8 12 2.8 12 2.8z" fill="currentColor" clip-path="url(#halv)"/>
+        <path d="M12 2.8s-6.5 7-6.5 11.7a6.5 6.5 0 0 0 13 0C18.5 9.8 12 2.8 12 2.8z"/>
+      </svg></button>
+    </div>
+    <div class="sum" id="sum">
+      <div class="sum-tall" id="per-maned">0 kr</div>
+      <div class="sum-tekst">i måneden</div>
+      <div class="sum-smaa">
+        <span class="brikke" id="per-ar">0 kr i året</span>
+        <span class="brikke" id="per-dag">0 kr om dagen</span>
+      </div>
+      <div class="neste" id="neste" hidden></div>
+    </div>
+  </section>
+
+  <main>
+    <section class="kort fordeling" id="fordeling" hidden>
+      <h2>Hvor pengene går</h2>
+      <div class="stolpe" id="stolpe" role="img"></div>
+      <ul class="forklaring" id="forklaring"></ul>
+    </section>
+
+    <ul id="liste" class="liste"></ul>
+    <div id="tom" class="tom" hidden>
+      <svg class="tom-ikon" viewBox="0 0 120 100" width="150" height="125" aria-hidden="true">
+        <ellipse cx="60" cy="90" rx="38" ry="5" fill="var(--kant)"/>
+        <g class="kort-bak"><rect x="22" y="26" width="64" height="42" rx="8" fill="var(--g3)" transform="rotate(-10 54 47)"/></g>
+        <g class="kort-fram">
+          <rect x="30" y="34" width="66" height="44" rx="8" fill="var(--g2)"/>
+          <rect x="30" y="44" width="66" height="8" fill="var(--g1)" opacity=".55"/>
+          <rect x="38" y="60" width="22" height="5" rx="2.5" fill="#fff" opacity=".7"/>
+          <rect x="38" y="68" width="14" height="4" rx="2" fill="#fff" opacity=".45"/>
+        </g>
+        <g class="mynt">
+          <circle cx="90" cy="24" r="14" fill="#f5b83d"/>
+          <circle cx="90" cy="24" r="10.5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/>
+          <text x="90" y="28.5" text-anchor="middle" font-family="Nunito, sans-serif" font-weight="900" font-size="11" fill="#8a5a00">kr</text>
+        </g>
+        <path d="M18 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="var(--g3)" class="glimt"/>
+      </svg>
+      <p><strong>Ingen abonnement ennå</strong><br>Legg inn det du betaler for, så ser du totalen her.</p>
+    </div>
+
+    <button id="ny" class="stor">＋ Legg til abonnement</button>
+
+    <details class="kopi">
+      <summary>Sikkerhetskopi</summary>
+      <p>Alt lagres bare på denne telefonen. Lagre en kopi til fil innimellom, så mister du ikke noe hvis du bytter telefon.</p>
+      <div class="knapper">
+        <button id="eksporter" class="sekundar">Lagre kopi</button>
+        <button id="importer" class="sekundar">Hent fra kopi</button>
+      </div>
+      <input id="fil" type="file" accept=".json,application/json" hidden>
+    </details>
+  </main>
+
+  <dialog id="skjema">
+    <form method="dialog" id="form">
+      <h2 id="skjema-tittel">Nytt abonnement</h2>
+      <div class="ikon-valg" id="ikon-valg" role="radiogroup" aria-label="Ikon"></div>
+      <label>Navn
+        <input id="f-navn" type="text" placeholder="F.eks. Netflix" required autocomplete="off">
+      </label>
+      <label>Pris (kr)
+        <input id="f-pris" type="text" inputmode="decimal" placeholder="0" required autocomplete="off">
+      </label>
+      <div class="valg" role="radiogroup" aria-label="Hvor ofte">
+        <label><input type="radio" name="hvor-ofte" value="maned" checked><span>Hver måned</span></label>
+        <label><input type="radio" name="hvor-ofte" value="ar"><span>Hvert år</span></label>
+      </div>
+      <label>Neste trekk (valgfritt)
+        <input id="f-dato" type="date">
+      </label>
+      <div class="knapper">
+        <button type="button" id="avbryt" class="sekundar">Avbryt</button>
+        <button type="submit" id="lagre">Lagre</button>
+      </div>
+      <button type="button" id="slett" class="slett" hidden>Slett abonnement</button>
+    </form>
+  </dialog>
+
+  <dialog id="tema-vindu">
+    <div class="tema-innhold">
+      <h2>Velg tema</h2>
+      <div class="temaer" id="temaer"></div>
+      <button type="button" id="tema-lukk" class="sekundar">Ferdig</button>
+    </div>
+  </dialog>
+
+  <div id="beskjed" class="beskjed" role="status" hidden><span id="beskjed-tekst"></span><button id="angre" hidden>Angre</button></div>
+
+  <script src="../../felles/oppdater.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
