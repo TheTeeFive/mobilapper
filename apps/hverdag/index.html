@@ -782,6 +782,22 @@ body.on-idag .hero{background:linear-gradient(180deg,var(--gm) 0%,var(--g2) 60%,
 @media (prefers-color-scheme:dark){:root[data-skin=hvit]{color-scheme:light}}
 #noteF{display:flex;flex-wrap:wrap;gap:6px}#noteF button{flex:none;min-height:36px;padding:0 12px}
 .wsum .more{display:block}
+
+/* Jul: julelys, juletre og snø som faller */
+:root[data-skin=jul] header::before{content:"";position:absolute;left:0;right:0;top:env(safe-area-inset-top);width:auto;height:24px;border-radius:0;opacity:1;z-index:0;
+  background:radial-gradient(130% 100% at 50% -55%,transparent 62%,rgba(20,40,20,.55) 63% 67%,transparent 68%) 0 0/24px 24px,
+  radial-gradient(circle at 50% 62%,#ff4d4d 0 4px,transparent 5px) 0 0/96px 24px,radial-gradient(circle at 50% 62%,#ffd23f 0 4px,transparent 5px) 24px 0/96px 24px,
+  radial-gradient(circle at 50% 62%,#3ddc84 0 4px,transparent 5px) 48px 0/96px 24px,radial-gradient(circle at 50% 62%,#4dabff 0 4px,transparent 5px) 72px 0/96px 24px;
+  filter:drop-shadow(0 0 5px rgba(255,220,140,.9));animation:julLys 2.4s steps(4) infinite}
+@keyframes julLys{to{background-position:0 0,96px 0,120px 0,144px 0,168px 0}}
+:root[data-skin=jul] header::after{content:"";position:absolute;right:14px;bottom:8px;top:auto;width:64px;height:80px;border-radius:0;opacity:.95;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2080%20100%22%3E%3Crect%20x%3D%2235%22%20y%3D%2284%22%20width%3D%2210%22%20height%3D%2214%22%20rx%3D%222%22%20fill%3D%22%237a4a2a%22/%3E%3Cpath%20d%3D%22M40%2014%2010%2052h12L6%2074h14L2%2088h76L60%2074h14L58%2052h12z%22%20fill%3D%22%231f7a45%22/%3E%3Cpath%20d%3D%22M40%2014%2026%2032h28z%22%20fill%3D%22%23259152%22/%3E%3Ccircle%20cx%3D%2230%22%20cy%3D%2250%22%20r%3D%223.2%22%20fill%3D%22%23ff4d4d%22/%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2244%22%20r%3D%223.2%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2264%22%20r%3D%223.2%22%20fill%3D%22%234dabff%22/%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2278%22%20r%3D%223.2%22%20fill%3D%22%23ffd23f%22/%3E%3Ccircle%20cx%3D%2258%22%20cy%3D%2278%22%20r%3D%223.2%22%20fill%3D%22%23ff4d4d%22/%3E%3Ccircle%20cx%3D%2236%22%20cy%3D%2280%22%20r%3D%223%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M40%202l3.5%207.2%207.9%201.1-5.7%205.6%201.3%207.9L40%2020l-7%203.8%201.3-7.9-5.7-5.6%207.9-1.1z%22%20fill%3D%22%23ffd23f%22/%3E%3C/svg%3E") center/contain no-repeat}
+:root[data-skin=jul] body.on-idag header::after{bottom:-6px}
+:root[data-skin=jul] header,:root[data-skin=jul] body.on-idag .hero{animation:julSno 24s linear infinite}
+@keyframes julSno{to{background-position:0 380px,11px 247px,0 0}}
+:root[data-skin=jul] .hero::before{left:-15%;right:-15%;width:auto;bottom:-70px;height:150px;border-radius:50%;background:#fff;opacity:.16}
+:root[data-skin=jul] .hero::after{opacity:0}
+:root[data-skin=jul] .hline h1::after{content:" 🎄";font-size:.7em}
+@media (prefers-reduced-motion:reduce){:root[data-skin=jul] header,:root[data-skin=jul] body.on-idag .hero,:root[data-skin=jul] header::before{animation:none}}
 #skinList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #skinList button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;padding:10px 4px;background:var(--soft);color:var(--ink)}
 #skinList button i{width:100%;height:46px;border-radius:12px}
