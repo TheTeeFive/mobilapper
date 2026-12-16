@@ -11,8 +11,8 @@
   // så testing aldri rører de ekte dataene. Tomme felt = testversjonen lagrer bare
   // på telefonen. Bruk aldri den ekte databasen her.
   const TEST = {
-    url: '',
-    noekkel: '',
+    url: 'https://hklzeoscvoucevfsstuj.supabase.co',
+    noekkel: 'sb_publishable_WrTmseuxF8aZT6F78Z8fFA_MEbqvBEL',
   };
   window.DELT_OPPSETT = window.TESTMILJO ? TEST : EKTE;
 })();
