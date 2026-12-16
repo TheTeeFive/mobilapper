@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="no" data-app="abonnement">
+<html lang="no" data-app="abonnement" data-tema="mint">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -10,25 +10,45 @@
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Abonnement">
   <link rel="stylesheet" href="style.css">
+  <script>
+    // Sett temaet før siden tegnes, så det ikke blinker.
+    try { const t = localStorage.getItem('abonnement.tema'); if (t) document.documentElement.dataset.tema = t; } catch {}
+  </script>
 </head>
 <body>
-  <header>
-    <h1>Abonnement</h1>
-  </header>
-  <main>
-    <section class="sum">
+  <section class="topp" id="topp">
+    <div class="topp-linje">
+      <h1>Abonnement</h1>
+      <button id="tema-knapp" class="rund" aria-label="Bytt tema">🎨</button>
+    </div>
+    <div class="sum" id="sum">
       <div class="sum-tall" id="per-maned">0 kr</div>
       <div class="sum-tekst">i måneden</div>
-      <div class="sum-ar" id="per-ar">0 kr i året</div>
+      <div class="sum-smaa">
+        <span class="brikke" id="per-ar">0 kr i året</span>
+        <span class="brikke" id="per-dag">0 kr om dagen</span>
+      </div>
+      <div class="neste" id="neste" hidden></div>
+    </div>
+  </section>
+
+  <main>
+    <section class="kort fordeling" id="fordeling" hidden>
+      <h2>Hvor pengene går</h2>
+      <div class="stolpe" id="stolpe" role="img"></div>
+      <ul class="forklaring" id="forklaring"></ul>
     </section>
 
     <ul id="liste" class="liste"></ul>
-    <p id="tom" class="tom" hidden>Ingen abonnement ennå.<br>Trykk «Legg til» for å starte.</p>
+    <div id="tom" class="tom" hidden>
+      <div class="tom-ikon">🧾</div>
+      <p><strong>Ingen abonnement ennå</strong><br>Legg inn det du betaler for, så ser du totalen her.</p>
+    </div>
 
-    <button id="ny" class="stor">+ Legg til</button>
+    <button id="ny" class="stor">＋ Legg til abonnement</button>
 
     <details class="kopi">
       <summary>Sikkerhetskopi</summary>
@@ -44,6 +64,7 @@
   <dialog id="skjema">
     <form method="dialog" id="form">
       <h2 id="skjema-tittel">Nytt abonnement</h2>
+      <div class="ikon-valg" id="ikon-valg" role="radiogroup" aria-label="Ikon"></div>
       <label>Navn
         <input id="f-navn" type="text" placeholder="F.eks. Netflix" required autocomplete="off">
       </label>
@@ -64,6 +85,16 @@
       <button type="button" id="slett" class="slett" hidden>Slett abonnement</button>
     </form>
   </dialog>
+
+  <dialog id="tema-vindu">
+    <div class="tema-innhold">
+      <h2>Velg tema</h2>
+      <div class="temaer" id="temaer"></div>
+      <button type="button" id="tema-lukk" class="sekundar">Ferdig</button>
+    </div>
+  </dialog>
+
+  <div id="beskjed" class="beskjed" role="status" hidden><span id="beskjed-tekst"></span><button id="angre" hidden>Angre</button></div>
 
   <script src="../../felles/oppdater.js"></script>
   <script src="app.js"></script>
