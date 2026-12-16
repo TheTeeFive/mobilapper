@@ -28,6 +28,12 @@ Vil du gjøre det selv:
 5. Legg til appen i lista i `index.html` i rotmappen.
 6. Lagre endringene til `main` (commit + push). Ferdig.
 
+## Testmiljø
+
+Alle appene finnes også i en testutgave på `https://theteefive.github.io/mobilapper/test/`,
+med egne testdata, egen test-database og en 🐞-knapp som viser feil. Der prøver du nye ting
+før de kommer i de ekte appene. Se [TESTMILJO.md](TESTMILJO.md).
+
 ## Installere på mobilen
 
 - **iPhone:** Åpne lenken i **Safari** → Del-knappen → «Legg til på Hjem-skjerm».
