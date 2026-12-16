@@ -34,3 +34,16 @@ Data lagres i tabellen `delt_data` via funksjonene `hent_data`/`lagre_data`,
 og endringer sendes live med Supabase Realtime Broadcast på kanalen `<app>:<id>`.
 For apper laget som Claude-artefakter finnes `felles/rom-db.js`, som gir dem
 `window.claude.use('db')` lagret i Supabase (se Hverdag).
+
+## Husstander med kontoer (Hverdag)
+
+Hverdag bruker ekte kontoer (e-post og passord via Supabase Auth) og husstander.
+Kjør `felles/husstand-oppsett.sql` i SQL Editor (etter `supabase-oppsett.sql`).
+I Supabase: **Authentication → URL Configuration**: sett *Site URL* til appens adresse
+(f.eks. `https://theteefive.github.io/mobilapper/apps/hverdag/`) og legg den til under
+*Redirect URLs*, så lenker for nytt passord åpner appen.
+
+`felles/husstand-db.js` viser innlogging, «Lag ny husstand» og «Bli med med en kode»,
+og gir appen `window.claude.use('db')` der dataene ligger i tabellen `husstand_data`,
+låst med Row Level Security slik at bare medlemmer av husstanden ser dem.
+Første gang tilbys det å flytte data fra den gamle rom-lenken inn i husstanden.

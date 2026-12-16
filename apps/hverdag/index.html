@@ -15,7 +15,7 @@
 <script src="../../felles/supabase.js"></script>
 <script src="../../felles/oppsett.js"></script>
 <script src="../../felles/delt.js"></script>
-<script src="../../felles/rom-db.js"></script>
+<script src="../../felles/husstand-db.js"></script>
 <script src="../../felles/oppdater.js" defer></script>
 <meta name="claude:search" content="En felles hverdagsapp for et par med gjøremål og mål for dagen eller uka, en poengkonkurranse per uke og måned med premie til vinneren, middagsplan for uka, et matlager som holder oversikt over ingrediensene hjemme, en handleliste som fyller seg selv ut fra middagene og lageret, og en fokustimer. Middager som er laget trekkes automatisk fra lageret, og varer som krysses av som kjøpt legges inn i lageret. Blått toppfelt, hvite kort og oransje markeringer, for mobil og PC.">
 <style>
@@ -736,7 +736,7 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <button type="button" data-a="recRow">+ Ingrediens</button>
 <div style="display:flex;gap:8px;margin-top:18px"><button type="button" data-a="recDel" id="recDel" style="background:transparent;color:var(--acc)" hidden>Slett</button><button class="pri" style="flex:1;min-height:52px;font-size:17px">Lagre</button></div>
 </form>
-<div id="meMenu" hidden role="menu"><div class="mhead"><span class="mav" id="meAv"></span><div><b id="meName"></b><small>Logget inn</small></div></div><button data-rom-del hidden role="menuitem" style="--c:var(--acc)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg></i>Inviter en til</button><button data-tab="fokus" id="meFokus" role="menuitem" style="--c:#1f9d8a"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></i>Fokus-timer</button><button data-reload role="menuitem" style="--c:var(--warn)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></i>Last inn på nytt</button><button data-a="logout" class="out" role="menuitem" style="--c:#d1343a"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg></i>Logg ut</button></div>
+<div id="meMenu" hidden role="menu"><div class="mhead"><span class="mav" id="meAv"></span><div><b id="meName"></b><small>Logget inn</small></div></div><button data-husstand hidden role="menuitem" style="--c:var(--acc)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M19 8v6M16 11h6"/></svg></i>Husstand og invitasjon</button><button data-tab="fokus" id="meFokus" role="menuitem" style="--c:#1f9d8a"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></i>Fokus-timer</button><button data-reload role="menuitem" style="--c:var(--warn)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></i>Last inn på nytt</button><button data-a="logout" class="out" role="menuitem" style="--c:#d1343a"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg></i>Logg ut</button></div>
 <div class="sback" id="cdBack" hidden data-a="cdClose"></div>
 <form class="sheet" id="cdSheet" hidden role="dialog" aria-labelledby="cdHead"><div class="grab"></div>
 <h2><span id="cdHead">Ny nedtelling</span><button type="button" class="x" data-a="cdClose" aria-label="Lukk">×</button></h2>
@@ -802,7 +802,10 @@ const users=()=>all('user').filter(x=>!x.admin).sort((a,b)=>a.c-b.c).map(x=>x.u)
 const col=w=>PAL[Math.max(0,users().indexOf(w))%PAL.length];
 const nm=w=>w==='ab'?(users().length>2?'Alle':'Begge'):((uDoc(w)||{}).name||'Ukjent');
 let session=load(LS+'.session',null);
-const validSession=()=>{const d=session&&uDoc(session.u);return d&&d.hash&&d.hash.slice(0,16)===session.h?d:null};
+// Med husstand (ekte kontoer) er man innlogget via kontoen; ellers gjelder de gamle passordene i appen.
+const HS=()=>window.Husstand&&Husstand.info();
+const validSession=()=>{const h=HS();if(h){const d=h.meg.appBruker&&uDoc(h.meg.appBruker);return d&&!d.admin?d:null}
+  const d=session&&uDoc(session.u);return d&&d.hash&&d.hash.slice(0,16)===session.h?d:null};
 const meW=()=>{const d=validSession();return d&&!d.admin?d.u:null};
 const isAdmin=()=>{const d=validSession();return !!(d&&d.admin)};
 const chip=w=>`<span class="who ${w==='ab'?'ab':''}"${w==='ab'?'':` style="background:color-mix(in srgb,${col(w)} 16%,transparent);color:${col(w)}"`}>${esc(nm(w))}</span>`;
@@ -835,7 +838,7 @@ function seedBf(){if(items['cfg-bfseed1'])return;const have=new Set(all('rec').m
 function seedRec(){seedBf();if(items['cfg-recseed1'])return;const have=new Set(all('rec').map(r=>r.key));batching++;
   REC_SEED.forEach(([t,g])=>{if(!have.has(key(t)))put({id:'rec-seed-'+key(t).replace(/[^a-zæøå0-9]+/g,'-'),k:'rec',t,key:key(t),g})});
   put({id:'cfg-recseed1',k:'cfg',c:Date.now()});batching--;render()}
-async function seed(){if(seeding||all('user').length)return;seeding=true;
+async function seed(){if(window.Husstand||seeding||all('user').length)return;seeding=true;
   let n=names;try{if(pdb){const sn=await pdb.doc('household/names').get();if(sn.exists)n={...n,...sn.data()}}}catch(e){}
   if(all('user').length)return;
   batching++;
@@ -1011,7 +1014,7 @@ function autoMake(){
       if(!cached&&pending.size){for(const p of pending){(items[p]?d.doc(base+p).set(items[p]):d.doc(base+p).delete()).catch(()=>{})}pending.clear()}
       db=d;items=n;cache();render();
       status(cached?'Synker…':'Delt og synkronisert');
-      if(!cached){ready=true;seed();seedRec();autoMake();if(!migrated){migrated=true;migrate(d,uid)}}
+      if(!cached){const was=ready;ready=true;if(!was&&HS())render();seed();seedRec();autoMake();if(!migrated){migrated=true;migrate(d,uid)}}
     },()=>local());
   }catch(e){local()}
 })();
@@ -1023,7 +1026,7 @@ async function migrate(d,uid){try{
   batching--;render();toast('Det du hadde lagt inn, er flyttet over til den felles appen',null);
 }catch(e){batching=0}}
 function local(){seedRec();status('Lagres på denne enheten');$('#shareHint').textContent='Ukeplanen deles når dere begge er logget inn og har tilgang til appen. Nå lagres den bare på denne enheten.';ready=true;seed();autoMake()}
-setTimeout(()=>{if(!ready&&!db)local()},12000);
+if(!window.Husstand)setTimeout(()=>{if(!ready&&!db)local()},12000);
 
 // ---------- Faner ----------
 const TABS=['idag','uka','mat','vask','poeng','middag','oppskr','handel','lager','fokus','admin'],MAT=['middag','oppskr','handel','lager'];let lastMat=load(LS+'.mat','middag');
@@ -1258,7 +1261,9 @@ document.addEventListener('click',e=>{
   if(b.dataset.a==='goto'){const t=$(b.dataset.t);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.a==='partyClose'){partyOn=false;$('#party').hidden=true;return}
   if(b.dataset.a==='replay'){checkParty(true);return}
+  if(b.dataset.a==='whoMe'){whoPick(b.dataset.u||null);return}
   if(b.dataset.a==='pick'){pick=b.dataset.u;$('#lErr').textContent='';drawLogin();setTimeout(()=>$('#lPw').focus(),0);return}
+  if(b.dataset.a==='logout'&&window.Husstand){Husstand.loggUt();return}
   if(b.dataset.a==='logout'){session=null;save(LS+'.session',null);pick=null;render();return}
   if(b.dataset.a==='resetPw'&&isAdmin()){const d=uDoc(b.dataset.u);if(d){const{salt,hash,...rest}=d;put(rest);toast('Passordet til '+d.name+' er nullstilt',null)}return}
   if(b.dataset.a==='delUser'&&isAdmin()){const d=uDoc(b.dataset.u);if(d)tx(d.name+' er fjernet',()=>del(d.id));return}
@@ -1522,7 +1527,9 @@ function drawLogin(){
   const d=validSession();
   {const n=d?(d.admin?'Admin':d.name):'';$('#meBox').innerHTML=d?`<button class="mebtn" data-meny aria-label="Meny for ${esc(n)}" aria-haspopup="menu">${esc(n.charAt(0).toUpperCase())}</button>`:'';$('#meName').textContent=n;$('#meAv').textContent=n.charAt(0).toUpperCase();$('#meFokus').hidden=!d||!!d.admin;if(!d)$('#meMenu').hidden=true}
   document.body.classList.toggle('adm',isAdmin());
+  {const h=HS();const sm=$('#meMenu .mhead small');if(sm)sm.textContent=h?h.navn:'Logget inn'}
   if(ok){if(isAdmin()&&$('#p-admin').hidden)show('admin');else if(!isAdmin()&&!$('#p-admin').hidden)show('idag');return}
+  if(HS())return drawWho();
   if(!us.length){$('#lSub').textContent='Laster…';$('#lUsers').innerHTML='';$('#fLogin').hidden=true;return}
   $('#lSub').textContent=pick?'':'Hvem er du?';
   $('#lUsers').innerHTML=us.map(u=>`<button type="button" data-a="pick" data-u="${esc(u.u)}" aria-pressed="${pick===u.u}">${esc(u.admin?'Admin':u.name)}</button>`).join('');
@@ -1539,6 +1546,21 @@ $('#fLogin').addEventListener('submit',async e=>{e.preventDefault();const pu=pic
   }catch(err){$('#lErr').textContent='Innlogging virker ikke i denne nettleseren';return}
   save(LS+'.session',session);$('#lPw').value='';$('#lPw2').value='';pick=null;autoDone=false;autoMake();render();show(isAdmin()?'admin':'idag');
 });
+
+// Husstand: koble kontoen til en person i appen (første gang på en ny konto)
+function drawWho(){const h=HS(),me=h.meg;$('#fLogin').hidden=true;$('#lErr').textContent='';
+  if(!ready||!db){$('#lSub').textContent='Laster…';$('#lUsers').innerHTML='';return}
+  const taken=new Set(Husstand.medlemmer().filter(m=>m.bruker_id!==me.id&&m.app_bruker).map(m=>m.app_bruker));
+  const free=all('user').filter(u=>!u.admin&&!taken.has(u.u)).sort((a,b)=>a.c-b.c);
+  const same=free.filter(u=>(u.name||'').trim().toLowerCase()===(me.navn||'').trim().toLowerCase());
+  if(!free.length||same.length===1){whoPick(same.length===1?same[0].u:null);return}
+  $('#lSub').textContent='Hvem av disse er du, '+me.navn+'?';
+  $('#lUsers').innerHTML=free.map(u=>`<button type="button" data-a="whoMe" data-u="${esc(u.u)}">${esc(u.name)}</button>`).join('')+`<button type="button" data-a="whoMe" data-u="" style="background:transparent;border:2px dashed rgba(255,255,255,.4)">Ingen av dem, jeg er ny her</button>`;
+}
+let whoBusy=false;
+function whoPick(u){if(whoBusy)return;whoBusy=true;const me=HS().meg;
+  if(!u){u=nid();put({id:'user-'+u,k:'user',u,name:me.navn||'Meg',c:Date.now()})}
+  Husstand.settAppBruker(u).finally(()=>{whoBusy=false});autoDone=false;autoMake();render();show('idag')}
 
 // ---------- Admin ----------
 function drawAdmin(){
@@ -1590,7 +1612,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='cdIc'){cdIcon=b.dataset.v;drawCdIc()}
   else if(a==='cdDel'&&cdId&&items[cdId]){const c=items[cdId];closeCd();tx('«'+c.t+'» er slettet',()=>del(c.id))}});
 render();drawT();
-if(window.claude)document.querySelectorAll('[data-rom-del]').forEach(b=>b.hidden=false);
+if(window.Husstand)document.querySelectorAll('[data-husstand]').forEach(b=>b.hidden=false);
+addEventListener('husstand',()=>render());
 document.addEventListener('click',e=>{const m=$('#meMenu');if(e.target.closest('[data-meny]')){m.hidden=!m.hidden;return}
   if(m.hidden)return;if(e.target.closest('#meMenu button')||!e.target.closest('#meMenu'))setTimeout(()=>{m.hidden=true},0)});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');

@@ -2,7 +2,7 @@
 // du er på nett, og faller tilbake til lagret kopi når du er offline.
 const CACHE = 'hverdag-__VERSJON__';
 const FILER = ['./', 'index.html', 'nunito.woff2', 'manifest.webmanifest', 'ikon.svg', 'ikon-192.png', 'ikon-512.png', 'apple-touch-icon.png',
-  '../../felles/supabase.js', '../../felles/oppsett.js', '../../felles/delt.js', '../../felles/oppdater.js', '../../felles/rom-db.js'];
+  '../../felles/supabase.js', '../../felles/oppsett.js', '../../felles/delt.js', '../../felles/oppdater.js', '../../felles/husstand-db.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILER)).then(() => self.skipWaiting()));
