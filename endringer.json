@@ -164,13 +164,19 @@
   {
     "id": 28,
     "dato": "2026-12-16",
-    "app": "abonnement",
-    "tekst": "Ny app: Abonnement. Skriv inn hva du betaler, og se totalen per måned og år."
+    "app": "hverdag",
+    "tekst": "Frokostretter kan velges til middag. Ingredienser foreslås mens du skriver. Middagskortene er mindre, ingrediensene vises ved å trykke."
   },
   {
     "id": 29,
     "dato": "2026-12-16",
     "app": "abonnement",
-    "tekst": "Abonnement: temaer (🎨 øverst), ikoner, oversikt over hvor pengene går, og angre når du sletter."
+    "tekst": "Ny app: Abonnement. Skriv inn hva du betaler, og se totalen per måned og år."
+  },
+  {
+    "id": 30,
+    "dato": "2026-12-16",
+    "app": "abonnement",
+    "tekst": "Abonnement: temaer, ikoner, oversikt over hvor pengene går, og angre når du sletter."
   }
 ]
