@@ -322,7 +322,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 <div class="grid">
 <div class="card" id="cTodo">
 <h2>Gjøremål</h2>
-<form class="add" id="fTodo"><input id="iTodo" placeholder="Hva må gjøres?" autocomplete="off" aria-label="Nytt gjøremål"><select id="iTodoW" aria-label="Hvem skal gjøre det"></select><input id="iTodoD" type="date" aria-label="Frist (valgfritt)" title="Frist (valgfritt)"><button class="pri">Legg til</button></form>
+<form class="add" id="fTodo"><input id="iTodo" placeholder="Hva må gjøres?" autocomplete="off" aria-label="Nytt gjøremål"><select id="iTodoW" aria-label="Hvem skal gjøre det"></select><label class="datep" id="todoDL"><span>📅 Frist</span><input id="iTodoD" type="date" aria-label="Frist (valgfritt)"></label><button class="pri">Legg til</button></form>
 <p class="hint">Den som krysser av, får 1 poeng.</p>
 <ul id="lTodo"></ul>
 <button class="link" data-a="clrTodo">Fjern fullførte</button>
@@ -832,7 +832,10 @@ body.on-idag .hero{background:linear-gradient(180deg,var(--gm) 0%,var(--g2) 60%,
 .due{font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--soft);color:var(--mut);flex:none;white-space:nowrap}
 .due.soon{background:color-mix(in srgb,var(--sun) 35%,transparent);color:var(--ink)}
 .due.late{background:#e5484d;color:#fff}
-#iTodoD{flex:0 1 150px;width:auto}
+#todoDL{flex:0 1 130px}
+.datep{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--mut);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden}
+.datep.har{color:var(--ink)}
+.datep input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;min-height:0}
 .inv .ex{font-size:16px;min-height:40px;padding:0 6px}
 .inv .ex.soon{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 20%,transparent)}
 .inv .ex.late{border-color:#e5484d;background:color-mix(in srgb,#e5484d 15%,transparent)}
@@ -1256,6 +1259,7 @@ if(TABS.includes(location.hash.slice(1)))show(location.hash.slice(1));else docum
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h))show(h)});
 
 const WD=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
+const kortDato=d=>{const o=dObj(d);return o.getDate()+'. '+MO[o.getMonth()].slice(0,3)};
 const MO=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function dObj(s){const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
@@ -1398,11 +1402,13 @@ function drawInv(){
   const f=key($('#iFind').value||''),invs=all('inv').filter(h=>!f||h.key.includes(f)).sort((a,b)=>a.t.localeCompare(b.t,'no'));
   $('#lInv').innerHTML=invs.length?invs.map(h=>{const id=esc(h.id),low=h.q<=0||(h.min>0&&h.q<h.min);
     const us=UNITS.includes(h.u)?UNITS:[h.u,...UNITS];
-    return `<div class="inv ${low?'low':''} ${h.q<=0?'zero':''}"><input class="nm" data-id="${id}" data-f="t" value="${esc(h.t)}" aria-label="Navn"><input class="q" data-id="${id}" data-f="q" type="number" inputmode="decimal" min="0" step="any" value="${Math.round(h.q*100)/100}" aria-label="Mengde"><select class="u" data-id="${id}" data-f="u" aria-label="Enhet">${us.map(u=>`<option${u===h.u?' selected':''}>${esc(u)}</option>`).join('')}</select><button class="m1" data-a="dec" data-id="${id}" aria-label="Mindre">−</button><button class="p1" data-a="inc" data-id="${id}" aria-label="Mer">+</button><input class="mn" data-id="${id}" data-f="min" type="number" inputmode="decimal" min="0" step="any" value="${h.min||''}" placeholder="Min" aria-label="Minimum"><button class="x" data-a="del" data-id="${id}" aria-label="Slett">×</button><input class="ex ${h.exp?dueCls(h.exp):''}" data-id="${id}" data-f="exp" type="date" value="${esc(h.exp||'')}" aria-label="Best før" title="Best før"></div>`}).join(''):`<p class="empty">${f?'Ingen treff.':'Lageret er tomt. Legg inn det du har hjemme, eller kryss av varer som kjøpt i handlelista, så fylles det opp.'}</p>`;
+    return `<div class="inv ${low?'low':''} ${h.q<=0?'zero':''}"><input class="nm" data-id="${id}" data-f="t" value="${esc(h.t)}" aria-label="Navn"><input class="q" data-id="${id}" data-f="q" type="number" inputmode="decimal" min="0" step="any" value="${Math.round(h.q*100)/100}" aria-label="Mengde"><select class="u" data-id="${id}" data-f="u" aria-label="Enhet">${us.map(u=>`<option${u===h.u?' selected':''}>${esc(u)}</option>`).join('')}</select><button class="m1" data-a="dec" data-id="${id}" aria-label="Mindre">−</button><button class="p1" data-a="inc" data-id="${id}" aria-label="Mer">+</button><input class="mn" data-id="${id}" data-f="min" type="number" inputmode="decimal" min="0" step="any" value="${h.min||''}" placeholder="Min" aria-label="Minimum"><button class="x" data-a="del" data-id="${id}" aria-label="Slett">×</button><label class="datep ex ${h.exp?'har '+dueCls(h.exp):''}"><span>${h.exp?esc(kortDato(h.exp)):'Best før'}</span><input data-id="${id}" data-f="exp" type="date" value="${esc(h.exp||'')}" aria-label="Best før"></label></div>`}).join(''):`<p class="empty">${f?'Ingen treff.':'Lageret er tomt. Legg inn det du har hjemme, eller kryss av varer som kjøpt i handlelista, så fylles det opp.'}</p>`;
 }
 
 // ---------- Hendelser ----------
-const addTodo=t=>{put({id:nid(),k:'todo',t,w:$('#iTodoW').value||'ab',...($('#iTodoD').value?{due:$('#iTodoD').value}:{}),by:meW()||null,done:false,c:Date.now()});$('#iTodoD').value=''};
+const addTodo=t=>{put({id:nid(),k:'todo',t,w:$('#iTodoW').value||'ab',...($('#iTodoD').value?{due:$('#iTodoD').value}:{}),by:meW()||null,done:false,c:Date.now()});$('#iTodoD').value='';visFrist()};
+function visFrist(){const v=$('#iTodoD').value,l=$('#todoDL');l.classList.toggle('har',!!v);l.querySelector('span').textContent=v?'📅 '+kortDato(v):'📅 Frist'}
+$('#iTodoD').addEventListener('change',visFrist);
 const addHab=(t,per,n)=>put({id:nid(),k:'habit',t,per:per||'d',n:per==='w'?(+n||1):1,logs:{},c:Date.now()});
 $('#gPer').addEventListener('change',()=>{$('#gN').hidden=$('#gPer').value!=='w'});
 const addShop=t=>{const have=new Set(all('shop').filter(s=>!s.done).map(s=>key(s.t)));batching++;t.split(',').map(s=>s.trim()).filter(Boolean).forEach((s,i)=>{if(!have.has(key(s))){have.add(key(s));put({id:nid(),k:'shop',t:s,done:false,c:Date.now()+i})}});batching--;render()};
