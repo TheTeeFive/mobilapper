@@ -311,9 +311,13 @@ function visDeling() {
   const el = $('deling');
   if (!DELT) { el.hidden = true; return; }
   const meg = Husstand.info() && Husstand.info().meg.id;
-  const andre = Husstand.medlemmer().filter((m) => m.bruker_id !== meg).map((m) => m.navn);
+  const alle = Husstand.medlemmer();
+  const andre = alle.filter((m) => m.bruker_id !== meg).map((m) => m.navn);
   el.hidden = false;
-  el.textContent = andre.length ? `👥 Delt med ${andre.length > 1 ? andre.slice(0, -1).join(', ') + ' og ' + andre.slice(-1) : andre[0]}` : '👥 Bare deg i husstanden';
+  const tekst = andre.length ? `Delt med ${andre.length > 1 ? andre.slice(0, -1).join(', ') + ' og ' + andre.slice(-1) : andre[0]}` : 'Bare deg i husstanden';
+  el.setAttribute('aria-label', tekst); el.title = tekst;
+  $('deling-antall').hidden = alle.length < 2;
+  $('deling-antall').textContent = alle.length;
 }
 
 async function startDelt() {
