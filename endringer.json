@@ -158,6 +158,12 @@
   {
     "id": 27,
     "dato": "2026-12-16",
+    "app": "hverdag",
+    "tekst": "Pakkelista: hver ting kan merkes Felles, Tim eller Karoline, og dere kan vise bare deres egne ting."
+  },
+  {
+    "id": 27,
+    "dato": "2026-12-16",
     "app": "abonnement",
     "tekst": "Ny app: Abonnement. Skriv inn hva du betaler, og se totalen per måned og år."
   }
