@@ -178,5 +178,11 @@
     "dato": "2026-12-16",
     "app": "abonnement",
     "tekst": "Abonnement: temaer, ikoner, oversikt over hvor pengene går, og angre når du sletter."
+  },
+  {
+    "id": 31,
+    "dato": "2026-12-16",
+    "app": "hverdag",
+    "tekst": "Lager: kg, liter og dl kan velges som enhet, og alt regnes riktig om (1 kg minus 100 g blir 0,9 kg)."
   }
 ]
