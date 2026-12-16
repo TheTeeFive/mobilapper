@@ -581,7 +581,7 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <div class="card">
 <div class="head"><h2>Handleliste</h2><button class="pri" data-a="buyAll" id="buyAll">Alt er kjøpt</button></div>
 <div id="shopRun"></div><div class="urg" id="shopUrg" hidden></div>
-<form class="sform" id="fShop"><input id="sQ" type="number" inputmode="decimal" step="any" min="0" placeholder="Antall" aria-label="Antall"><select id="sU" aria-label="Enhet"></select><input id="iShop" list="known" placeholder="Vare, f.eks. melk" autocomplete="off" aria-label="Vare"><button class="pri">Legg til</button></form>
+<form class="sform" id="fShop"><input id="sQ" type="number" inputmode="decimal" step="any" min="0" placeholder="Antall" aria-label="Antall"><select id="sU" aria-label="Enhet"></select><input id="iShop" data-sug placeholder="Vare, f.eks. melk" autocomplete="off" aria-label="Vare"><button class="pri">Legg til</button></form>
 <div class="chips" id="shopSug"></div>
 <p class="hint">Sortert etter avdelingene i butikken, så du slipper å gå fram og tilbake. Ligger en vare i feil avdeling, velger du riktig under navnet. Appen husker det til neste gang. Varer med ✓ legges i lageret når du krysser dem av. Husholdningsvarer dere alltid vil ha, som bossposer, kan legges i Lager med et «Min»-antall. Da havner de på lista av seg selv når det begynner å gå tomt.</p>
 <div id="lShopAll"></div>
@@ -809,6 +809,9 @@ body.on-idag .hero{background:linear-gradient(180deg,var(--gm) 0%,var(--g2) 60%,
 :root[data-skin=jul] .hline h1::after{content:" 🎄";font-size:.7em}
 @media (prefers-reduced-motion:reduce){:root[data-skin=jul] header,:root[data-skin=jul] body.on-idag .hero,:root[data-skin=jul] header::before{animation:none}}
 #fPackL[hidden],#iPackW[hidden],#packF[hidden]{display:none}#lPack .who{color:#fff;background:var(--c)}
+#pickList .plh{margin:12px 0 4px;font-size:13px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+#sugBox{position:fixed;z-index:80;display:flex;flex-wrap:wrap;gap:6px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}#sugBox[hidden]{display:none}#sugBox button{min-height:38px;padding:0 12px;background:var(--soft);color:var(--ink);font-weight:700}
+.mday2 .igx{display:flex;flex-wrap:wrap;gap:6px}
 #skinList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #skinList button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;padding:10px 4px;background:var(--soft);color:var(--ink)}
 #skinList button i{width:100%;height:46px;border-radius:12px}
@@ -971,12 +974,30 @@ function tripCard(){const e=tripSoon();if(!e||!e.pl)return'';const n=dd(day(),e.
   return `<button class="glass soonx" data-a="packOpen" data-v="${esc(pl)}"><span class="lbl"><span>🧳 ${esc(e.t)} ${n<=0?'nå':n===1?'i morgen':'om '+n+' d'}</span><span>›</span></span><span class="sx"><span>${ps.length?ok+' av '+ps.length+' pakket':'Lag pakkeliste'}</span></span></button>`}
 $('#fPack').addEventListener('submit',e=>{e.preventDefault();const t=$('#iPack').value.trim();if(!t)return;put({id:nid(),k:'pack',l:curPack,w:$('#iPackW').value||'ab',t,ok:false,c:Date.now()});$('#iPack').value='';drawPack()});
 
+// ---------- Forslag mens man skriver (i stedet for hele lista) ----------
+{const box=document.createElement('div');box.id='sugBox';box.hidden=true;document.body.append(box);let cur=null;
+  const hide=()=>{box.hidden=true;cur=null};
+  function show(el){const q=key(el.value||'');if(!q){hide();return}
+    const all2=[...$('#known').options].map(o=>o.value),k2=all2.map(t=>[t,key(t)]);
+    const m=[...k2.filter(([t,k])=>k.startsWith(q)&&k!==q),...k2.filter(([t,k])=>!k.startsWith(q)&&k.includes(q))].slice(0,5);
+    if(!m.length){hide();return}cur=el;
+    box.innerHTML=m.map(([t])=>`<button type="button" data-v="${esc(t)}">${esc(t)}</button>`).join('');
+    const r=el.getBoundingClientRect();box.style.left=Math.max(8,r.left)+'px';box.style.width=Math.min(r.width,innerWidth-16)+'px';box.hidden=false;
+    const h=box.offsetHeight;box.style.top=(r.bottom+h+8>innerHeight-(window.visualViewport?innerHeight-visualViewport.height:0)?r.top-h-4:r.bottom+4)+'px'}
+  document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[data-sug]'))show(e.target)});
+  document.addEventListener('focusout',e=>{if(e.target===cur)setTimeout(()=>{if(document.activeElement!==cur)hide()},150)});
+  window.addEventListener('scroll',()=>{if(cur)hide()},true);
+  box.addEventListener('pointerdown',e=>e.preventDefault());
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;const el=cur;el.value=b.dataset.v;hide();
+    el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));hide();el.focus()})}
+
 // ---------- Hendelser for det nye ----------
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='skinOpen')openSkin();else if(a==='skinClose')closeSkin();
   else if(a==='skinPick'){skin=b.dataset.v;save(LS+'.skin',skin);applySkin();openSkin()}
   else if(a==='sugMore'){sugSeed=Math.random();drawPick()}
   else if(a==='fillWeek')fillWeek();
+  else if(a==='igTog'){const d=b.dataset.d;igOpen.has(d)?igOpen.delete(d):igOpen.add(d);render()}
   else if(a==='eTil'){const v=$('#eTil').value||$('#eD').value;setTil(addDays(v,+b.dataset.n))}
   else if(a==='packOpen')openPack(b.dataset.v);
   else if(a==='ePL'){$('#ePL').value=b.dataset.v;packBtnTxt()}
@@ -1259,6 +1280,7 @@ if(TABS.includes(location.hash.slice(1)))show(location.hash.slice(1));else docum
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h))show(h)});
 
 const WD=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
+const igOpen=new Set();
 const kortDato=d=>{const o=dObj(d);return o.getDate()+'. '+MO[o.getMonth()].slice(0,3)};
 const MO=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -1328,8 +1350,8 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
     const miss=ig.filter(p=>{const h=inv[p.k];return !h||h.q<=0||(p.q>0&&h.u===p.u&&h.q<p.q)}).length;
     const sub=m.made?'Laget – trukket fra lageret':!ig.length?'Ingen ingredienser lagt inn':miss?miss+(miss===1?' ingrediens mangler':' ingredienser mangler'):'Alt er hjemme';
     return `<div class="mday2">${dh}<div class="chosen ${m.made?'made':''}"><span class="em">${MI.pot}</span><span class="nm2"><b>${esc(m.t)}</b><span>${esc(sub)}</span>${awd?`<span class="awl">${esc(awd)}</span>`:''}</span><button data-a="mealPick" data-d="${d}">Bytt</button></div>
-      ${ig.length?`<div class="st">${chips}</div>`:''}
-      <div class="st">${ig.length?(m.made?`<button class="on" data-a="unmake" data-d="${d}">Laget ✓ · Angre</button>`:`<button data-a="make" data-d="${d}">Laget</button>`):''}${rc?`<button data-a="recEdit" data-id="${esc(rc.id)}">Endre ingredienser</button>`:''}</div>${quick(d,'meal-')}</div>`}).join('');
+      <div class="st">${ig.length?(m.made?`<button class="on" data-a="unmake" data-d="${d}">Laget ✓ · Angre</button>`:`<button data-a="make" data-d="${d}">Laget</button>`):''}${ig.length||rc?`<button data-a="igTog" data-d="${d}" aria-expanded="${igOpen.has(d)}">Ingredienser ${igOpen.has(d)?'▴':'▾'}</button>`:''}</div>
+      ${igOpen.has(d)?`<div class="st igx">${chips}${rc?`<button data-a="recEdit" data-id="${esc(rc.id)}">Endre ingredienser</button>`:''}</div>`:''}${quick(d,'meal-')}</div>`}).join('');
   // Mine middager
   const rf=key($('#recFind').value||''),rl=recs.filter(x=>!rf||x.key.includes(rf));
   const planned={};for(let i=0;i<7;i++){const m=items['meal-'+day(i)];if(m&&m.rid)planned[m.rid]=(planned[m.rid]||0)+1}
@@ -1395,7 +1417,7 @@ function drawComp(ws,wd){
 }
 const openIng=new Set(),drafts={};
 function ingEditor(d,m){const rows=drafts[d]||(drafts[d]=rowsFrom(m.g));if(!rows.length)rows.push({q:'',u:'',t:''});
-  return `<div class="ied">${rows.map((r,i)=>`<div class="irow"><input data-iq data-d="${d}" data-i="${i}" type="number" inputmode="decimal" step="any" min="0" value="${esc(r.q)}" placeholder="Mengde" aria-label="Mengde"><select data-iu data-d="${d}" data-i="${i}" aria-label="Enhet">${SUNITS.map(u=>`<option value="${u}"${u===(r.u||'')?' selected':''}>${u||'enhet'}</option>`).join('')}</select><input data-in data-d="${d}" data-i="${i}" list="known" value="${esc(r.t)}" placeholder="Ingrediens" autocomplete="off" aria-label="Ingrediens"><button class="x" data-a="ingDel" data-d="${d}" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}<div class="acts"><button data-a="ingAdd" data-d="${d}">+ Ingrediens</button><button class="pri" data-a="ingEd" data-d="${d}">Ferdig</button></div></div>`}
+  return `<div class="ied">${rows.map((r,i)=>`<div class="irow"><input data-iq data-d="${d}" data-i="${i}" type="number" inputmode="decimal" step="any" min="0" value="${esc(r.q)}" placeholder="Mengde" aria-label="Mengde"><select data-iu data-d="${d}" data-i="${i}" aria-label="Enhet">${SUNITS.map(u=>`<option value="${u}"${u===(r.u||'')?' selected':''}>${u||'enhet'}</option>`).join('')}</select><input data-in data-d="${d}" data-i="${i}" data-sug value="${esc(r.t)}" placeholder="Ingrediens" autocomplete="off" aria-label="Ingrediens"><button class="x" data-a="ingDel" data-d="${d}" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}<div class="acts"><button data-a="ingAdd" data-d="${d}">+ Ingrediens</button><button class="pri" data-a="ingEd" data-d="${d}">Ferdig</button></div></div>`}
 function saveIng(d){const id='meal-'+d,m={...(items[id]||{id,k:'meal',d,t:'',g:''})};m.g=(drafts[d]||[]).map(rowTxt).filter(Boolean).join(', ');
   batching++;if(!m.t&&!m.g)del(id);else put(m);if(m.t&&m.g){const r=all('rec').find(r=>r.key===key(m.t));put({...(r||{id:nid(),k:'rec',key:key(m.t)}),t:m.t,g:m.g})}batching--}
 function drawInv(){
@@ -1633,14 +1655,15 @@ function drawPick(){const gone=pickDay&&allAway(pickDay,AP());
    $('#pickSug').innerHTML=sg.length?`<span class="sl">Forslag</span>${sg.map(x=>`<button data-a="pickRec" data-id="${esc(x.id)}">${esc(x.t)}</button>`).join('')}<button class="dice" data-a="sugMore" aria-label="Nye forslag">🎲</button>`:''}
   $('#pickFind').hidden=$('#pickList').hidden=$('[data-a=recNewPick]').hidden=!!gone;$('#pickInfo').hidden=!gone;
   if(gone)$('#pickInfo').textContent='Ingen spiser hjemme, så dere trenger ikke velge '+(pickPre==='bf-'?'frokost':'middag')+'. Velg en person over og «Spiser hjemme likevel» hvis det endrer seg.';
-  const f=key($('#pickFind').value||''),bf=pickPre==='bf-',cur=pickDay&&items[pickPre+pickDay],rl=all('rec').filter(x=>!!x.bf===bf&&(!f||x.key.includes(f))).sort((a,b)=>a.t.localeCompare(b.t,'no'));
-  $('#pickList').innerHTML=rl.length?rl.map(x=>`<button data-a="pickRec" data-id="${esc(x.id)}">${esc(x.t)}${cur&&cur.rid===x.id?' ✓':''}<span>${ings(x).length} ${ings(x).length===1?'ingrediens':'ingredienser'}</span></button>`).join(''):`<p class="empty">${bf?(f?'Ingen frokost heter det. Trykk «+ Ny frokost».':'Ingen frokoster ennå. Trykk «+ Ny frokost».'):(f?'Ingen middag heter det. Trykk «+ Ny middag».':'Ingen middager ennå. Trykk «+ Ny middag».')}</p>`}
+  const f=key($('#pickFind').value||''),bf=pickPre==='bf-',cur=pickDay&&items[pickPre+pickDay],srt=(a,b)=>a.t.localeCompare(b.t,'no'),hit=x=>!f||x.key.includes(f),rl=all('rec').filter(x=>!!x.bf===bf&&hit(x)).sort(srt),ol=all('rec').filter(x=>!!x.bf!==bf&&hit(x)).sort(srt);
+  const pb=x=>`<button data-a="pickRec" data-id="${esc(x.id)}">${esc(x.t)}${cur&&cur.rid===x.id?' ✓':''}<span>${ings(x).length} ${ings(x).length===1?'ingrediens':'ingredienser'}</span></button>`;
+  $('#pickList').innerHTML=rl.length||ol.length?rl.map(pb).join('')+(ol.length?`<p class="plh">${bf?'Fra middagene':'Fra frokostene'}</p>`+ol.map(pb).join(''):''):`<p class="empty">${bf?(f?'Ingen frokost heter det. Trykk «+ Ny frokost».':'Ingen frokoster ennå. Trykk «+ Ny frokost».'):(f?'Ingen middag heter det. Trykk «+ Ny middag».':'Ingen middager ennå. Trykk «+ Ny middag».')}</p>`}
 function openRec(id,forDay){recId=id;recForDay=forDay||null;const x=id&&items[id];
   $('#recHead').textContent=x?(x.bf?'Endre frokost':'Endre middag'):'Ny middag';$('#recName').value=x?x.t:($('#pickFind').value||'');
   recRows=x?rowsFrom(x.g):[];while(recRows.length<3)recRows.push({q:'',u:'',t:''});
   $('#recDel').hidden=!x;drawRecRows();closePick();$('#recSheet').hidden=false;$('#recBack').hidden=false;if(!x)setTimeout(()=>$('#recName').focus(),50)}
 function closeRec(){$('#recSheet').hidden=true;$('#recBack').hidden=true;recId=null;recForDay=null;recPre='meal-'}
-function drawRecRows(){$('#recRows').innerHTML=recRows.map((r,i)=>`<div class="irow"><input data-rq data-i="${i}" type="number" inputmode="decimal" step="any" min="0" value="${esc(r.q)}" placeholder="Mengde" aria-label="Mengde"><select data-ru data-i="${i}" aria-label="Enhet">${SUNITS.map(u=>`<option value="${u}"${u===(r.u||'')?' selected':''}>${u||'enhet'}</option>`).join('')}</select><input data-rn data-i="${i}" list="known" value="${esc(r.t)}" placeholder="Ingrediens" autocomplete="off" aria-label="Ingrediens"><button type="button" class="x" data-a="recRowDel" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}
+function drawRecRows(){$('#recRows').innerHTML=recRows.map((r,i)=>`<div class="irow"><input data-rq data-i="${i}" type="number" inputmode="decimal" step="any" min="0" value="${esc(r.q)}" placeholder="Mengde" aria-label="Mengde"><select data-ru data-i="${i}" aria-label="Enhet">${SUNITS.map(u=>`<option value="${u}"${u===(r.u||'')?' selected':''}>${u||'enhet'}</option>`).join('')}</select><input data-rn data-i="${i}" data-sug value="${esc(r.t)}" placeholder="Ingrediens" autocomplete="off" aria-label="Ingrediens"><button type="button" class="x" data-a="recRowDel" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}
 function saveRec(){const t=$('#recName').value.trim();if(!t){$('#recName').focus();return}
   const g=recRows.map(rowTxt).filter(Boolean).join(', '),ex=recId&&items[recId],dup=!ex&&all('rec').find(x=>x.key===key(t));
   const x={...(ex||dup||{id:nid(),k:'rec',...(recPre==='bf-'?{bf:true}:{})}),t,key:key(t),g};
