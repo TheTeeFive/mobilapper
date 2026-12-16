@@ -47,3 +47,11 @@ I Supabase: **Authentication → URL Configuration**: sett *Site URL* til appens
 og gir appen `window.claude.use('db')` der dataene ligger i tabellen `husstand_data`,
 låst med Row Level Security slik at bare medlemmer av husstanden ser dem.
 Første gang tilbys det å flytte data fra den gamle rom-lenken inn i husstanden.
+
+## Test-database
+
+Testmiljøet (se `TESTMILJO.md`) bruker et eget gratis Supabase-prosjekt, `mobilapper-test`,
+satt opp på samme måte som over (samme SQL-filer). URL og publiserbar nøkkel står under
+`TEST` i `felles/oppsett.js`. Under *URL Configuration* i test-prosjektet brukes
+test-adressene, f.eks. `https://theteefive.github.io/mobilapper/test/apps/hverdag/`.
+Ny SQL kjøres i test-databasen først, og i den ekte når endringen publiseres.

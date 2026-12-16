@@ -11,6 +11,15 @@ Eieren skriver norsk og er ikke nødvendigvis utvikler. Svar på norsk, enkelt.
 - `verktoy/lag-ikoner.py <mappe> "<farge>" <bokstav>`: lager ikon.svg og PNG-ikoner.
 - `.github/workflows/deploy.yml`: publiserer repoet til GitHub Pages ved push til `main`,
   og erstatter `__VERSJON__` i alle `sw.js` slik at mobiler henter nye versjoner.
+  Grenen `test` publiseres samtidig til `/test/` med egne testdata og 🐞-logg (se `TESTMILJO.md`).
+
+## Testmiljø
+- Les `TESTMILJO.md`. Sjekk endringer med `node verktoy/sjekk-apper.js [app-id]` før push.
+- Større endringer: legg dem på grenen `test` først (merge `origin/main` inn i `test`, aldri force-push),
+  be Tim prøve på `https://theteefive.github.io/mobilapper/test/apps/<navn>/`, og push til `main`
+  når han sier ok. Små, trygge endringer kan gå rett til `main`.
+- Testversjonen bruker test-databasen (`TEST` i `felles/oppsett.js`), aldri den ekte.
+  Ny SQL kjøres i test-databasen først, så i den ekte (via Supabase-tråden).
 
 ## Ny app, sjekkliste
 1. `cp -r apps/_mal apps/<navn>` (kebab-case, norske navn er fint, unngå æøå i mappenavn).
@@ -32,4 +41,5 @@ Eieren skriver norsk og er ikke nødvendigvis utvikler. Svar på norsk, enkelt.
    hjemskjermen: behold `display: standalone`, `start_url`/`scope` = `./` og apple-meta-taggene fra
    malen, og ikke lenk til sider utenfor app-mappa (da åpnes nettleseren).
 7. Last `../../felles/oppdater.js` (henter ny versjon automatisk; malen gjør det allerede).
-8. Test lokalt med `python3 -m http.server` fra rotmappen, legg appen i galleriet, push til `main`.
+8. Test lokalt med `node verktoy/sjekk-apper.js <navn>` (og `python3 -m http.server` fra rotmappen),
+   legg appen i galleriet, push til `test` for at Tim kan prøve, og til `main` når han sier ok.

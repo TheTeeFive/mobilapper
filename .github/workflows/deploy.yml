@@ -1,9 +1,12 @@
-# Publiserer hele repoet til GitHub Pages hver gang noe legges på main.
+# Publiserer hele repoet til GitHub Pages hver gang noe legges på main eller test.
+# - main-grenen blir de ekte appene: https://theteefive.github.io/mobilapper/
+# - test-grenen blir testversjonen:   https://theteefive.github.io/mobilapper/test/
+#   (egne testdata, test-database og 🐞-feilsøkingslogg, se TESTMILJO.md)
 name: Publiser apper
 
 on:
   push:
-    branches: [main]
+    branches: [main, test]
   workflow_dispatch:
 
 permissions:
@@ -12,21 +15,44 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
+  # Bare main har lov til å publisere til GitHub Pages. Endres test-grenen,
+  # starter vi derfor en ny publisering fra main (som tar med test-grenen).
+  start-fra-main:
+    if: github.ref_name == 'test'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - run: gh workflow run deploy.yml --repo "${{ github.repository }}" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   deploy:
+    if: github.ref_name != 'test'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Lag testversjonen i test/ (fra test-grenen, eller main hvis den ikke finnes)
+        run: |
+          if git fetch --depth=1 origin test 2>/dev/null; then KILDE=FETCH_HEAD; else KILDE=HEAD; fi
+          mkdir test
+          git archive "$KILDE" | tar -x -C test
+          rm -rf test/.github
+          python3 verktoy/lag-testmiljo.py test "$(git rev-parse --short=8 "$KILDE")"
       - name: Sett versjon i service workers (så mobilen henter nye endringer)
         run: |
-          find apps -name sw.js -exec sed -i "s/__VERSJON__/${GITHUB_SHA::8}/g" {} +
-          echo "${GITHUB_SHA::8}" > versjon.txt
+          V=$(git rev-parse --short=8 HEAD)  # main, også når det er test som ble endret
+          find apps -name sw.js -exec sed -i "s/__VERSJON__/$V/g" {} +
+          echo "$V" > versjon.txt
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:
