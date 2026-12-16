@@ -26,6 +26,19 @@ mislyktes, i tillegg til hvilken versjon og database appen bruker.
 - **Slett testdata og start på nytt**: tømmer testversjonen på denne telefonen
   (de ekte appene blir ikke rørt).
 
+## Teste med flere brukere
+
+I 🐞-panelet kan du bytte mellom **Bruker 1**, **Bruker 2** osv. (trykk **+ Ny** for flere).
+Hver testbruker har sin egen innlogging og sine egne data på telefonen, så du kan for eksempel
+logge inn som deg selv som Bruker 1 og som «Karoline» som Bruker 2, og se at endringer synker.
+
+- Bytt bruker i panelet: appen lastes inn på nytt som den andre brukeren.
+- **Side om side** (i nettleseren, på PC eller mobil): trykk «Åpne en annen bruker i ny fane».
+  Da kan du ha én fane per bruker og se endringer komme live.
+- Knappen viser hvem du er nå (f.eks. «🐞 TEST · B2»).
+- I test-databasen trenger hver testbruker en egen konto (egen e-post). E-postbekreftelse er
+  slått av der, så e-postene trenger ikke være ekte, f.eks. `bruker2@test.no`.
+
 ## Testdata er skilt fra ekte data
 
 - Alt testversjonen lagrer på telefonen får et eget merke (`test:`), så den verken ser
@@ -49,7 +62,8 @@ Små, trygge endringer kan fortsatt gå rett til `main` hvis du ber om det.
 - `felles/testmiljo.js` legges inn automatisk som første skript i galleriet og hver app
   i testversjonen (av `verktoy/lag-testmiljo.py`, kjørt av `.github/workflows/deploy.yml`).
   Appene trenger ingen endringer for å virke i test, heller ikke nye apper.
-  Den setter `window.TESTMILJO = true`, legger `test:` foran alle localStorage-nøkler,
+  Den setter `window.TESTMILJO = true`, legger `test:` (testbruker 1) eller `test:b<n>:`
+  (testbruker n, valgt i panelet eller med `?bruker=n` i adressen) foran alle localStorage-nøkler,
   fanger `console`, `error`, `unhandledrejection` og mislykkede `fetch`, og viser 🐞-panelet.
   `Testlogg.skriv(...)` skriver en egen linje i loggen.
 - Kode som må oppføre seg annerledes i test kan sjekke `window.TESTMILJO`.
