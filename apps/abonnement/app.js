@@ -1,7 +1,11 @@
 // Abonnement: en enkel oversikt over hva du betaler for.
-// Alt lagres bare på telefonen (localStorage). Ingen database, ingen nett, ingen AI.
-// Sikkerhetskopi lagres til en fil som du selv tar vare på.
+// Delt i husstanden (samme innlogging og husstand som Hverdag, via felles/husstand-db.js):
+// hvert abonnement er et dokument i samlingen «abonnement», og endringer kommer live.
+// Er databasen ikke satt opp, lagres alt bare på telefonen (localStorage).
 const LAGRINGSNOKKEL = 'abonnement.v1';
+const DELT = !!(window.Husstand && window.Husstand.aktiv);
+let db = null;        // husstandens database når den er klar
+let lastet = !DELT;   // har vi fått dataene ennå?
 
 function last() {
   try {
@@ -9,8 +13,12 @@ function last() {
     return Array.isArray(data.abonnement) ? data.abonnement : [];
   } catch { return []; }
 }
-let abonnement = last();
-const lagre = () => localStorage.setItem(LAGRINGSNOKKEL, JSON.stringify({ abonnement }));
+let abonnement = DELT ? [] : last();
+const lagreLokalt = () => { if (!DELT) localStorage.setItem(LAGRINGSNOKKEL, JSON.stringify({ abonnement })); };
+const utenId = ({ id, ...resten }) => resten;
+// Lagrer ett abonnement (i husstanden, eller på telefonen).
+function lagreEn(a) { if (db) db.doc('abonnement/' + a.id).set(utenId(a)); else lagreLokalt(); }
+function slettEn(a) { if (db) db.doc('abonnement/' + a.id).delete(); else lagreLokalt(); }
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -93,14 +101,12 @@ function nestePeriode(d, hvorOfte, dag) {
 // Datoer som har passert flyttes automatisk til neste gang det trekkes.
 function oppdaterDatoer() {
   const idag = iDag();
-  let endret = false;
   for (const a of abonnement) {
     if (!a.neste) continue;
-    let d = tilDato(a.neste);
+    let d = tilDato(a.neste), endret = false;
     while (d < idag) { d = nestePeriode(d, a.hvorOfte, a.dag || d.getDate()); endret = true; }
-    a.neste = tilTekst(d);
+    if (endret) { a.neste = tilTekst(d); lagreEn(a); }
   }
-  if (endret) lagre();
 }
 
 function nar(s) {
@@ -167,7 +173,7 @@ function vis(puls) {
       (resten.length ? `<li><span class="prikk" style="background:var(--s0)"></span><span class="navn">${resten.length} andre</span><span class="andel">${pst(restAndel)}</span></li>` : '');
   }
 
-  $('tom').hidden = abonnement.length > 0;
+  $('tom').hidden = abonnement.length > 0 || !lastet;
   $('liste').innerHTML = sortert.map((a) => {
     const n = a.neste ? nar(a.neste) : null;
     return `<li><button class="rad${a.id === nyId ? ' ny-rad' : ''}" data-id="${esc(a.id)}">
@@ -252,70 +258,32 @@ $('form').addEventListener('submit', (e) => {
   };
   if (redigerer) {
     Object.assign(redigerer, data);
-    lagre(); vis(true); vibrer();
+    lagreEn(redigerer); vis(true); vibrer();
     beskjed(`${data.ikon} ${navn} er oppdatert`);
   } else {
     const ny = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), farge: ledigFarge(), ...data };
     abonnement.push(ny);
     nyId = ny.id;
-    lagre(); vis(true); vibrer(20);
+    lagreEn(ny); vis(true); vibrer(20);
     beskjed(`${data.ikon} ${navn} lagt til · +${kroner(Math.round(perMnd(ny)))} i mnd`);
   }
 });
 
 $('slett').addEventListener('click', () => {
   if (!redigerer) return;
-  const slettet = redigerer, forrige = abonnement;
+  const slettet = redigerer;
   abonnement = abonnement.filter((a) => a !== slettet);
-  lagre();
+  slettEn(slettet);
   skjema.close();
   vis(true); vibrer();
-  beskjed(`${slettet.navn} er slettet`, () => { abonnement = forrige; lagre(); nyId = slettet.id; vis(true); });
+  beskjed(`${slettet.navn} er slettet`, () => {
+    if (!abonnement.some((a) => a.id === slettet.id)) abonnement.push(slettet);
+    lagreEn(slettet); nyId = slettet.id; vis(true);
+  });
 });
 
 // Lukk skjemaet ved trykk utenfor.
 skjema.addEventListener('click', (e) => { if (e.target === skjema) skjema.close(); });
-
-// ---------- Sikkerhetskopi ----------
-$('eksporter').addEventListener('click', async () => {
-  const innhold = JSON.stringify({ app: 'abonnement', versjon: 1, lagret: new Date().toISOString(), abonnement }, null, 2);
-  const filnavn = `abonnement-${tilTekst(new Date())}.json`;
-  const fil = new File([innhold], filnavn, { type: 'application/json' });
-  // På mobil: åpne delingsmenyen (velg «Arkiver i Filer» eller send til deg selv).
-  if (navigator.canShare && navigator.canShare({ files: [fil] })) {
-    try { await navigator.share({ files: [fil], title: 'Abonnement (kopi)' }); return; }
-    catch (feil) { if (feil.name === 'AbortError') return; }
-  }
-  const url = URL.createObjectURL(fil);
-  const a = Object.assign(document.createElement('a'), { href: url, download: filnavn });
-  document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 5000);
-});
-
-$('importer').addEventListener('click', () => $('fil').click());
-$('fil').addEventListener('change', async () => {
-  const fil = $('fil').files[0];
-  $('fil').value = '';
-  if (!fil) return;
-  try {
-    const data = JSON.parse(await fil.text());
-    const liste = Array.isArray(data.abonnement) ? data.abonnement : null;
-    if (!liste || !liste.every((a) => a && typeof a.navn === 'string' && typeof a.pris === 'number')) throw new Error('feil format');
-    if (!confirm(`Kopien har ${liste.length} abonnement. Erstatte det som ligger i appen nå?`)) return;
-    abonnement = liste.map((a) => ({
-      id: String(a.id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6)),
-      navn: a.navn, pris: a.pris, hvorOfte: a.hvorOfte === 'ar' ? 'ar' : 'maned',
-      neste: /^\d{4}-\d{2}-\d{2}$/.test(a.neste || '') ? a.neste : '', dag: a.dag || null,
-      ikon: typeof a.ikon === 'string' ? a.ikon : null, farge: Number.isInteger(a.farge) ? a.farge : null,
-    }));
-    abonnement.forEach((a) => { if (a.farge == null) a.farge = ledigFarge(); });
-    lagre();
-    vis(true);
-    beskjed(`Hentet ${liste.length} abonnement fra kopien`);
-  } catch {
-    alert('Fant ingen abonnement i den fila. Velg en fil som er lagret med «Lagre kopi».');
-  }
-});
 
 // ---------- Temavelger ----------
 function tegnTemaer() {
@@ -333,11 +301,47 @@ $('temaer').addEventListener('click', (e) => {
 $('tema-lukk').addEventListener('click', () => $('tema-vindu').close());
 $('tema-vindu').addEventListener('click', (e) => { if (e.target === $('tema-vindu')) $('tema-vindu').close(); });
 
-// Abonnement fra før temaene fikk ingen farge: gi dem en nå.
-if (abonnement.some((a) => !Number.isInteger(a.farge))) {
-  abonnement.forEach((a) => { if (!Number.isInteger(a.farge)) { a.farge = null; a.farge = ledigFarge(); } });
-  lagre();
+// Abonnement uten farge (fra før temaene): gi dem en.
+function giFarger() {
+  for (const a of abonnement) if (!Number.isInteger(a.farge)) { a.farge = null; a.farge = ledigFarge(); lagreEn(a); }
 }
+
+// ---------- Husstand: delte data ----------
+function visDeling() {
+  const el = $('deling');
+  if (!DELT) { el.hidden = true; return; }
+  const meg = Husstand.info() && Husstand.info().meg.id;
+  const andre = Husstand.medlemmer().filter((m) => m.bruker_id !== meg).map((m) => m.navn);
+  el.hidden = false;
+  el.textContent = andre.length ? `👥 Delt med ${andre.length > 1 ? andre.slice(0, -1).join(', ') + ' og ' + andre.slice(-1) : andre[0]}` : '👥 Bare deg i husstanden';
+}
+
+async function startDelt() {
+  addEventListener('husstand', visDeling);
+  db = await window.claude.use('db');
+  visDeling();
+  // Første gang: ta med det som ligger lagret bare på denne telefonen.
+  const lokale = last();
+  if (lokale.length) {
+    const snap = await db.collection('abonnement').get();
+    const finnes = new Set(snap.docs.map((d) => d.id));
+    for (const a of lokale) if (!finnes.has(a.id)) db.doc('abonnement/' + a.id).set(utenId(a));
+    localStorage.removeItem(LAGRINGSNOKKEL);
+    beskjed(`${lokale.length} abonnement fra telefonen er nå delt`);
+  }
+  db.collection('abonnement').onSnapshot((snap) => {
+    const forrigeSum = abonnement.reduce((s, a) => s + perMnd(a), 0);
+    abonnement = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const forst = !lastet;
+    lastet = true;
+    giFarger();
+    // Åpne skjema peker på et objekt som kan være byttet ut: finn det igjen.
+    if (redigerer) redigerer = abonnement.find((a) => a.id === redigerer.id) || redigerer;
+    vis(!forst && Math.round(abonnement.reduce((s, a) => s + perMnd(a), 0)) !== Math.round(forrigeSum));
+  });
+}
+
+if (DELT) startDelt(); else giFarger();
 
 // Oppdater «om X dager» når appen åpnes igjen fra bakgrunnen.
 document.addEventListener('visibilitychange', () => { if (!document.hidden) vis(); });

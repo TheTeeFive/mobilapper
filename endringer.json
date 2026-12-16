@@ -184,5 +184,11 @@
     "dato": "2026-12-16",
     "app": "hverdag",
     "tekst": "Lager: kg, liter og dl kan velges som enhet, og alt regnes riktig om (1 kg minus 100 g blir 0,9 kg)."
+  },
+  {
+    "id": 32,
+    "dato": "2026-12-16",
+    "app": "abonnement",
+    "tekst": "Abonnement deles nå i husstanden (samme innlogging som Hverdag), så alle ser de samme abonnementene."
   }
 ]
