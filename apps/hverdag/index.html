@@ -1192,6 +1192,12 @@ function fmt(q,u){if(u==='g'&&q>=1000)return nf(q/1000)+' kg';if(u==='ml'){if(q>
 const ings=m=>{if(!m||m.out)return[];const rc=m.rid&&items[m.rid];return((rc?rc.g:m.g)||'').split(',').map(parse).filter(Boolean)};
 function invBy(){const r={};all('inv').forEach(i=>r[i.key]=i);return r}
 const step=u=>u==='g'||u==='ml'?100:1;
+// Lager: vis i kg/l/dl, men lagre alltid i g/ml så alt kan regnes sammen
+const DU={g:['g',1],kg:['g',1000],ml:['ml',1],dl:['ml',100],l:['ml',1000]};
+const LUNITS=['g','kg','ml','dl','l',...UNITS.filter(u=>u!=='g'&&u!=='ml')];
+const invDu=h=>h.du&&DU[h.du]&&DU[h.du][0]===h.u?h.du:h.u==='g'&&h.q>=1000?'kg':h.u==='ml'&&h.q>=1000?'l':h.u;
+const invShow=h=>{const f=(DU[invDu(h)]||[0,1])[1];return Math.round(h.q/f*1000)/1000};
+const invStep=h=>{const du=invDu(h);return du==='kg'||du==='l'?100:du==='dl'?100:step(h.u)};
 
 function addInv(p){ // legger til i lageret, eller øker mengden
   const h=invBy()[p.k];
@@ -1423,8 +1429,8 @@ function saveIng(d){const id='meal-'+d,m={...(items[id]||{id,k:'meal',d,t:'',g:'
 function drawInv(){
   const f=key($('#iFind').value||''),invs=all('inv').filter(h=>!f||h.key.includes(f)).sort((a,b)=>a.t.localeCompare(b.t,'no'));
   $('#lInv').innerHTML=invs.length?invs.map(h=>{const id=esc(h.id),low=h.q<=0||(h.min>0&&h.q<h.min);
-    const us=UNITS.includes(h.u)?UNITS:[h.u,...UNITS];
-    return `<div class="inv ${low?'low':''} ${h.q<=0?'zero':''}"><input class="nm" data-id="${id}" data-f="t" value="${esc(h.t)}" aria-label="Navn"><input class="q" data-id="${id}" data-f="q" type="number" inputmode="decimal" min="0" step="any" value="${Math.round(h.q*100)/100}" aria-label="Mengde"><select class="u" data-id="${id}" data-f="u" aria-label="Enhet">${us.map(u=>`<option${u===h.u?' selected':''}>${esc(u)}</option>`).join('')}</select><button class="m1" data-a="dec" data-id="${id}" aria-label="Mindre">−</button><button class="p1" data-a="inc" data-id="${id}" aria-label="Mer">+</button><input class="mn" data-id="${id}" data-f="min" type="number" inputmode="decimal" min="0" step="any" value="${h.min||''}" placeholder="Min" aria-label="Minimum"><button class="x" data-a="del" data-id="${id}" aria-label="Slett">×</button><label class="datep ex ${h.exp?'har '+dueCls(h.exp):''}"><span>${h.exp?esc(kortDato(h.exp)):'Best før'}</span><input data-id="${id}" data-f="exp" type="date" value="${esc(h.exp||'')}" aria-label="Best før"></label></div>`}).join(''):`<p class="empty">${f?'Ingen treff.':'Lageret er tomt. Legg inn det du har hjemme, eller kryss av varer som kjøpt i handlelista, så fylles det opp.'}</p>`;
+    const du=invDu(h),us=LUNITS.includes(du)?LUNITS:[du,...LUNITS];
+    return `<div class="inv ${low?'low':''} ${h.q<=0?'zero':''}"><input class="nm" data-id="${id}" data-f="t" value="${esc(h.t)}" aria-label="Navn"><input class="q" data-id="${id}" data-f="q" type="number" inputmode="decimal" min="0" step="any" value="${invShow(h)}" aria-label="Mengde"><select class="u" data-id="${id}" data-f="u" aria-label="Enhet">${us.map(u=>`<option${u===du?' selected':''}>${esc(u)}</option>`).join('')}</select><button class="m1" data-a="dec" data-id="${id}" aria-label="Mindre">−</button><button class="p1" data-a="inc" data-id="${id}" aria-label="Mer">+</button><input class="mn" data-id="${id}" data-f="min" type="number" inputmode="decimal" min="0" step="any" value="${h.min?Math.round(h.min/(DU[du]||[0,1])[1]*1000)/1000:''}" placeholder="Min" aria-label="Minimum"><button class="x" data-a="del" data-id="${id}" aria-label="Slett">×</button><label class="datep ex ${h.exp?'har '+dueCls(h.exp):''}"><span>${h.exp?esc(kortDato(h.exp)):'Best før'}</span><input data-id="${id}" data-f="exp" type="date" value="${esc(h.exp||'')}" aria-label="Best før"></label></div>`}).join(''):`<p class="empty">${f?'Ingen treff.':'Lageret er tomt. Legg inn det du har hjemme, eller kryss av varer som kjøpt i handlelista, så fylles det opp.'}</p>`;
 }
 
 // ---------- Hendelser ----------
@@ -1484,6 +1490,15 @@ $('#lMeal').addEventListener('change',e=>{const el=e.target;
 $('#lInv').addEventListener('change',e=>{const el=e.target,h=items[el.dataset.id];if(!h)return;const f=el.dataset.f;let v=el.value;batching++;setTimeout(()=>{batching--;render()},0);
   if(f==='q'||f==='min'){v=Math.max(0,parseFloat(String(v).replace(',','.'))||0)}
   if(f==='t'){v=v.trim();if(!v){el.value=h.t;return}put({...h,t:v,key:key(v)});return}
+  if(f==='min'){put({...h,min:Math.round(v*(DU[invDu(h)]||[0,1])[1]*1000)/1000});return}
+  if(f==='q'){const du=invDu(h);put({...h,q:Math.round(v*(DU[du]||[0,1])[1]*1000)/1000,du});return}
+  if(f==='u'){const n=DU[v],shown=invShow(h);
+    if(n&&n[0]===h.u)put({...h,du:v});                       // samme mengde, bare vist i ny enhet
+    else if(n)put({...h,u:n[0],du:v,q:shown*n[1]});
+    else{const {du,...r}=h;put({...r,u:v,q:shown})}
+    const n2=items[h.id],row=el.closest('.inv'),qi=row&&row.querySelector('[data-f=q]'),mi=row&&row.querySelector('[data-f=min]');
+    if(qi)qi.value=invShow(n2);if(mi)mi.value=n2.min?Math.round(n2.min/(DU[invDu(n2)]||[0,1])[1]*1000)/1000:'';
+    return}
   put({...h,[f]:v})});
 for(const el of [$('#lMeal'),$('#lInv')])el.addEventListener('focusout',()=>setTimeout(()=>{if(!busy(el))render()},0));
 
@@ -1564,7 +1579,7 @@ document.addEventListener('click',e=>{
   else if(a==='shopBuy'&&o){if(o.done)put({...o,done:false});else tx('«'+o.t+'» kjøpt og lagt i lageret',()=>{const p=parse(o.t);if(p)addInv(p);del(id)})}
   else if(a==='make'){const m=items[(b.dataset.p||'meal-')+b.dataset.d];if(m)tx('«'+(m.t||'Middag')+'» er trukket fra lageret',()=>make(m,true))}
   else if(a==='unmake'){const m=items[(b.dataset.p||'meal-')+b.dataset.d];if(m)tx('Ingrediensene er lagt tilbake i lageret',()=>unmake(m),false)}
-  else if((a==='inc'||a==='dec')&&o)put({...o,q:Math.max(0,Math.round((o.q+(a==='inc'?1:-1)*step(o.u))*100)/100)});
+  else if((a==='inc'||a==='dec')&&o)put({...o,q:Math.max(0,Math.round((o.q+(a==='inc'?1:-1)*(o.k==='inv'?invStep(o):step(o.u)))*100)/100)});
   else if(a==='tGo')timerGo();
   else if(a==='tReset')timerReset();
   else if(a==='tSkip')timerDone(false);
