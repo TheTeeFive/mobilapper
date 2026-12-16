@@ -37,7 +37,7 @@ h2{font-size:20px;margin:0 0 12px;font-weight:800}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="on-idag">
 <style>
 header{background:linear-gradient(135deg,#6d2f66 0%,#c2417a 55%,#ff7a59 100%);color:#fff;padding:24px 0 18px;position:relative;overflow:hidden;border-radius:0 0 34px 34px}
 header::after{content:"";position:absolute;right:-70px;top:-80px;width:240px;height:240px;border-radius:50%;background:var(--acc);opacity:.22}
@@ -1029,7 +1029,7 @@ setTimeout(()=>{if(!ready&&!db)local()},12000);
 const TABS=['idag','uka','mat','vask','poeng','middag','oppskr','handel','lager','fokus','admin'],MAT=['middag','oppskr','handel','lager'];let lastMat=load(LS+'.mat','middag');
 let seenT=0;
 function show(t){if(t==='mat')t=lastMat;if(MAT.includes(t)){lastMat=t;save(LS+'.mat',t)}if(t==='admin'&&!isAdmin())t='idag';if(isAdmin())t='admin';clearTimeout(seenT);if(t==='uka')seenT=setTimeout(()=>{seen=Date.now();save(LS+'.seen',seen);render()},5000);document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t||(b.dataset.tab==='mat'&&MAT.includes(t))));document.querySelectorAll('#matNav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===t));$('#matNav').hidden=!MAT.includes(t);$('#fab').hidden=t!=='uka'||isAdmin();document.body.classList.toggle('on-idag',t==='idag');window.scrollTo(0,0);document.querySelectorAll('main section').forEach(s=>s.hidden=s.id!=='p-'+t);try{history.replaceState(null,'','#'+t)}catch(e){}}
-if(TABS.includes(location.hash.slice(1)))show(location.hash.slice(1));
+if(TABS.includes(location.hash.slice(1)))show(location.hash.slice(1));else document.body.classList.toggle('on-idag',!$('#p-idag').hidden);
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h))show(h)});
 
 const WD=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
