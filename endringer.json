@@ -160,5 +160,11 @@
     "dato": "2026-12-16",
     "app": "hverdag",
     "tekst": "Pakkelista: hver ting kan merkes Felles, Tim eller Karoline, og dere kan vise bare deres egne ting."
+  },
+  {
+    "id": 28,
+    "dato": "2026-12-16",
+    "app": "hverdag",
+    "tekst": "Frokostretter kan velges til middag. Ingredienser foreslås mens du skriver. Middagskortene er mindre, ingrediensene vises ved å trykke."
   }
 ]
