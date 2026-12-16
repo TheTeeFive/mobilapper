@@ -22,11 +22,16 @@
   <section class="topp" id="topp">
     <div class="topp-linje">
       <h1>Abonnement</h1>
+      <span class="topp-knapper">
+      <button id="deling" class="rund" data-husstand hidden aria-label="Husstand"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.8"/><path d="M17.5 14.2A5 5 0 0 1 21.5 19"/>
+      </svg><b id="deling-antall" hidden></b></button>
       <button id="tema-knapp" class="rund" aria-label="Bytt tema"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
         <defs><clipPath id="halv"><rect x="12" y="0" width="12" height="24"/></clipPath></defs>
         <path d="M12 2.8s-6.5 7-6.5 11.7a6.5 6.5 0 0 0 13 0C18.5 9.8 12 2.8 12 2.8z" fill="currentColor" clip-path="url(#halv)"/>
         <path d="M12 2.8s-6.5 7-6.5 11.7a6.5 6.5 0 0 0 13 0C18.5 9.8 12 2.8 12 2.8z"/>
       </svg></button>
+      </span>
     </div>
     <div class="sum" id="sum">
       <div class="sum-tall" id="per-maned">0 kr</div>
@@ -36,7 +41,6 @@
         <span class="brikke" id="per-dag">0 kr om dagen</span>
       </div>
       <div class="neste" id="neste" hidden></div>
-      <button class="deling" id="deling" data-husstand hidden></button>
     </div>
   </section>
 
