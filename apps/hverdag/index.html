@@ -529,6 +529,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 .split{display:grid;gap:6px;margin:0 0 10px}
 .sp{display:grid;grid-template-columns:30px minmax(0,80px) minmax(0,1fr);gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:6px 10px}
 .sp{font:inherit;color:inherit;text-align:start;width:100%;min-height:0}
+.sp.grp{grid-template-columns:auto minmax(0,1fr)}.sp .savs{display:flex}.sp .savs .sav{margin-right:-6px;box-shadow:0 0 0 2px var(--card)}.sp .savs .sav:last-child{margin-right:4px}
 .sp .sav{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:14px}
 .sp .sn{font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp .st2{display:flex;flex-direction:column;min-width:0}.sp .st2 i{font-style:normal;font-size:11px;font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:var(--mut)}
@@ -1512,6 +1513,11 @@ function drawPickWho(){const a=pickDay?awayOf(pickDay,AP()):{},us=users(),any=us
 const isWeekend=d=>{const w=dObj(d).getDay();return w===0||w===6};
 // Hvem spiser hva: tydelig oversikt per person når dere har forskjellige planer
 function splitBlock(d,m,ap='away-'){const a=awayOf(d,ap),us=users();if(us.length<2||!us.some(u=>a[u]))return'';
+  const pp=ap==='away-'?'meal-':'bf-';
+  if(us.length>2){ // mange i husstanden: én rad per gruppe (hjemme, spiser ute …) i stedet for én per person
+    const gr={};us.forEach(u=>{const k=a[u]||'';(gr[k]=gr[k]||[]).push(u)});
+    return `<div class="split">${Object.entries(gr).sort((x,y)=>(x[0]?1:0)-(y[0]?1:0)).map(([aw,g])=>{const home=!aw,t=home?(m&&m.t?m.t:(ap==='away-'?'Middag':'Frokost')+' ikke valgt'):aw;
+      return `<button type="button" class="sp grp ${home?(m&&m.t?'home':'miss'):'away'}" data-a="whoPick" data-d="${d}" data-u="${esc(g[0])}" data-p="${pp}"><span class="savs">${g.map(u=>`<span class="sav" data-a="whoPick" data-d="${d}" data-u="${esc(u)}" data-p="${pp}" style="background:${col(u)}" title="${esc(nm(u))}">${esc(nm(u).charAt(0).toUpperCase())}</span>`).join('')}</span><span class="st2">${home?'<i>Hjemme</i>':'<i>Borte</i>'}<b>${esc(t)}</b></span></button>`}).join('')}</div>`}
   return `<div class="split">${us.map(u=>{const aw=a[u],home=!aw,t=home?(m&&m.t?m.t:(ap==='away-'?'Middag':'Frokost')+' ikke valgt'):aw;
     return `<button type="button" class="sp ${home?(m&&m.t?'home':'miss'):'away'}" data-a="whoPick" data-d="${d}" data-u="${esc(u)}" data-p="${ap==='away-'?'meal-':'bf-'}" aria-label="Endre for ${esc(nm(u))}"><span class="sav" style="background:${col(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span><span class="sn">${esc(nm(u))}</span><span class="st2">${home?'<i>Hjemme</i>':'<i>Borte</i>'}<b>${esc(t)}</b></span></button>`}).join('')}</div>`}
 // Snarvei under hver dag: tøm dagen direkte (personradene i splitBlock kan trykkes på når dere skal noe forskjellig)
