@@ -1355,7 +1355,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
   // Mine middager
   const rf=key($('#recFind').value||''),rl=recs.filter(x=>!rf||x.key.includes(rf));
   const planned={};for(let i=0;i<7;i++){const m=items['meal-'+day(i)];if(m&&m.rid)planned[m.rid]=(planned[m.rid]||0)+1}
-  $('#lRec').innerHTML=rl.length?rl.map(x=>{const ig=ings(x);return `<button class="rcard" data-a="recEdit" data-id="${esc(x.id)}"><b>${esc(x.t)}</b><span class="meta">${x.bf?'Frokost · ':''}${ig.length} ${ig.length===1?'ingrediens':'ingredienser'}${planned[x.id]?' · på ukemenyen':''}</span>${ig.length?`<span class="ings">${ig.slice(0,8).map(p=>`<span>${esc(p.t)}${p.q?' '+esc(fmt(p.q,p.u)):''}</span>`).join('')}${ig.length>8?'<span>…</span>':''}</span>`:''}</button>`}).join(''):`<p class="empty">${rf?'Ingen treff.':'Ingen middager ennå. Trykk «+ Ny middag» og legg inn det dere pleier å lage, for eksempel taco eller lasagne.'}</p>`;
+  $('#lRec').innerHTML=rl.length?rl.map(x=>{const ig=ings(x);return `<button class="rcard" data-a="recEdit" data-id="${esc(x.id)}"><b>${esc(x.t)}</b><span class="meta">${x.bf?'Frokost · ':''}${ig.length} ${ig.length===1?'ingrediens':'ingredienser'}${planned[x.id]?' · på ukemenyen':''}</span></button>`}).join(''):`<p class="empty">${rf?'Ingen treff.':'Ingen middager ennå. Trykk «+ Ny middag» og legg inn det dere pleier å lage, for eksempel taco eller lasagne.'}</p>`;
   if(!$('#pickSheet').hidden)drawPick();
 
   // Handleliste, gruppert etter avdeling i butikken
