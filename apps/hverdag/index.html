@@ -322,7 +322,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 <div class="grid">
 <div class="card" id="cTodo">
 <h2>Gjøremål</h2>
-<form class="add" id="fTodo"><input id="iTodo" placeholder="Hva må gjøres?" autocomplete="off" aria-label="Nytt gjøremål"><select id="iTodoW" aria-label="Hvem skal gjøre det"></select><label class="datep" id="todoDL"><span>📅 Frist</span><input id="iTodoD" type="date" aria-label="Frist (valgfritt)"></label><button class="pri">Legg til</button></form>
+<form class="add" id="fTodo"><input id="iTodo" placeholder="Hva må gjøres?" autocomplete="off" aria-label="Nytt gjøremål"><select id="iTodoW" aria-label="Hvem skal gjøre det"></select><label class="datep" id="todoDL"><span>📅</span><input id="iTodoD" type="date" aria-label="Frist (valgfritt)"></label><button class="pri">Legg til</button></form>
 <p class="hint">Den som krysser av, får 1 poeng.</p>
 <ul id="lTodo"></ul>
 <button class="link" data-a="clrTodo">Fjern fullførte</button>
@@ -832,7 +832,7 @@ body.on-idag .hero{background:linear-gradient(180deg,var(--gm) 0%,var(--g2) 60%,
 .due{font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;background:var(--soft);color:var(--mut);flex:none;white-space:nowrap}
 .due.soon{background:color-mix(in srgb,var(--sun) 35%,transparent);color:var(--ink)}
 .due.late{background:#e5484d;color:#fff}
-#todoDL{flex:0 1 130px}
+#todoDL{flex:none;min-width:48px;padding:0 8px;font-size:18px}#todoDL.har{font-size:15px}
 .datep{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--mut);font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden}
 .datep.har{color:var(--ink)}
 .datep input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;min-height:0}
@@ -1407,7 +1407,7 @@ function drawInv(){
 
 // ---------- Hendelser ----------
 const addTodo=t=>{put({id:nid(),k:'todo',t,w:$('#iTodoW').value||'ab',...($('#iTodoD').value?{due:$('#iTodoD').value}:{}),by:meW()||null,done:false,c:Date.now()});$('#iTodoD').value='';visFrist()};
-function visFrist(){const v=$('#iTodoD').value,l=$('#todoDL');l.classList.toggle('har',!!v);l.querySelector('span').textContent=v?'📅 '+kortDato(v):'📅 Frist'}
+function visFrist(){const v=$('#iTodoD').value,l=$('#todoDL');l.classList.toggle('har',!!v);l.querySelector('span').textContent=v?dObj(v).getDate()+'.'+(dObj(v).getMonth()+1):'📅'}
 $('#iTodoD').addEventListener('change',visFrist);
 const addHab=(t,per,n)=>put({id:nid(),k:'habit',t,per:per||'d',n:per==='w'?(+n||1):1,logs:{},c:Date.now()});
 $('#gPer').addEventListener('change',()=>{$('#gN').hidden=$('#gPer').value!=='w'});
