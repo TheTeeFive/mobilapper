@@ -158,6 +158,7 @@
   {
     "id": 27,
     "dato": "2026-12-16",
+<<<<<<< HEAD
     "app": "abonnement",
     "tekst": "Ny app: Abonnement. Skriv inn hva du betaler, og se totalen per måned og år."
   },
@@ -166,5 +167,9 @@
     "dato": "2026-12-16",
     "app": "abonnement",
     "tekst": "Abonnement: temaer (🎨 øverst), ikoner, oversikt over hvor pengene går, og angre når du sletter."
+=======
+    "app": "hverdag",
+    "tekst": "Pakkelista: hver ting kan merkes Felles, Tim eller Karoline, og dere kan vise bare deres egne ting."
+>>>>>>> origin/main
   }
 ]
