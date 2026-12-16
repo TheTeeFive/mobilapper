@@ -154,5 +154,11 @@
     "dato": "2026-12-16",
     "app": "hverdag",
     "tekst": "Flere pakkelister med egne navn (f.eks. Hytta og Syden). Velg hvilken lista en reise skal bruke."
+  },
+  {
+    "id": 27,
+    "dato": "2026-12-16",
+    "app": "hverdag",
+    "tekst": "Pakkelista: hver ting kan merkes Felles, Tim eller Karoline, og dere kan vise bare deres egne ting."
   }
 ]
