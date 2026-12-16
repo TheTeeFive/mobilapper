@@ -188,6 +188,12 @@
   {
     "id": 32,
     "dato": "2026-12-16",
+    "app": "hverdag",
+    "tekst": "Notater er fjernet fra menyen."
+  },
+  {
+    "id": 32,
+    "dato": "2026-12-16",
     "app": "abonnement",
     "tekst": "Abonnement deles nå i husstanden (samme innlogging som Hverdag), så alle ser de samme abonnementene."
   }
