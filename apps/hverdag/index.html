@@ -293,7 +293,7 @@ nav button.miss::after{content:"";position:absolute;top:6px;left:calc(50% + 8px)
 .wkl{margin-right:10px;display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.14);border-radius:999px;padding:0 9px;min-height:26px;font-size:12px;font-weight:800;white-space:nowrap}
 .bubs{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .bub{background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:0 11px;font-size:13px;font-weight:800;white-space:nowrap;min-height:32px;display:inline-flex;align-items:center;gap:6px}
-.bub i{width:9px;height:9px;border-radius:50%}.bub b{font-weight:900}.bub small{font-size:11px;font-weight:700;opacity:.8;margin-left:-2px}
+.bub i{width:9px;height:9px;border-radius:50%}.bub.many{gap:9px;padding:0 10px 0 4px}.bub.many span{display:inline-flex;align-items:center;gap:3px}.bub.many i{width:22px;height:22px;display:grid;place-items:center;font-size:11px;font-weight:900;color:#2b1a2a;font-style:normal}.bub b{font-weight:900}.bub small{font-size:11px;font-weight:700;opacity:.8;margin-left:-2px}
 body.adm .bubs{display:none}
 @media(max-width:400px){header h1{font-size:30px}.hsub{font-size:15px}}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
@@ -1603,7 +1603,10 @@ function drawDash(habs,need,shop,invs){
   const hi=(h<10?'God morgen':h<17?'Hei':h<22?'God kveld':'God natt')+(me?', '+nm(me):'')+'!';
   const txt=!t2?'Legg inn mål og vaskeoppgaver, så fylles ringen.':done===t2?'Alt er gjort i dag. Godt jobbet!':`${done} av ${t2} mål og oppgaver er gjort i dag.`;
   const HP=['#eaa8de','#ff9b7f','#f5b83d','#5fd3b8','#c98cff'],hc=u=>HP[Math.max(0,us.indexOf(u))%HP.length];
-  $('#bubs').innerHTML=`<span class="wkl" aria-label="Uke ${isoWeek(wd[0])}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${isoWeek(wd[0])}</span>`+us.map(u=>`<button class="bub" data-tab="poeng" aria-label="${esc(nm(u))}: ${ws[u]} poeng denne uka"><i style="background:${hc(u)}"></i>${esc(nm(u).length>10?nm(u).slice(0,9)+'.':nm(u))} <b>${ws[u]}</b><small>poeng</small></button>`).join('');
+  $('#bubs').innerHTML=`<span class="wkl" aria-label="Uke ${isoWeek(wd[0])}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${isoWeek(wd[0])}</span>`+(us.length>2
+    // Mange i husstanden: én kompakt boble med forbokstav og poeng, 🏆 på den som leder
+    ?`<button class="bub many" data-tab="poeng" aria-label="Poeng denne uka: ${esc(us.map(u=>nm(u)+' '+ws[u]).join(', '))}">${us.map(u=>`<span><i style="background:${hc(u)}">${esc(nm(u).charAt(0).toUpperCase())}</i><b>${ws[u]}</b>${winner(ws)===u?'🏆':''}</span>`).join('')}<small>poeng</small></button>`
+    :us.map(u=>`<button class="bub" data-tab="poeng" aria-label="${esc(nm(u))}: ${ws[u]} poeng denne uka"><i style="background:${hc(u)}"></i>${esc(nm(u).length>10?nm(u).slice(0,9)+'.':nm(u))} <b>${ws[u]}</b><small>poeng</small></button>`).join(''));
   const lanes=us.map(u=>`<div class="lane"><span class="av" style="background:${hc(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span><span><span style="font-weight:800">${esc(nm(u))}</span>${lead===u?'<span class="cr">Leder</span>':''}<span class="tr" style="display:block;margin-top:4px"><i style="width:${100*ws[u]/mx}%;background:${hc(u)}"></i></span></span><b>${ws[u]}</b></div>`).join('');
   const now=String(h).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0'),ev=eventsOn(day()),evT=eventsOn(day(1));
   const nx=ev.find(e=>e.tm&&e.tm>=now)||ev.find(e=>!e.tm);
