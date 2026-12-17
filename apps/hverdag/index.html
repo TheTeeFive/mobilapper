@@ -751,6 +751,8 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <form class="sheet" id="recSheet" hidden role="dialog" aria-labelledby="recHead"><div class="grab"></div>
 <h2><span id="recHead">Ny middag</span><button type="button" class="x" data-a="recClose" aria-label="Lukk">×</button></h2>
 <input id="recName" placeholder="Navn, f.eks. taco" autocomplete="off" aria-label="Navn på middagen">
+<label style="display:block;font-size:14px;font-weight:800;color:var(--mut);margin:14px 0 6px">Type</label>
+<div class="seg2 rtsel" id="recType"></div><input type="hidden" id="recRt">
 <label style="display:block;font-size:14px;font-weight:800;color:var(--mut);margin:14px 0 6px">Ingredienser</label>
 <div class="ied2" id="recRows"></div>
 <button type="button" data-a="recRow">+ Ingrediens</button>
@@ -820,6 +822,9 @@ body.simple .buy{padding:2px 0;min-height:0}body.simple .buy .chk{width:34px;hei
 body.simple .buy .t{font-weight:600;line-height:1.25}body.simple .buy .t small{font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.simple .sec{font-size:14px;margin:16px 0 2px;color:var(--ink);border-bottom:0;padding:6px 10px;background:var(--soft);border-radius:12px}
 body.simple .sec .ci{margin-right:8px}
+.rth{display:flex;align-items:center;font-size:14px;font-weight:800;margin:16px 0 6px;padding:6px 10px;background:var(--soft);border-radius:12px}.rth .meta{margin-left:auto}.ci{margin-right:8px}
+#pickList .plh{display:flex;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);background:var(--soft);border-radius:12px;padding:6px 10px}
+.rtsel button{flex:0 1 auto;font-size:14px;min-height:36px;padding:0 10px}
 .amt .upill{margin:0}body.simple .buy>span[style*="width:44px"]{display:none}body.simple .buy .amt{margin-left:auto}.upill{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:2px;background:color-mix(in srgb,#e5484d 18%,transparent);color:#c3343a}
 .upill.tm{background:color-mix(in srgb,var(--sun) 30%,transparent);color:light-dark(#8a5a00,#ffd88a)}
 .uic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e5484d;color:#fff;font-size:11px;font-weight:900;margin-right:6px;vertical-align:1px}.uic.tm{background:transparent;font-size:14px;width:auto}
@@ -1031,6 +1036,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='skinPick'){skin=b.dataset.v;save(LS+'.skin',skin);applySkin();openSkin()}
   else if(a==='sugMore'){sugSeed=Math.random();drawPick()}
   else if(a==='fillWeek')fillWeek();
+  else if(a==='recRt')setRt(b.dataset.v);
   else if(a==='sugTog'){const o=$('#shopSug').classList.toggle('open');b.textContent=o?'Skjul forslag ▴':'Vis forslag ▾'}
   else if(a==='invOpen'){invOpen.add(b.dataset.id);drawInv()}
   else if(a==='invClose'){invOpen.delete(b.dataset.id);document.activeElement&&document.activeElement.blur();drawInv()}
@@ -1335,6 +1341,19 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS
 
 const WD=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
 const igOpen=new Set(),invOpen=new Set();
+// Typer middager, med gjetting ut fra navn og ingredienser
+const RT=[['fisk','🐟','Fisk'],['kylling','🍗','Kylling'],['kjott','🥩','Kjøtt'],['pasta','🍝','Pasta'],['suppe','🍲','Suppe'],['grill','🔥','Grill'],['taco','🌮','Taco og tex-mex'],['pizza','🍕','Pizza og burger'],['veg','🥗','Vegetar'],['frokost','🥞','Frokost'],['annet','🍽️','Annet']];
+const RTX=[['frokost',/frokost|pannekake|eggerøre|omelett|grøt|müsli|rundstykke|vaffel|smoothie/],['suppe',/suppe|gryte(?!rett)|lapskaus|chili con/],['grill',/grill|spyd|burger på grill/],['taco',/taco|burrito|fajita|quesadilla|nachos|enchilada/],['pizza',/pizza|burger|hamburger/],
+  ['pasta',/pasta|spagett|lasagne|makaroni|tagliatelle|penne|carbonara|bolognese|nudler|lasagneplater/],['fisk',/fisk|laks|torsk|sei|makrell|reke|tunfisk|ørret|sushi|fiskekake|fiskepinne|scampi/],['kylling',/kylling|høne|kalkun/],
+  ['kjott',/kjøtt|biff|svin|ribbe|pølse|bacon|karbonade|kotelett|lam|fårikål|entrecote|indrefilet|skinke|kjøttkake|kjøttdeig/],['veg',/vegetar|vegan|grønnsak|linse|kikert|bønne|falafel|tofu|halloumi/]];
+function guessRt(x){const t=key(x.t||''),g=key(x.g||'');for(const[k,r]of RTX)if(r.test(t))return k;if(x.bf)return 'frokost';for(const[k,r]of RTX)if(k!=='frokost'&&r.test(g))return k;return 'annet'}
+const rtype=x=>x.rt||(x.bf?'frokost':guessRt(x));
+const rtInfo=k=>RT.find(r=>r[0]===k)||RT[RT.length-1];
+function setRt(v){$('#recRt').value=v||'';$('#recType').innerHTML=RT.map(([k,i,n])=>`<button type="button" data-a="recRt" data-v="${k}" aria-pressed="${k===v}">${i} ${n}</button>`).join('')}
+// Middager gruppert i blokker etter type
+function rtGroups(list,first){const g={};list.forEach(x=>{(g[rtype(x)]=g[rtype(x)]||[]).push(x)});
+  const ord=RT.map(r=>r[0]).filter(k=>g[k]);if(first)ord.sort((a,b)=>(b===first)-(a===first));else ord.sort((a,b)=>(a==='frokost')-(b==='frokost'));
+  return ord.map(k=>[rtInfo(k),g[k]])}
 const kortDato=d=>{const o=dObj(d);return o.getDate()+'. '+MO[o.getMonth()].slice(0,3)};
 const MO=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -1410,7 +1429,8 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
   // Mine middager
   const rf=key($('#recFind').value||''),rl=recs.filter(x=>!rf||x.key.includes(rf));
   const planned={};for(let i=0;i<7;i++){const m=items['meal-'+day(i)];if(m&&m.rid)planned[m.rid]=(planned[m.rid]||0)+1}
-  $('#lRec').innerHTML=rl.length?rl.map(x=>{const ig=ings(x);return `<button class="rcard" data-a="recEdit" data-id="${esc(x.id)}"><b>${esc(x.t)}</b><span class="meta">${x.bf?'Frokost · ':''}${ig.length} ${ig.length===1?'ingrediens':'ingredienser'}${planned[x.id]?' · på ukemenyen':''}</span></button>`}).join(''):`<p class="empty">${rf?'Ingen treff.':'Ingen middager ennå. Trykk «+ Ny middag» og legg inn det dere pleier å lage, for eksempel taco eller lasagne.'}</p>`;
+  const rc=x=>{const ig=ings(x);return `<button class="rcard" data-a="recEdit" data-id="${esc(x.id)}"><b>${esc(x.t)}</b><span class="meta">${ig.length} ${ig.length===1?'ingrediens':'ingredienser'}${planned[x.id]?' · på ukemenyen':''}</span></button>`};
+  $('#lRec').innerHTML=rl.length?rtGroups(rl).map(([[k,i,n],xs])=>`<h3 class="rth"><span class="ci">${i}</span>${esc(n)}<span class="meta">${xs.length}</span></h3>${xs.map(rc).join('')}`).join(''):`<p class="empty">${rf?'Ingen treff.':'Ingen middager ennå. Trykk «+ Ny middag» og legg inn det dere pleier å lage, for eksempel taco eller lasagne.'}</p>`;
   if(!$('#pickSheet').hidden)drawPick();
 
   // Handleliste, gruppert etter avdeling i butikken
@@ -1725,16 +1745,17 @@ function drawPick(){const gone=pickDay&&allAway(pickDay,AP());
   if(gone)$('#pickInfo').textContent='Ingen spiser hjemme, så dere trenger ikke velge '+(pickPre==='bf-'?'frokost':'middag')+'. Velg en person over og «Spiser hjemme likevel» hvis det endrer seg.';
   const f=key($('#pickFind').value||''),bf=pickPre==='bf-',cur=pickDay&&items[pickPre+pickDay],srt=(a,b)=>a.t.localeCompare(b.t,'no'),hit=x=>!f||x.key.includes(f),rl=all('rec').filter(x=>!!x.bf===bf&&hit(x)).sort(srt),ol=all('rec').filter(x=>!!x.bf!==bf&&hit(x)).sort(srt);
   const pb=x=>`<button data-a="pickRec" data-id="${esc(x.id)}">${esc(x.t)}${cur&&cur.rid===x.id?' ✓':''}<span>${ings(x).length} ${ings(x).length===1?'ingrediens':'ingredienser'}</span></button>`;
-  $('#pickList').innerHTML=rl.length||ol.length?rl.map(pb).join('')+(ol.length?`<p class="plh">${bf?'Fra middagene':'Fra frokostene'}</p>`+ol.map(pb).join(''):''):`<p class="empty">${bf?(f?'Ingen frokost heter det. Trykk «+ Ny frokost».':'Ingen frokoster ennå. Trykk «+ Ny frokost».'):(f?'Ingen middag heter det. Trykk «+ Ny middag».':'Ingen middager ennå. Trykk «+ Ny middag».')}</p>`}
+  $('#pickList').innerHTML=rl.length||ol.length?rtGroups([...rl,...ol],bf?'frokost':null).map(([[k,i,n],xs])=>`<p class="plh"><span class="ci">${i}</span>${esc(n)}</p>`+xs.sort(srt).map(pb).join('')).join(''):`<p class="empty">${bf?(f?'Ingen frokost heter det. Trykk «+ Ny frokost».':'Ingen frokoster ennå. Trykk «+ Ny frokost».'):(f?'Ingen middag heter det. Trykk «+ Ny middag».':'Ingen middager ennå. Trykk «+ Ny middag».')}</p>`}
 function openRec(id,forDay){recId=id;recForDay=forDay||null;const x=id&&items[id];
   $('#recHead').textContent=x?(x.bf?'Endre frokost':'Endre middag'):'Ny middag';$('#recName').value=x?x.t:($('#pickFind').value||'');
+  setRt(x?rtype(x):(recPre==='bf-'?'frokost':''));
   recRows=x?rowsFrom(x.g):[];while(recRows.length<3)recRows.push({q:'',u:'',t:''});
   $('#recDel').hidden=!x;drawRecRows();closePick();$('#recSheet').hidden=false;$('#recBack').hidden=false;if(!x)setTimeout(()=>$('#recName').focus(),50)}
 function closeRec(){$('#recSheet').hidden=true;$('#recBack').hidden=true;recId=null;recForDay=null;recPre='meal-'}
 function drawRecRows(){$('#recRows').innerHTML=recRows.map((r,i)=>`<div class="irow"><input data-rq data-i="${i}" type="number" inputmode="decimal" step="any" min="0" value="${esc(r.q)}" placeholder="Mengde" aria-label="Mengde"><select data-ru data-i="${i}" aria-label="Enhet">${SUNITS.map(u=>`<option value="${u}"${u===(r.u||'')?' selected':''}>${u||'enhet'}</option>`).join('')}</select><input data-rn data-i="${i}" data-sug value="${esc(r.t)}" placeholder="Ingrediens" autocomplete="off" aria-label="Ingrediens"><button type="button" class="x" data-a="recRowDel" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}
 function saveRec(){const t=$('#recName').value.trim();if(!t){$('#recName').focus();return}
   const g=recRows.map(rowTxt).filter(Boolean).join(', '),ex=recId&&items[recId],dup=!ex&&all('rec').find(x=>x.key===key(t));
-  const x={...(ex||dup||{id:nid(),k:'rec',...(recPre==='bf-'?{bf:true}:{})}),t,key:key(t),g};
+  const rt=$('#recRt').value||guessRt({t,g}),x={...(ex||dup||{id:nid(),k:'rec',...(recPre==='bf-'?{bf:true}:{})}),t,key:key(t),g,rt};if(rt==='frokost')x.bf=true;else if(ex&&ex.bf&&rt)delete x.bf;
   batching++;put(x);
   // planlagte dager med samme navn uten kobling får koblingen
   for(let i=0;i<7;i++){const m=items['meal-'+day(i)];if(m&&!m.rid&&!m.out&&key(m.t||'')===x.key)put({...m,rid:x.id,g:''})}
