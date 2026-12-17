@@ -195,7 +195,7 @@ ul{list-style:none;margin:0;padding:0}
 .prize input{flex:1 1 220px;width:auto}
 .hist .row{gap:12px}.hist .t{flex:1}
 .feed li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
-.feed li:last-child{border-bottom:0}
+.feed li:last-child{border-bottom:0}#feed{cursor:pointer}.feed .fmore{justify-content:center;color:var(--pri);font-weight:800;font-size:14px;border-bottom:0}
 .feed .n{font-weight:800;flex:none;width:34px}
 .pt{font-size:12px;font-weight:700;color:var(--mut);flex:none}
 .partner{font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;flex:none;background:var(--soft);color:var(--mut)}
@@ -500,7 +500,7 @@ svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic
 </div>
 <div class="card">
 <h2>Gi et poeng</h2>
-<form class="givef" id="fGive"><select id="iGiveTo" aria-label="Hvem får poenget" hidden></select><div class="gwho" id="giveWho"></div><div class="gwhy"><button type="button" data-a="giveWhy">Lagde god middag</button><button type="button" data-a="giveWhy">Ryddet</button><button type="button" data-a="giveWhy">Handlet</button><button type="button" data-a="giveWhy">Hjalp meg</button><button type="button" data-a="giveWhy">Var ekstra søt</button></div><input id="iGive" placeholder="Eller skriv hvorfor" autocomplete="off" aria-label="Hvorfor"><button class="pri" id="giveBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9.5 11.5l2 2 3-3.5"/></svg> Gi 1 poeng</button></form>
+<form class="givef" id="fGive"><select id="iGiveTo" aria-label="Hvem får poenget" hidden></select><div class="gwho" id="giveWho"></div><button type="button" class="sugtog" data-a="sugTog" data-for="#giveSug" aria-expanded="false"><span class="si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="gwhy sugbox" id="giveSug"><button type="button" data-a="giveWhy">Lagde god middag</button><button type="button" data-a="giveWhy">Ryddet</button><button type="button" data-a="giveWhy">Handlet</button><button type="button" data-a="giveWhy">Hjalp meg</button><button type="button" data-a="giveWhy">Var ekstra søt</button></div><input id="iGive" placeholder="Eller skriv hvorfor" autocomplete="off" aria-label="Hvorfor"><button class="pri" id="giveBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9.5 11.5l2 2 3-3.5"/></svg> Gi 1 poeng</button></form>
 <h2 style="margin-top:16px">Siste poeng</h2>
 <ul class="feed" id="feed"></ul>
 </div>
@@ -1594,8 +1594,8 @@ function drawComp(ws,wd){
     rows.push(`<li class="row"><span class="t"><b>Uke ${isoWeek(ds[0])}:</b> ${w?esc(nm(w))+' vant':'Uavgjort'}${c.ch?`<span class="meta" style="display:block">${esc(c.ch)}</span>`:''}</span><span class="pt">${scTxt(sc)}</span></li>`)}
   $('#hist').innerHTML=rows.join('')||'<li class="empty">Ingen ferdige uker ennå.</li>';
   // Siste poeng
-  const ps=all('pt').sort((a,b)=>b.c-a.c).slice(0,12);
-  $('#feed').innerHTML=ps.length?ps.map(p=>`<li><span class="n" style="color:${col(p.who)}">${p.n>0?'+':''}${p.n}</span><span>${esc(nm(p.who))} · ${esc(p.why)}<span class="meta"> · ${p.d===day()?'i dag':dObj(p.d).getDate()+'. '+MO[dObj(p.d).getMonth()].slice(0,3)}</span></span></li>`).join(''):'<li class="empty" style="border:0">Ingen poeng ennå.</li>';
+  const psA=all('pt').sort((a,b)=>b.c-a.c),ps=psA.slice(0,feedAll?30:5);
+  $('#feed').innerHTML=ps.length?ps.map(p=>`<li><span class="n" style="color:${col(p.who)}">${p.n>0?'+':''}${p.n}</span><span>${esc(nm(p.who))} · ${esc(p.why)}<span class="meta"> · ${p.d===day()?'i dag':dObj(p.d).getDate()+'. '+MO[dObj(p.d).getMonth()].slice(0,3)}</span></span></li>`).join('')+(psA.length>5?`<li class="fmore">${feedAll?'Vis færre ▴':'Vis flere ('+(Math.min(psA.length,30)-5)+') ▾'}</li>`:''):'<li class="empty" style="border:0">Ingen poeng ennå.</li>';
   const gs=$('#iGiveTo'),gv=gs.value;gs.innerHTML=us.filter(u=>u!==me).map(u=>`<option value="${esc(u)}"${u===gv?' selected':''}>${esc(nm(u))}</option>`).join('');
   $('#giveWho').innerHTML=us.filter(u=>u!==me).map(u=>`<button type="button" data-a="giveTo" data-u="${esc(u)}" aria-pressed="${u===gs.value}"><span class="av" style="background:${col(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span>${esc(nm(u))}</button>`).join('');
   drawAdmin();
@@ -1862,6 +1862,7 @@ function shopCard(need,shop){
 let nyT='todo';function nyType(v){nyT=v;document.querySelectorAll('.nytype button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));document.querySelectorAll('.nyo').forEach(o=>o.hidden=o.dataset.t!==v);$('#nyT').placeholder=v==='todo'?'Hva må gjøres?':v==='mal'?'Nytt mål, f.eks. trene':'Ny vaskeoppgave, f.eks. vaske bad'}
 function lagTab(id){nyType(id==='lagMal'?'mal':id==='lagVask'?'vask':'todo')}
 $('#fNy').addEventListener('submit',e=>{e.preventDefault();const v=$('#nyT').value.trim();if(!v){$('#nyT').focus();return}const f={todo:['#iTodo','#fTodo'],mal:['#iHab','#fHab'],vask:['#cT','#fChore']}[nyT];$(f[0]).value=v;$(f[1]).requestSubmit();$('#nyT').value='';$('#nyT').focus()});
+let feedAll=false;document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#feed')&&$('#feed').querySelector('.fmore')){feedAll=!feedAll;render()}});
 function closePick(){$('#pickSheet').hidden=true;$('#pickBack').hidden=true;pickDay=null}
 function drawPick(){const gone=pickDay&&allAway(pickDay,AP());
   {const sg=gone||$('#pickFind').value?[]:sugRecs(pickPre==='bf-').slice(0,3);$('#pickSug').hidden=!sg.length;
@@ -1985,9 +1986,9 @@ function drawDash(habs,need,shop,invs){
   <button class="glass todo2" data-a="goto" data-t="#gjor"><span class="lbl"><span>I dag skal vi</span><span>${todoL.length?todoL.length+' ting':''} ›</span></span>${tl||'<span class="trow2"><span>Ingenting planlagt. Kos dere!</span></span>'}${todoL.length>6?`<span class="more">+${todoL.length-6} til</span>`:''}<span class="more">I morgen: ${evT.length?esc(evT.slice(0,2).map(e=>(e.tm?e.tm+' ':'')+e.t).join(', '))+(evT.length>2?' …':''):'ingen avtaler'}</span></button>
   ${heroExtras()}
   <div class="shapes rings">
-   ${(()=>{const tA=all('todo'),tD=tA.filter(t=>t.done).length;return shp('s-ring','#cTodo',`<span class="k">Gjøremål</span><span class="n">${tD}/${tA.length}</span><span class="s">${!tA.length?'ingen':tD===tA.length?'alt gjort':'gjort'}</span>`,`--p:${tA.length?100*tD/tA.length:0};--rc:var(--sun)`)})()}
-   ${shp('s-ring','#cVask',`<span class="k">Vask</span><span class="n">${cd}/${cs.length}</span><span class="s">${ov?ov+' over tid':'i dag'}</span>`,`--p:${cs.length?100*cd/cs.length:0}`)}
-   ${shp('s-ring','#cGoals',`<span class="k">Mål</span><span class="n">${hd}/${gl.length}</span><span class="s">${!me?'logg inn':!gl.length?'ingen i dag':hd===gl.length?'alt nådd':'i dag'}</span>`,`--p:${gl.length?100*hd/gl.length:0};--rc:#ff9b7f`)}
+   ${(()=>{const tA=all('todo'),tD=tA.filter(t=>t.done).length;return shp('s-ring','#cTodo',`<span class="k">Gjøremål</span><span class="n">${tD}/${tA.length}</span><span class="s">${!tA.length?'ingen':tD===tA.length?'alt gjort':'gjort'}</span>`,`--p:${tA.length?100*tD/tA.length:0};--rc:#8fdcff`)})()}
+   ${shp('s-ring','#cVask',`<span class="k">Vask</span><span class="n">${cd}/${cs.length}</span><span class="s">${ov?ov+' over tid':'i dag'}</span>`,`--p:${cs.length?100*cd/cs.length:0};--rc:#b6f08a`)}
+   ${shp('s-ring','#cGoals',`<span class="k">Mål</span><span class="n">${hd}/${gl.length}</span><span class="s">${!me?'logg inn':!gl.length?'ingen i dag':hd===gl.length?'alt nådd':'i dag'}</span>`,`--p:${gl.length?100*hd/gl.length:0};--rc:#ffffff`)}
   </div>
   <div class="shapes duo"${SIMPLE?' hidden':''}>
    ${urg.length?shp('s-pill urgent','handel',`<span class="k">Må handles!</span><span class="n">${urg.length}</span><span class="s">${runShop()?esc(nm(runShop().who))+' handler':urg0.length?'til i dag':'til i morgen'}</span>`):shp('s-pill hand','handel',`<span class="k">Handle</span><span class="n">${sl}</span><span class="s">${runShop()?esc(nm(runShop().who))+' handler':sl?'varer':'alt handlet'}</span>`)}
