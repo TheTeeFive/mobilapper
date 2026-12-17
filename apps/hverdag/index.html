@@ -1985,9 +1985,9 @@ function drawDash(habs,need,shop,invs){
   <button class="glass todo2" data-a="goto" data-t="#gjor"><span class="lbl"><span>I dag skal vi</span><span>${todoL.length?todoL.length+' ting':''} ›</span></span>${tl||'<span class="trow2"><span>Ingenting planlagt. Kos dere!</span></span>'}${todoL.length>6?`<span class="more">+${todoL.length-6} til</span>`:''}<span class="more">I morgen: ${evT.length?esc(evT.slice(0,2).map(e=>(e.tm?e.tm+' ':'')+e.t).join(', '))+(evT.length>2?' …':''):'ingen avtaler'}</span></button>
   ${heroExtras()}
   <div class="shapes rings">
+   ${(()=>{const tA=all('todo'),tD=tA.filter(t=>t.done).length;return shp('s-ring','#cTodo',`<span class="k">Gjøremål</span><span class="n">${tD}/${tA.length}</span><span class="s">${!tA.length?'ingen':tD===tA.length?'alt gjort':'gjort'}</span>`,`--p:${tA.length?100*tD/tA.length:0};--rc:var(--sun)`)})()}
    ${shp('s-ring','#cVask',`<span class="k">Vask</span><span class="n">${cd}/${cs.length}</span><span class="s">${ov?ov+' over tid':'i dag'}</span>`,`--p:${cs.length?100*cd/cs.length:0}`)}
    ${shp('s-ring','#cGoals',`<span class="k">Mål</span><span class="n">${hd}/${gl.length}</span><span class="s">${!me?'logg inn':!gl.length?'ingen i dag':hd===gl.length?'alt nådd':'i dag'}</span>`,`--p:${gl.length?100*hd/gl.length:0};--rc:#ff9b7f`)}
-   ${shp('s-ring','#gjor',`<span class="k">Totalt</span><span class="n">${t2?p+'%':'–'}</span><span class="s">${t2?done+' av '+t2:'ingen i dag'}</span>`,`--p:${p};--rc:var(--sun)`)}
   </div>
   <div class="shapes duo"${SIMPLE?' hidden':''}>
    ${urg.length?shp('s-pill urgent','handel',`<span class="k">Må handles!</span><span class="n">${urg.length}</span><span class="s">${runShop()?esc(nm(runShop().who))+' handler':urg0.length?'til i dag':'til i morgen'}</span>`):shp('s-pill hand','handel',`<span class="k">Handle</span><span class="n">${sl}</span><span class="s">${runShop()?esc(nm(runShop().who))+' handler':sl?'varer':'alt handlet'}</span>`)}
