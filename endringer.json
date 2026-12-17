@@ -208,5 +208,11 @@
     "dato": "2026-12-17",
     "app": "hverdag",
     "tekst": "Vask: velg «Hver uke» eller «Hver 2. uke», og eventuelt hvilken ukedag, i to enkle valg."
+  },
+  {
+    "id": 36,
+    "dato": "2026-12-17",
+    "app": "hverdag",
+    "tekst": "Lager er kompakt: én linje per vare. Trykk på en vare for å endre den, og «Ferdig» for å lukke."
   }
 ]
