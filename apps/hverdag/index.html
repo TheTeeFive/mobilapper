@@ -1411,6 +1411,14 @@ function make(m,manual){
   const w=meW();put({...m,made:true,used,madeBy:w||null});if(manual&&w)mealPts(m,[w]);
 }
 // Engangs: regn om middagspoeng etter ny regel (bare middager som ga poeng)
+function fixDupTodo(){if(items['fix-duptodo-1']||!users().length)return;batching++;try{
+  const nk=x=>(x||'').trim().toLowerCase(),rc=all('chore').filter(c=>c.sec==='todo');
+  all('todo').forEach(t=>{const c=rc.find(c=>nk(c.t)===nk(t.t));if(!c)return;
+    if(t.done&&doneDay(t)===day()&&c.last!==day()){const pre='pt-t-'+t.id+'-';
+      Object.values(items).filter(x=>x.k==='pt'&&x.id.startsWith(pre)).forEach(x=>{const w=x.id.slice(pre.length);put({...x,id:pid('c-'+c.id+'-'+day(),w)});del(x.id)});
+      put({...c,last:day(),lastBy:t.doneBy,also:[],prev:c.last||null})}
+    del(t.id)});
+  put({id:'fix-duptodo-1',k:'fix',c:Date.now()})}finally{batching--}render()}
 function fixMealPts(){if(items['fix-mealpts-1']||!users().length)return;batching++;
   try{[...all('meal'),...all('bf')].filter(m=>m.made&&m.madeBy).forEach(m=>{const ref=(m.k==='bf'?'b-':'m-')+m.d;
     if(users().some(u=>items[pid(ref,u)]))mealPts(m,doers(m))});
@@ -1450,7 +1458,7 @@ function autoMake(){
       if(!cached&&pending.size){for(const p of pending){(items[p]?d.doc(base+p).set(items[p]):d.doc(base+p).delete()).catch(()=>{})}pending.clear()}
       db=d;items=n;cache();render();
       status(cached?'Synker…':'Delt og synkronisert');
-      if(!cached){const was=ready;ready=true;if(!was&&HS())render();seed();seedRec();autoMake();fixMealPts();cleanShop();if(!migrated){migrated=true;migrate(d,uid)}}
+      if(!cached){const was=ready;ready=true;if(!was&&HS())render();seed();seedRec();autoMake();fixMealPts();fixDupTodo();cleanShop();if(!migrated){migrated=true;migrate(d,uid)}}
     },()=>local());
   }catch(e){local()}
 })();
