@@ -388,7 +388,9 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 .evc{display:flex;gap:12px;align-items:stretch;width:100%;text-align:start;background:transparent;padding:0;margin-bottom:10px;color:var(--ink);font-weight:400}
 .evc .tm{width:52px;flex:none;font-weight:900;font-size:16px;padding-top:12px;font-variant-numeric:tabular-nums;text-align:end}
 .evc .tm small{display:block;font-size:11px;color:var(--mut);font-weight:700}
-.evc .bd{flex:1;border-radius:18px;padding:12px 14px;background:color-mix(in srgb,var(--c) 14%,var(--card));border-left:5px solid var(--c);min-width:0}
+.evc{align-items:center!important;background:color-mix(in srgb,var(--c) 13%,var(--card))!important;border-radius:20px!important;padding:10px 12px!important;gap:12px}
+.evc .ei{width:42px;height:42px;flex:none;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 2px 6px color-mix(in srgb,var(--c) 25%,transparent)}
+.evc .bd{flex:1;min-width:0}
 .evc .bd b{display:block;font-size:16px;font-weight:800;overflow-wrap:anywhere}
 .evc .bd span{font-size:13px;color:var(--mut);font-weight:700}
 .evc.dinner .bd{--c:var(--sun)}
@@ -398,7 +400,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 .evc.hol{cursor:default}.evc.hol .bd{border-left-style:dashed}
 .noev{background:var(--soft);border-radius:18px;padding:18px;text-align:center;color:var(--mut)}
 .noev button{margin-top:10px}
-.lat .lh{font-size:13px;font-weight:800;color:var(--mut);margin:14px 0 6px}
+.lat .lh{display:flex;align-items:baseline;gap:6px;font-size:14px;color:var(--mut);margin:16px 0 8px}.lat .lh b{color:var(--ink);font-size:15px}.lat .lh span{margin-left:auto;font-size:12px;font-weight:700;background:var(--soft);border-radius:999px;padding:2px 9px}
 #fab{position:fixed;right:20px;bottom:24px;z-index:25;width:60px;height:60px;border-radius:50%;padding:0;background:var(--acc);color:#fff;font-size:34px;font-weight:400;box-shadow:0 8px 24px rgba(255,122,89,.45);display:grid;place-items:center}
 #fab[hidden]{display:none}
 #fab{bottom:calc(var(--navh,0px) + 20px)}
@@ -488,7 +490,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 <li><span>🧽</span>Vask og rydding<b>1–5 p</b></li>
 <li><span>💝</span>Ekstrapoeng fra den andre<b>1 p</b></li>
 </ul>
-<p class="rln">Uka går fra mandag til søndag. Vinneren av uka får bestemme daten.</p>
+<p class="rln">Uka går fra mandag til søndag. Den som har flest poeng i måneden, får bestemme hva dere gjør på daten.</p>
 </details>
 </section>
 
@@ -837,6 +839,7 @@ body.simple .sec .ci{margin-right:8px}
 .rl{list-style:none;margin:12px 0 0;padding:0}.rl li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}.rl li:last-child{border-bottom:0}.rl li span{font-size:20px;width:26px;text-align:center}.rl li b{margin-left:auto;background:var(--soft);color:var(--pri);border-radius:999px;padding:2px 10px;font-size:14px;white-space:nowrap}
 .rln{margin:10px 0 0;font-size:14px;color:var(--mut);line-height:1.5}
 .dwin{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 22%,var(--card)),color-mix(in srgb,var(--sun) 25%,var(--card)));border-radius:16px;padding:12px 14px;margin:4px 0 12px;font-weight:700;line-height:1.4}
+.dwin .dwd{margin-top:10px;background:var(--card);border-color:transparent;color:var(--pri)}
 .dwu{padding:10px 0;border-bottom:1px solid var(--line)}.dwu:last-child{border-bottom:0}
 .dwh{display:flex;align-items:center;gap:10px}.dwh .av{width:32px;height:32px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;flex:none}
 .dwh .dv{margin-left:auto;font-weight:700;color:var(--pri)}.dwh .dv.none{color:var(--mut);font-weight:400}
@@ -1047,18 +1050,26 @@ const ORD=('Melk,Lettmelk,Helmelk,Havremelk,Fløte,Matfløte,Kremfløte,Rømme,L
     el.value=b.dataset.v;hide();
     el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));hide();el.focus()})}
 
-// ---------- Date-ønsker: vinneren av uka får bestemme daten ----------
+// ---------- Date-ønsker: vinneren av måneden får bestemme hva dere gjør på daten (dagen avtaler dere sammen) ----------
+function monthRange(o){const t=new Date(),a=new Date(t.getFullYear(),t.getMonth()+o,1),b=new Date(t.getFullYear(),t.getMonth()+o+1,0),f=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');return[f(a),f(b),a.getMonth()]}
 const DW=[['mat','🍽️','Ut å spise'],['kino','🎬','Kino'],['pizza','🍕','Pizza og film'],['bowling','🎳','Bowling'],['spa','💆','Spa'],['tur','🥾','Tur'],['spill','🎲','Spillkveld'],['brunsj','🥐','Brunsj'],['konsert','🎶','Konsert'],['eget','✏️','Eget ønske']];
 let dwOpen=false;
 const wishOf=u=>items['wish-'+u];
 function wishTxt(w){if(!w||!w.v)return'';if(w.v==='eget')return w.t?'✏️ '+w.t:'';const d=DW.find(x=>x[0]===w.v);return d?d[1]+' '+d[2]:''}
-function drawWish(lead,tt){const us=users(),me=meW(),lw=weekDays(-1),lwin=winner(score(lw[0],lw[6]));
-  let h='';if(lwin&&wishTxt(wishOf(lwin)))h+=`<div class="dwin">🏆 ${esc(nm(lwin))} vant forrige uke og bestemmer daten: ${esc(wishTxt(wishOf(lwin)))}</div>`;
-  else if(tt&&lead&&wishTxt(wishOf(lead)))h+=`<div class="dwin">👑 ${esc(nm(lead))} leder og kan få bestemme: ${esc(wishTxt(wishOf(lead)))}</div>`;
+function drawWish(){const us=users(),me=meW(),lm=monthRange(-1),lwin=winner(score(lm[0],lm[1])),cm=monthRange(0),lead=winner(score(cm[0],cm[1]));
+  let h='';if(lwin&&wishTxt(wishOf(lwin))){const mk=lm[0].slice(0,7),dt=(items['comp-m-'+mk]||{}).dd;
+    h+=`<div class="dwin">🏆 ${esc(nm(lwin))} vant ${MO[lm[2]]} og bestemmer hva dere gjør: ${esc(wishTxt(wishOf(lwin)))}
+    <label class="datep dwd ${dt?'har':''}"><span>${dt?'📅 '+esc(longDate(dt)):'📅 Velg dag sammen'}</span><input type="date" id="dwDate" data-m="${esc(mk)}" value="${esc(dt||'')}" min="${day()}" aria-label="Dag for daten"></label></div>`}
+  if(lead&&wishTxt(wishOf(lead)))h+=`<div class="dwin">👑 ${esc(nm(lead))} leder ${MO[cm[2]]} og kan få bestemme: ${esc(wishTxt(wishOf(lead)))}</div>`;
   h+=us.map(u=>{const w=wishOf(u),t=wishTxt(w),mine=u===me;
     return `<div class="dwu"><div class="dwh"><span class="av" style="background:${col(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span><b>${esc(nm(u))}</b><span class="dv ${t?'':'none'}">${t?esc(t):'Ikke valgt'}</span></div>
     ${mine?(dwOpen||!t?`<div class="dwc">${DW.map(([k,i,n])=>`<button type="button" data-a="dwPick" data-v="${k}" aria-pressed="${!!w&&w.v===k}">${i} ${n}</button>`).join('')}</div>${w&&w.v==='eget'?`<form class="dwe" id="fWish"><input id="iWish" value="${esc(w.t||'')}" placeholder="Hva har du lyst til?" autocomplete="off"><button class="pri">Lagre</button></form>`:''}`:`<button type="button" class="link" data-a="dwEdit" style="margin-top:6px">Endre ønsket mitt</button>`):''}</div>`}).join('');
   $('#dateWish').innerHTML=h}
+document.addEventListener('change',e=>{if(e.target.id!=='dwDate')return;const v=e.target.value,mk=e.target.dataset.m,cid='comp-m-'+mk,eid='date-m-'+mk,lm=monthRange(-1);
+  const lwin=winner(score(lm[0],lm[1])),txt=wishTxt(wishOf(lwin)).replace(/^\S+\s/,'')||'Date';
+  if(!v){if(plan[eid])delP(eid);setComp(cid,'dd','');render();return}
+  setComp(cid,'dd',v);putP({...(plan[eid]||{c:Date.now()}),id:eid,t:'Date: '+txt,d:v,tm:'',w:'ab',rep:'',cat:'date',by:meW()||myId,m:Date.now()});
+  toast('Daten er lagt i kalenderen '+longDate(v).toLowerCase(),null);render()});
 document.addEventListener('submit',e=>{if(e.target.id!=='fWish')return;e.preventDefault();const me=meW(),t=$('#iWish').value.trim();if(!me)return;put({id:'wish-'+me,k:'wish',u:me,v:'eget',t});dwOpen=false;$('#iWish').blur();render()});
 
 // ---------- Hendelser for det nye ----------
@@ -1202,9 +1213,11 @@ function holidays(y){if(HCACHE[y])return HCACHE[y];const E=easter(y),r={},add=(d
   return HCACHE[y]=r}
 const holidaysOn=d=>holidays(+d.slice(0,4))[d]||[];
 const isRed=d=>holidaysOn(d).some(h=>h.red);
-function evRow(e,d,full){const c=evCol(e),cn=e.cat&&ecat(e.cat);
-  return `<button type="button" class="evc" data-a="evEdit" data-id="${esc(e.id)}" style="--c:${c}"><span class="tm">${e.tm?esc(e.tm):'<small>Hele<br>dagen</small>'}</span><span class="bd"><b>${esc(e.t)}${isNew(e)?' <span class="new">Ny</span>':''}</b><span>${cn?esc(cn[1])+' · ':''}${esc(nm(e.w||'ab'))}${e.til&&!e.rep?' · til '+esc(longDate(e.til).toLowerCase()):''}${e.rep==='y'?' · hvert år':''}${e.rep==='w'?' · hver uke':''}</span></span></button>`}
-const holRows=d=>holidaysOn(d).map(h=>`<div class="evc hol" style="--c:${h.red?'#d1343a':'var(--sun)'}"><span class="tm"><small>${h.red?'Rød dag':'Merke-<br>dag'}</small></span><span class="bd"><b>${esc(h.t)}</b><span>${h.red?'Helligdag':'Høytid / merkedag'}</span></span></div>`).join('');
+const ECI={bursdag:'🎂',date:'💕',fest:'🎉',venner:'👫',aktivitet:'⚽',familie:'👨‍👩‍👧',trening:'💪',jobb:'💼',helse:'🩺',reise:'✈️'};
+function evRow(e,d,full){const c=evCol(e),w=e.w&&e.w!=='ab'?nm(e.w):'';
+  const sub=[e.tm?'kl. '+e.tm:'Hele dagen',w,e.til&&!e.rep?'til '+longDate(e.til).toLowerCase():'',e.rep==='y'?'hvert år':e.rep==='w'?'hver uke':''].filter(Boolean).join(' · ');
+  return `<button type="button" class="evc" data-a="evEdit" data-id="${esc(e.id)}" style="--c:${c}"><span class="ei">${ECI[e.cat]||'📌'}</span><span class="bd"><b>${esc(e.t)}${isNew(e)?' <span class="new">Ny</span>':''}</b><span>${esc(sub)}</span></span></button>`}
+const holRows=d=>holidaysOn(d).map(h=>`<div class="evc hol" style="--c:${h.red?'#d1343a':'var(--sun)'}"><span class="ei">${h.red?'🇳🇴':'⭐'}</span><span class="bd"><b>${esc(h.t)}</b><span>${h.red?'Helligdag':'Høytid / merkedag'}</span></span></div>`).join('');
 let selDay=day(),calView=load(LS+'.calv','w'),calMonth=null;
 const WDS=['man.','tir.','ons.','tor.','fre.','lør.','søn.'];
 const mondayOf=s=>{const d=dObj(s);return addDays(s,-((d.getDay()+6)%7))};
@@ -1228,12 +1241,12 @@ function drawCal(){
   // Valgt dag
   const ev=eventsOn(selDay),ml=items['meal-'+selDay];
   $('#agTitle').innerHTML=`${esc(selDay===t?'I dag':selDay===addDays(t,1)?'I morgen':cap(WD[dObj(selDay).getDay()]))}<span>${esc(dObj(selDay).getDate()+'. '+MO[dObj(selDay).getMonth()])}</span>`;
-  const din=ml&&ml.t?`<div class="evc dinner"><span class="tm"><small>Middag</small></span><span class="bd"><b>${esc(ml.t)}</b><span>${ml.made?'Laget':'Planlagt middag'}</span></span></div>`:'';
+  const din=ml&&ml.t?`<div class="evc dinner"><span class="ei">🍲</span><span class="bd"><b>${esc(ml.t)}</b><span>${ml.made?'Middag · laget':'Middag'}</span></span></div>`:'';
   const hr=holRows(selDay);
-  $('#agList').innerHTML=ev.length||din||hr?hr+ev.map(e=>evRow(e,selDay,true)).join('')+din:`<div class="noev">Ingenting planlagt denne dagen.<br><button class="pri" data-a="evNew">Legg til en avtale</button></div>`;
+  $('#agList').innerHTML=ev.length||din||hr?hr+ev.map(e=>evRow(e,selDay,true)).join('')+din:`<div class="noev">☕ Ingenting planlagt.<br><button class="pri" data-a="evNew">+ Legg til</button></div>`;
   // Kommende
   const later=Object.values(plan).filter(e=>!e.rep&&e.d>t&&e.d<=addDays(t,120)&&e.d!==selDay).sort((a,b)=>a.d.localeCompare(b.d)||(a.tm||'').localeCompare(b.tm||'')).slice(0,15);
-  let last='';$('#lLater').innerHTML=later.length?later.map(e=>{const h=e.d!==last?`<div class="lh">${esc(longDate(e.d))}</div>`:'';last=e.d;return h+evRow(e,e.d,true)}).join(''):'<p class="meta" style="margin:0">Ingen avtaler lenger fram ennå. Trykk på en dag i kalenderen og så på + for å legge inn.</p>';
+  let last='';$('#lLater').innerHTML=later.length?later.map(e=>{const n=dd(t,e.d),h=e.d!==last?`<div class="lh"><b>${n===1?'I morgen':cap(WD[dObj(e.d).getDay()])}</b> ${esc(dObj(e.d).getDate()+'. '+MO[dObj(e.d).getMonth()])}${n===1?'':`<span>${n<7?'om '+n+' dager':n<14?'neste uke':'om '+Math.round(n/7)+' uker'}</span>`}</div>`:'';last=e.d;return h+evRow(e,e.d,true)}).join(''):'<p class="meta" style="margin:0">Ingen kommende avtaler.</p>';
   $('#fab').hidden=$('#p-uka').hidden||isAdmin();
   drawCd();
 }
@@ -1502,7 +1515,7 @@ function drawComp(ws,wd){
   const pw=(items['comp-w-'+wd[0]]||{}).p;
   $('#scLead').textContent=(!tt?'Ingen poeng ennå denne uka. Første kryss gjelder!':lead?nm(lead)+' leder med '+diff+(diff===1?' poeng':' poeng'):'Helt likt!')+(pw?' · Premie: '+pw:'');
   if(!busy($('#fPrizeW')))$('#pW').value=pw||'';
-  if(!busy($('#dateWish')))drawWish(lead,tt);
+  if(!busy($('#dateWish')))drawWish();
   const mk=day().slice(0,7),pm=(items['comp-m-'+mk]||{}).p;
   if(!busy($('#fPrizeM')))$('#pM').value=pm||'';
   $('#pMl').textContent='Vinneren av '+MO[new Date().getMonth()]+' får';
