@@ -1976,7 +1976,7 @@ function drawDash(habs,need,shop,invs){
   const todoL=[...ev.map(e=>({o:e.tm||'00:00',dot:e.w&&e.w!=='ab'?hc(e.w):'#fff',tm:e.tm||'Hele dagen',t:e.t,who:e.w&&e.w!=='ab'?nm(e.w):''})),
     ...cs.filter(c=>c.last!==day()).map(c=>({o:'99',dot:'#c98cff',tm:'Vask',t:c.t,who:turn(c)!=='ab'&&turn(c)?nm(turn(c)):''})),
     ...(me?gl.filter(x=>!hlog(x,me).includes(day())).map(x=>({o:'9999',dot:'#ff9b7f',tm:'Mål',t:x.t+(x.per==='w'?' ('+wd.filter(d=>hlog(x,me).includes(d)).length+'/'+(x.n||1)+' denne uka)':''),who:''})):[]),
-    ...all('todo').filter(t=>!t.done).sort((a,b)=>a.c-b.c).map(t=>({o:t.due?'998'+t.due:'999',dot:t.due&&dd(day(),t.due)<0?'#e5484d':'#5fd3b8',tm:t.due?dueTxt(t.due).replace('Frist ',''):'Gjør',t:t.t,who:t.w&&t.w!=='ab'?nm(t.w):''}))].sort((a,b)=>a.o.localeCompare(b.o));
+    ...all('todo').filter(t=>!t.done).sort((a,b)=>a.c-b.c).map(t=>({o:t.due?'998'+t.due:'999',dot:t.due&&dd(day(),t.due)<0?'#e5484d':'#5fd3b8',tm:'Gjør',t:t.t,who:t.w&&t.w!=='ab'?nm(t.w):''}))].sort((a,b)=>a.o.localeCompare(b.o));
   const tl=todoL.slice(0,6).map(x=>`<span class="trow2"><i style="background:${x.dot}"></i><b>${esc(x.tm)}</b><span>${esc(x.t)}${x.who?` <small>${esc(x.who)}</small>`:''}</span></span>`).join('');
   const urg=need.filter(n=>n.first===0||n.first===1),urg0=need.filter(n=>n.first===0);
   const missNames=SIMPLE?need.filter(n=>(n.ds||[]).includes('meal-'+day())).map(n=>cap(n.t)):ig.filter(q=>{const x=inv[q.k];return !(x&&x.q>0&&(!q.q||x.u!==q.u||x.q>=q.q))}).map(q=>q.t);
