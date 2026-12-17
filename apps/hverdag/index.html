@@ -1115,8 +1115,13 @@ const wishOf=u=>items['wish-'+u];
 function wishTxt(w){if(!w||!w.v)return'';if(w.v==='eget')return w.t||'';const d=DW.find(x=>x[0]===w.v);return d?d[2]:''}
 function wishIc(w){if(!w||!w.v)return'';const d=DW.find(x=>x[0]===w.v);return ei(d?d[1]:'✏️')}
 function drawWish(){const us=users(),me=meW(),lm=monthRange(-1),lwin=winner(score(lm[0],lm[1])),cm=monthRange(0),lead=winner(score(cm[0],cm[1]));
-  let h='';if(lwin&&wishTxt(wishOf(lwin))){const mk=lm[0].slice(0,7),dt=(items['comp-m-'+mk]||{}).dd;
-    h+=`<div class="dwin">${ei('🏆')} ${esc(nm(lwin))} vant ${MO[lm[2]]} og bestemmer hva dere gjør: ${wishIc(wishOf(lwin))} ${esc(wishTxt(wishOf(lwin)))}
+  const mk=lm[0].slice(0,7),lc=items['comp-m-'+mk]||{},dt=lc.dd,lsc=score(lm[0],lm[1]),tie=!lwin&&tot(lsc)>0;
+  if(lwin&&!lc.wv&&ready&&wishTxt(wishOf(lwin))){const w=wishOf(lwin);setTimeout(()=>{if(!(items['comp-m-'+mk]||{}).wv)put({...(items['comp-m-'+mk]||{id:'comp-m-'+mk,k:'comp'}),wv:w.v,wt:w.t||''})},0)}
+  const lw=lc.wv?{v:lc.wv,t:lc.wt}:lwin?wishOf(lwin):null;
+  const dp=`<label class="datep dwd ${dt?'har':''}"><span>${ei('📅')} ${dt?esc(longDate(dt)):'Velg dag sammen'}</span><input type="date" id="dwDate" data-m="${esc(mk)}" value="${esc(dt||'')}" min="${day()}" aria-label="Dag for daten"></label>`;
+  let h='';if(tie)h+=`<div class="dwin">${ei('💕')} Likt i ${MO[lm[2]]}. Dere bestemmer daten sammen.${dp}</div>`;
+  if(lwin&&wishTxt(lw)){
+    h+=`<div class="dwin">${ei('🏆')} ${esc(nm(lwin))} vant ${MO[lm[2]]} og bestemmer hva dere gjør: ${wishIc(lw)} ${esc(wishTxt(lw))}
     <label class="datep dwd ${dt?'har':''}"><span>${ei('📅')} ${dt?esc(longDate(dt)):'Velg dag sammen'}</span><input type="date" id="dwDate" data-m="${esc(mk)}" value="${esc(dt||'')}" min="${day()}" aria-label="Dag for daten"></label></div>`}
   if(lead&&wishTxt(wishOf(lead)))h+=`<div class="dwin">${ei('👑')} ${esc(nm(lead))} leder ${MO[cm[2]]} og kan få bestemme: ${wishIc(wishOf(lead))} ${esc(wishTxt(wishOf(lead)))}</div>`;
   h+=us.map(u=>{const w=wishOf(u),t=wishTxt(w),mine=u===me;
@@ -1124,7 +1129,7 @@ function drawWish(){const us=users(),me=meW(),lm=monthRange(-1),lwin=winner(scor
     ${mine?(dwOpen||!t?`<div class="dwc">${DW.map(([k,i,n])=>`<button type="button" data-a="dwPick" data-v="${k}" aria-pressed="${!!w&&w.v===k}">${ei(i)} ${n}</button>`).join('')}</div>${w&&w.v==='eget'?`<form class="dwe" id="fWish"><input id="iWish" maxlength="60" value="${esc(w.t||'')}" placeholder="Hva har du lyst til?" autocomplete="off"><button class="pri">Lagre</button></form>`:''}`:`<button type="button" class="link" data-a="dwEdit" style="margin-top:6px">Endre ønsket mitt</button>`):''}</div>`}).join('');
   $('#dateWish').innerHTML=h}
 document.addEventListener('change',e=>{if(e.target.id!=='dwDate')return;const v=e.target.value,mk=e.target.dataset.m,cid='comp-m-'+mk,eid='date-m-'+mk,lm=monthRange(-1);
-  const lwin=winner(score(lm[0],lm[1])),txt=wishTxt(wishOf(lwin))||'Date';
+  const lwin=winner(score(lm[0],lm[1])),lc=items[cid]||{},txt=wishTxt(lc.wv?{v:lc.wv,t:lc.wt}:wishOf(lwin))||'Date';
   if(!v){if(plan[eid])delP(eid);setComp(cid,'dd','');render();return}
   setComp(cid,'dd',v);putP({...(plan[eid]||{c:Date.now()}),id:eid,t:'Date: '+txt,d:v,tm:'',w:'ab',rep:'',cat:'date',by:meW()||myId,m:Date.now()});
   toast('Daten er lagt i kalenderen '+longDate(v).toLowerCase(),null);render()});
@@ -1434,6 +1439,9 @@ async function migrate(d,uid){try{
   for(let v of docs){if(!items[v.id]){if(v.k==='habit'){v={...v,logs:{a:v.log||[]}};delete v.log}put(v)}d.doc('data/users/'+uid+'/'+v.id).delete().catch(()=>{})}
   batching--;render();toast('Det du hadde lagt inn, er flyttet over til den felles appen',null);
 }catch(e){batching=0}}
+let shownDay=day();
+const dayCheck=()=>{if(day()!==shownDay){shownDay=day();render()}};
+setInterval(dayCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){dayCheck();render()}});
 function local(){seedRec();status('Lagres på denne enheten');$('#shareHint').textContent='Ukeplanen deles når dere begge er logget inn og har tilgang til appen. Nå lagres den bare på denne enheten.';ready=true;seed();autoMake()}
 if(!window.Husstand)setTimeout(()=>{if(!ready&&!db)local()},12000);
 
@@ -1472,7 +1480,7 @@ function clearAwayMeals(){let n=0;for(let i=0;i<7;i++){const d=day(i);for(const[
 function render(){if(!batching&&ready&&clearAwayMeals())return render();
   const now=new Date();if(!$('#packSheet').hidden)drawPack();
   {const hd=holidaysOn(day());$('#date').textContent=cap(WD[now.getDay()])+' '+now.getDate()+'. '+MO[now.getMonth()]+(hd.length?' · '+hd.map(h=>h.t).join(', '):'')}
-  const todos=all('todo'),habs=all('habit'),shop=all('shop'),need=needs(),inv=invBy(),invs=Object.values(inv);
+  const todos=all('todo').filter(t=>!t.done||t.doneOn===day()),habs=all('habit'),shop=all('shop'),need=needs(),inv=invBy(),invs=Object.values(inv);
   const me=meW(),left=todos.filter(t=>!t.done).length,hd=habs.filter(h=>hlog(h,me).includes(day())).length;
   const tm=items['meal-'+day()];
   const nNew=Object.values(plan).filter(isNew).length,nToday=eventsOn(day()).length;
@@ -1733,8 +1741,10 @@ document.addEventListener('click',e=>{
   if(b.dataset.a==='delUser'&&isAdmin()){const d=uDoc(b.dataset.u);if(d)tx(d.name+' er fjernet',()=>del(d.id));return}
   const a=b.dataset.a,id=b.dataset.id,o=items[id];
   if((a==='tog'||a==='hab')&&o&&o.k!=='shop'&&!meW()){toast('Logg inn som en vanlig bruker for å krysse av',null);return}
+  if(a==='tog'&&o&&o.k==='todo'){const me=meW();if(o.done&&o.doneBy&&o.doneBy!==me){toast('Bare '+nm(o.doneBy)+' kan ta bort haken',null);return}
+    if(!o.done&&o.w&&o.w!=='ab'&&o.w!==me){toast('Dette er '+nm(o.w)+' sin oppgave',null);return}}
   if(a==='tog'&&o){batching++;if(o.k==='todo'){if(o.done){unaward('t-'+o.id,o.doneBy);(o.also||[]).forEach(w=>unaward('t-'+o.id,w))}else award('t-'+o.id,meW(),1,'Gjøremål: '+o.t)}
-    put({...o,done:!o.done,doneBy:o.done?null:meW(),also:[]});batching--;render()}
+    put({...o,done:!o.done,doneBy:o.done?null:meW(),doneOn:o.done?null:day(),also:[]});batching--;render()}
   else if(a==='hab'&&o){const w=meW(),log=new Set(hlog(o,w)),ref='h-'+o.id+'-'+day();batching++;
     if(log.has(day())){log.delete(day());unaward(ref,w)}else{log.add(day());award(ref,w,1,'Mål: '+o.t)}
     if(o.per==='w'){const wds=weekDays(0),cnt=wds.filter(d=>log.has(d)).length,bref='gw-'+o.id+'-'+wds[0];
@@ -1747,6 +1757,8 @@ document.addEventListener('click',e=>{
     if((o.also||[]).includes(me)){put({...o,also:o.also.filter(w=>w!==me)});unaward(ref,me);toast('Du var ikke med likevel',null);return}
     tx('Du var med · +'+n+' poeng',()=>{put({...o,also:[...(o.also||[]),me]});award(ref,me,n,(ch&&o.sec!=='todo'?'Vask: ':'Gjøremål: ')+o.t)})}
   else if(a==='choreDone'&&o){const me=meW();if(!me){toast('Logg inn som en vanlig bruker for å krysse av',null);return}
+    if(o.last===day()&&o.lastBy&&o.lastBy!==me){toast('Bare '+nm(o.lastBy)+' kan ta bort haken',null);return}
+    if(o.last!==day()&&o.w&&o.w!=='ab'&&o.w!=='rot'&&o.w!==me){toast('Dette er '+nm(o.w)+' sin oppgave',null);return}
     if(o.last===day()){const by=[o.lastBy,...(o.also||[])];tx('«'+o.t+'» ikke gjort likevel',()=>{put({...o,last:o.prev||null,lastBy:null,also:[]});by.forEach(w=>unaward('c-'+o.id+'-'+day(),w))},false);return}
     tx('«'+o.t+'» gjort · +'+(o.p||2)+' poeng',()=>{put({...o,last:day(),lastBy:me,also:[],prev:o.last||null});award('c-'+o.id+'-'+day(),me,o.p||2,(o.sec==='todo'?'Gjøremål: ':'Vask: ')+o.t)})}
   else if(a==='addShop')addShop(b.dataset.t);
@@ -2001,7 +2013,7 @@ function drawDash(habs,need,shop,invs){
   <button class="glass todo2" data-a="goto" data-t="#gjor"><span class="lbl"><span>I dag skal vi</span><span>${todoL.length?todoL.length+' ting':''} ›</span></span>${tl||'<span class="trow2"><span>Ingenting planlagt. Kos dere!</span></span>'}${todoL.length>6?`<span class="more">+${todoL.length-6} til</span>`:''}<span class="more">I morgen: ${evT.length?esc(evT.slice(0,2).map(e=>(e.tm?e.tm+' ':'')+e.t).join(', '))+(evT.length>2?' …':''):'ingen avtaler'}</span></button>
   ${heroExtras()}
   <div class="shapes rings">
-   ${(()=>{const tA=[...all('todo'),...rtA.map(c=>({done:c.last===day()}))],tD=tA.filter(t=>t.done).length;return shp('s-ring','#cTodo',`<span class="k">Gjøremål</span><span class="n">${tD}/${tA.length}</span><span class="s">${!tA.length?'ingen':tD===tA.length?'alt gjort':'gjort'}</span>`,`--p:${tA.length?100*tD/tA.length:0};--rc:#8fdcff`)})()}
+   ${(()=>{const tA=[...all('todo').filter(t=>!t.done||t.doneOn===day()),...rtA.map(c=>({done:c.last===day()}))],tD=tA.filter(t=>t.done).length;return shp('s-ring','#cTodo',`<span class="k">Gjøremål</span><span class="n">${tD}/${tA.length}</span><span class="s">${!tA.length?'ingen':tD===tA.length?'alt gjort':'gjort'}</span>`,`--p:${tA.length?100*tD/tA.length:0};--rc:#8fdcff`)})()}
    ${shp('s-ring','#cVask',`<span class="k">Vask</span><span class="n">${cd}/${cs.length}</span><span class="s">${ov?ov+' over tid':'i dag'}</span>`,`--p:${cs.length?100*cd/cs.length:0};--rc:#b6f08a`)}
    ${shp('s-ring','#cGoals',`<span class="k">Mål</span><span class="n">${hd}/${gl.length}</span><span class="s">${!me?'logg inn':!gl.length?'ingen i dag':hd===gl.length?'alt nådd':'i dag'}</span>`,`--p:${gl.length?100*hd/gl.length:0};--rc:#ffffff`)}
   </div>
