@@ -1092,11 +1092,13 @@ const ORD=('Melk,Lettmelk,Helmelk,Havremelk,Fløte,Matfløte,Kremfløte,Rømme,L
 'Kaffe,Te,Juice,Appelsinjuice,Eplejuice,Saft,Brus,Cola,Pepsi Max,Coca cola zero,Farris,Vann,Øl,Vin,'+
 'Chips,Potetgull,Nøtter,Smågodt,Kjeks,Is,Popcorn,Boller,Kanelboller,Kake,'+
 'Toalettpapir,Dopapir,Tørkerull,Bossposer,Søppelposer,Oppvasktabletter,Oppvaskmiddel,Zalo,Vaskemiddel,Tøymykner,Såpe,Håndsåpe,Sjampo,Balsam,Tannkrem,Tannbørste,Deodorant,Bleier,Våtservietter,Batterier,Aluminiumsfolie,Bakepapir,Plastfolie,Fryseposer,Lyspærer,Stearinlys,Servietter').split(',');
+const DORD='Ut å spise,Sushi,Tapas,Indisk mat,Thaimat,Burger,Pizza,Kino,Teater,Konsert,Stand-up,Museum,Kunstutstilling,Bowling,Minigolf,Klatring,Escape room,Spa,Badeland,Svømmehall,Skøyter,Skitur,Fjelltur,Gåtur,Piknik,Brunsj,Kafé,Vinsmaking,Ølsmaking,Matlagingskurs,Lage pizza sammen,Bake sammen,Spillkveld,Filmkveld,Quiz,Karaoke,Dansing,Shopping,Bytur,Hotellnatt,Weekendtur,Hyttetur,Fisketur,Sykkeltur,Padling,Padel,Massasje,Sjokoladesmaking,Iskrem,Tivoli,Dyrepark,Akvarium,Keramikk,Male sammen,Bål og pølser,Stjernekikking,Solnedgangstur,Frokost på senga'.split(',');
+function learnDate(t){const k=key(t);if(!k)return;const o=items['dord-'+k];put({id:'dord-'+k,k:'dord',t:cap(t),n:((o&&o.n)||0)+1,c:Date.now()})}
 {const box=document.createElement('div');box.id='sugBox';box.hidden=true;document.body.append(box);let cur=null;
   const hide=()=>{box.hidden=true;cur=null};
   function show(el){const q=key(el.value||'');if(!q){hide();return}
-    const cnt={},seen=new Map();all('ord').forEach(o=>{cnt[key(o.t)]=o.n||0});
-    [...all('ord').map(o=>o.t),...[...$('#known').options].map(o=>o.value),...ORD].forEach(t=>{const k=key(t);if(k&&!seen.has(k))seen.set(k,cap(t))});
+    const dt=el.dataset.sug==='date',kk=dt?'dord':'ord',cnt={},seen=new Map();all(kk).forEach(o=>{cnt[key(o.t)]=o.n||0});
+    (dt?[...all('dord').map(o=>o.t),...all('wish').filter(w=>w.v==='eget').map(w=>w.t||''),...DORD]:[...all('ord').map(o=>o.t),...[...$('#known').options].map(o=>o.value),...ORD]).forEach(t=>{const k=key(t);if(k&&!seen.has(k))seen.set(k,cap(t))});
     const k2=[...seen].map(([k,t])=>[t,k]),by=(a,b)=>(cnt[b[1]]||0)-(cnt[a[1]]||0)||a[1].localeCompare(b[1],'no');
     const m=[...k2.filter(([t,k])=>k.startsWith(q)&&k!==q).sort(by),...k2.filter(([t,k])=>!k.startsWith(q)&&k.includes(q)).sort(by),...k2.filter(([t,k])=>!k.includes(q)&&k.split(' ').some(w=>w.startsWith(q))).sort(by)].slice(0,6);
     if(!m.length){hide();return}cur=el;
@@ -1131,14 +1133,14 @@ function drawWish(){const us=users(),me=meW(),lm=monthRange(-1),lwin=winner(scor
   if(lead&&wishTxt(wishOf(lead)))h+=`<div class="dwin">${ei('👑')} ${esc(nm(lead))} leder ${MO[cm[2]]} og kan få bestemme: ${wishIc(wishOf(lead))} ${esc(wishTxt(wishOf(lead)))}</div>`;
   h+=us.map(u=>{const w=wishOf(u),t=wishTxt(w),mine=u===me;
     return `<div class="dwu"><div class="dwh"><span class="av" style="background:${col(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span><b>${esc(nm(u))}</b><span class="dv ${t?'':'none'}">${t?wishIc(w)+' '+esc(t):'Ikke valgt'}</span></div>
-    ${mine?(dwOpen||!t?`<div class="dwc">${DW.map(([k,i,n])=>`<button type="button" data-a="dwPick" data-v="${k}" aria-pressed="${!!w&&w.v===k}">${ei(i)} ${n}</button>`).join('')}</div>${w&&w.v==='eget'?`<form class="dwe" id="fWish"><input id="iWish" maxlength="60" value="${esc(w.t||'')}" placeholder="Hva har du lyst til?" autocomplete="off"><button class="pri">Lagre</button></form>`:''}`:`<button type="button" class="link" data-a="dwEdit" style="margin-top:6px">Endre ønsket mitt</button>`):''}</div>`}).join('');
+    ${mine?(dwOpen||!t?`<div class="dwc">${DW.map(([k,i,n])=>`<button type="button" data-a="dwPick" data-v="${k}" aria-pressed="${!!w&&w.v===k}">${ei(i)} ${n}</button>`).join('')}</div>${w&&w.v==='eget'?`<form class="dwe" id="fWish"><input id="iWish" data-sug="date" maxlength="60" value="${esc(w.t||'')}" placeholder="Hva har du lyst til?" autocomplete="off"><button class="pri">Lagre</button></form>`:''}`:`<button type="button" class="link" data-a="dwEdit" style="margin-top:6px">Endre ønsket mitt</button>`):''}</div>`}).join('');
   $('#dateWish').innerHTML=h}
 document.addEventListener('change',e=>{if(e.target.id!=='dwDate')return;const v=e.target.value,mk=e.target.dataset.m,cid='comp-m-'+mk,eid='date-m-'+mk,lm=monthRange(-1);
   const lwin=winner(score(lm[0],lm[1])),lc=items[cid]||{},txt=wishTxt(lc.wv?{v:lc.wv,t:lc.wt}:wishOf(lwin))||'Date';
   if(!v){if(plan[eid])delP(eid);setComp(cid,'dd','');render();return}
   setComp(cid,'dd',v);putP({...(plan[eid]||{c:Date.now()}),id:eid,t:'Date: '+txt,d:v,tm:'',w:'ab',rep:'',cat:'date',by:meW()||myId,m:Date.now()});
   toast('Daten er lagt i kalenderen '+longDate(v).toLowerCase(),null);render()});
-document.addEventListener('submit',e=>{if(e.target.id!=='fWish')return;e.preventDefault();const me=meW(),t=$('#iWish').value.trim();if(!me)return;put({id:'wish-'+me,k:'wish',u:me,v:'eget',t});dwOpen=false;$('#iWish').blur();render()});
+document.addEventListener('submit',e=>{if(e.target.id!=='fWish')return;e.preventDefault();const me=meW(),t=$('#iWish').value.trim();if(!me)return;put({id:'wish-'+me,k:'wish',u:me,v:'eget',t});learnDate(t);dwOpen=false;$('#iWish').blur();render()});
 
 // ---------- Hendelser for det nye ----------
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
