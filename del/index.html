@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="no">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Del appene</title>
+  <meta name="description" content="Små apper for hverdagen. Gratis, uten reklame.">
+  <meta name="theme-color" content="#4b1f48">
+  <link rel="icon" href="../ikon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <style>
+    @font-face { font-family: Nunito; font-style: normal; font-weight: 400 900; font-display: swap; src: url(nunito.woff2) format('woff2'); }
+    :root {
+      --g1: #4b1f48; --g2: #8e2f6f; --g3: #ff7a59; --farge: #8e2f6f;
+      --bakgrunn: #fbf3ef; --kort: #fff; --tekst: #2b1a2a; --dempet: #7d6875; --kant: #f1e1d6; --myk: #f8e8ee;
+      color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root { --bakgrunn: #1d1320; --kort: #2a1d2d; --tekst: #f6e9f1; --dempet: #bba5b5; --kant: #3d2b40; --myk: #352538; --farge: #e07aa8; }
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: Nunito, system-ui, -apple-system, sans-serif; background: var(--bakgrunn); color: var(--tekst);
+      min-height: 100dvh; -webkit-tap-highlight-color: transparent; line-height: 1.45;
+      padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    header {
+      background: linear-gradient(135deg, var(--g1), var(--g2) 60%, var(--g3));
+      color: #fff; padding: calc(env(safe-area-inset-top) + 1.75rem) 1.25rem 2.5rem;
+      border-radius: 0 0 2rem 2rem; text-align: center;
+    }
+    header h1 { margin: 0; font-size: 2rem; font-weight: 900; }
+    header p { margin: .4rem auto 1.1rem; max-width: 26rem; opacity: .92; }
+    main { max-width: 34rem; margin: -1.25rem auto 0; padding: 0 1rem 2.5rem; display: grid; gap: 1rem; }
+    .kort { background: var(--kort); border: 1px solid var(--kant); border-radius: 1.4rem; padding: 1.1rem; box-shadow: 0 6px 20px rgba(75, 31, 72, .07); }
+    .app { display: flex; gap: .9rem; align-items: center; }
+    .app img { width: 4rem; height: 4rem; border-radius: 1rem; flex: none; }
+    .app h2 { margin: 0; font-size: 1.3rem; font-weight: 900; }
+    .app p { margin: .1rem 0 0; color: var(--dempet); }
+    .knapper { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+    button, .knapp {
+      font: inherit; font-weight: 800; border: 0; border-radius: 999px; padding: .7rem 1.1rem; cursor: pointer;
+      background: var(--farge); color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: .4rem;
+    }
+    button:active, .knapp:active { transform: scale(.97); }
+    .myk { background: var(--myk); color: var(--tekst); }
+    header button { background: #fff; color: var(--g1); font-size: 1.05rem; padding: .8rem 1.4rem; }
+    ul.punkt { margin: .6rem 0 0; padding-left: 1.2rem; }
+    ul.punkt li { margin: .2rem 0; }
+    .qr { display: none; text-align: center; margin-top: .9rem; }
+    .qr.vis { display: block; }
+    .qr img { width: 13rem; max-width: 80%; background: #fff; border-radius: 1rem; padding: .5rem; }
+    .qr small { display: block; color: var(--dempet); }
+    h3 { margin: 0 0 .4rem; font-size: 1.1rem; font-weight: 900; }
+    ol { margin: .3rem 0 0; padding-left: 1.3rem; }
+    ol li { margin: .35rem 0; }
+    details { border-top: 1px solid var(--kant); padding-top: .6rem; margin-top: .6rem; }
+    details:first-of-type { border: 0; margin: 0; padding: 0; }
+    summary { font-weight: 800; cursor: pointer; padding: .3rem 0; }
+    .liten { color: var(--dempet); font-size: .9rem; }
+    #melding {
+      position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 1.25rem); transform: translate(-50%, 150%);
+      background: var(--tekst); color: var(--bakgrunn); font-weight: 800; padding: .7rem 1.2rem; border-radius: 999px;
+      transition: transform .25s; pointer-events: none; max-width: 90vw; text-align: center;
+    }
+    #melding.vis { transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Appene mine</h1>
+    <p>Små apper for hverdagen. Gratis, uten reklame, og de virker rett fra hjemskjermen.</p>
+    <button type="button" data-del="side">📤 Del denne siden</button>
+  </header>
+
+  <main>
+    <section class="kort" id="hverdag">
+      <div class="app">
+        <img src="../apps/hverdag/ikon-192.png" alt="">
+        <div><h2>Hverdag</h2><p>Gjøremål, ukeplan, middager, handleliste og poeng for hele husstanden.</p></div>
+      </div>
+      <ul class="punkt liten">
+        <li>Alle i husstanden ser det samme, live på hver sin telefon.</li>
+        <li>Krever en konto (e-post og passord).</li>
+      </ul>
+      <div class="knapper">
+        <button type="button" data-del="hverdag">📤 Del</button>
+        <button type="button" class="myk" data-kopier="hverdag">🔗 Kopier lenke</button>
+        <button type="button" class="myk" data-qr="hverdag">▦ QR-kode</button>
+      </div>
+      <div class="qr" id="qr-hverdag"><img src="qr-hverdag.svg" alt="QR-kode til Hverdag"><small>Be den andre skanne koden med kameraet</small></div>
+    </section>
+
+    <section class="kort" id="abonnement">
+      <div class="app">
+        <img src="../apps/abonnement/ikon-192.png" alt="">
+        <div><h2>Abonnement</h2><p>Oversikt over alle abonnementene og hva de koster i måneden.</p></div>
+      </div>
+      <ul class="punkt liten">
+        <li>Bruker samme konto og husstand som Hverdag.</li>
+        <li>Har du konto i Hverdag, logger du bare inn.</li>
+      </ul>
+      <div class="knapper">
+        <button type="button" data-del="abonnement">📤 Del</button>
+        <button type="button" class="myk" data-kopier="abonnement">🔗 Kopier lenke</button>
+        <button type="button" class="myk" data-qr="abonnement">▦ QR-kode</button>
+      </div>
+      <div class="qr" id="qr-abonnement"><img src="qr-abonnement.svg" alt="QR-kode til Abonnement"><small>Be den andre skanne koden med kameraet</small></div>
+    </section>
+
+    <section class="kort">
+      <h3>Slik kommer du i gang</h3>
+      <details open>
+        <summary>1. Legg appen på hjemskjermen</summary>
+        <p><strong>iPhone:</strong> Åpne lenken i <strong>Safari</strong>. Trykk på Del-knappen (firkanten med pil opp), og velg <strong>«Legg til på Hjem-skjerm»</strong>. La «Åpne som nettapp» være på, og trykk «Legg til».</p>
+        <p><strong>Android:</strong> Åpne lenken i <strong>Chrome</strong>. Trykk ⋮ øverst til høyre og velg <strong>«Installer app»</strong> eller «Legg til på startsiden».</p>
+        <p class="liten">Åpne appen fra ikonet på hjemskjermen etterpå. Da ser den ut og virker som en vanlig app.</p>
+      </details>
+      <details>
+        <summary>2. Lag konto</summary>
+        <ol>
+          <li>Åpne Hverdag (eller Abonnement) og velg å lage konto.</li>
+          <li>Skriv fornavn, e-post og et passord.</li>
+          <li>Får du en e-post fra appen, trykk på lenken i den og logg inn.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>3. Lag din egen husstand, eller bli med i en</summary>
+        <p><strong>Ny husstand:</strong> Trykk «Lag ny husstand» og gi den et navn, f.eks. «Storgata 5». Du starter med en tom app som bare dere ser.</p>
+        <p><strong>Bli med i en husstand:</strong> Be noen som allerede er med om koden. De finner den i menyen (trykk på rundingen med forbokstaven din øverst) under «Husstand og invitasjon». Trykk «Bli med med en kode» og skriv den inn.</p>
+        <p class="liten">Inviter resten av husstanden på samme måte: del appen med dem, og gi dem koden.</p>
+      </details>
+      <details>
+        <summary>Hva med personvern?</summary>
+        <p>Appen lagrer e-posten, fornavnet ditt og det dere legger inn. Bare de som er med i husstanden din kan se dataene. Du kan slette kontoen din når som helst fra menyen.</p>
+      </details>
+    </section>
+
+    <section class="kort" style="text-align:center">
+      <h3>Vis frem denne siden</h3>
+      <p class="liten" style="margin:0">La noen skanne koden, så får de hele oversikten på sin telefon.</p>
+      <div class="qr vis"><img src="qr-del.svg" alt="QR-kode til denne siden"></div>
+    </section>
+  </main>
+
+  <div id="melding" role="status" aria-live="polite"></div>
+
+  <script>
+    // Lenkene peker alltid til de ekte appene (aldri testversjonen).
+    const ROT = 'https://theteefive.github.io/mobilapper/';
+    const DELING = {
+      side: { url: ROT + 'del/', tittel: 'Appene mine', tekst: 'Hei! Her er noen små apper jeg har laget. Gratis og uten reklame. Se hvordan du kommer i gang her:' },
+      hverdag: { url: ROT + 'apps/hverdag/', tittel: 'Hverdag', tekst: 'Hei! Prøv Hverdag, appen vi bruker til gjøremål, middager og handleliste. Åpne lenken, legg den på hjemskjermen (iPhone: Safari → Del → «Legg til på Hjem-skjerm»), lag konto og en husstand:' },
+      abonnement: { url: ROT + 'apps/abonnement/', tittel: 'Abonnement', tekst: 'Hei! Prøv Abonnement, en enkel app for å holde oversikt over abonnementene dine. Åpne lenken og legg den på hjemskjermen (iPhone: Safari → Del → «Legg til på Hjem-skjerm»):' },
+    };
+
+    const melding = document.getElementById('melding');
+    let tid;
+    function vis(tekst) {
+      melding.textContent = tekst; melding.classList.add('vis');
+      clearTimeout(tid); tid = setTimeout(() => melding.classList.remove('vis'), 2600);
+    }
+
+    async function kopier(tekst) {
+      try { await navigator.clipboard.writeText(tekst); return true; } catch (e) {}
+      // Reserve for eldre nettlesere
+      const t = document.createElement('textarea');
+      t.value = tekst; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;opacity:0;font-size:16px';
+      document.body.appendChild(t); t.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      t.remove(); return ok;
+    }
+
+    async function del(id) {
+      const d = DELING[id];
+      if (navigator.share) {
+        try { await navigator.share({ title: d.tittel, text: d.tekst, url: d.url }); return; }
+        catch (e) { if (e.name === 'AbortError') return; }
+      }
+      // Ingen delemeny (f.eks. på PC): kopier tekst og lenke i stedet.
+      if (await kopier(d.tekst + ' ' + d.url)) vis('Kopiert! Lim inn i en melding.');
+      else vis(d.url);
+    }
+
+    document.addEventListener('click', async (ev) => {
+      const b = ev.target.closest('button');
+      if (!b) return;
+      if (b.dataset.del) del(b.dataset.del);
+      if (b.dataset.kopier) vis(await kopier(DELING[b.dataset.kopier].url) ? 'Lenken er kopiert' : DELING[b.dataset.kopier].url);
+      if (b.dataset.qr) {
+        const q = document.getElementById('qr-' + b.dataset.qr);
+        q.classList.toggle('vis');
+        if (q.classList.contains('vis')) q.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+  </script>
+</body>
+</html>
