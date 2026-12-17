@@ -230,8 +230,8 @@
   {
     "id": 39,
     "dato": "2026-12-17",
-    "app": "hverdag",
-    "tekst": "Enklere mat: handlelista har bare navn, ingredienser har ingen mengder, og Lager er skjult. Kryss av det dere kjøper eller har."
+    "app": "abonnement",
+    "tekst": "Ny fane for forsikringer. Velg hvem hvert abonnement eller hver forsikring gjelder for, og se oversikten per person."
   },
   {
     "id": 40,
@@ -242,7 +242,13 @@
   {
     "id": 41,
     "dato": "2026-12-17",
-    "app": "abonnement",
-    "tekst": "Ny fane for forsikringer. Velg hvem hvert abonnement eller hver forsikring gjelder for, og se oversikten per person."
+    "app": "hverdag",
+    "tekst": "Enklere mat: handlelista har bare navn, ingredienser har ingen mengder, og Lager er skjult. Kryss av det dere kjøper eller har."
+  },
+  {
+    "id": 42,
+    "dato": "2026-12-17",
+    "app": "hverdag",
+    "tekst": "Ryddigere app: Oppgaver har ett skjema for alt nytt, I dag viser gjøremål, vask og mål likt med hake, og ukemeny og middager er slankere. Poeng teller nå per måned, og vinneren bestemmer daten."
   }
 ]
