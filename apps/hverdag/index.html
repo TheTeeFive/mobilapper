@@ -1480,7 +1480,7 @@ function clearAwayMeals(){let n=0;for(let i=0;i<7;i++){const d=day(i);for(const[
 function render(){if(!batching&&ready&&clearAwayMeals())return render();
   const now=new Date();if(!$('#packSheet').hidden)drawPack();
   {const hd=holidaysOn(day());$('#date').textContent=cap(WD[now.getDay()])+' '+now.getDate()+'. '+MO[now.getMonth()]+(hd.length?' · '+hd.map(h=>h.t).join(', '):'')}
-  const todos=all('todo').filter(t=>!t.done||t.doneOn===day()),habs=all('habit'),shop=all('shop'),need=needs(),inv=invBy(),invs=Object.values(inv);
+  const todos=all('todo').filter(t=>!t.done||doneDay(t)===day()),habs=all('habit'),shop=all('shop'),need=needs(),inv=invBy(),invs=Object.values(inv);
   const me=meW(),left=todos.filter(t=>!t.done).length,hd=habs.filter(h=>hlog(h,me).includes(day())).length;
   const tm=items['meal-'+day()];
   const nNew=Object.values(plan).filter(isNew).length,nToday=eventsOn(day()).length;
@@ -1935,6 +1935,7 @@ function choreRow(c,full){const n=dueIn(c),done=c.last===day(),id=esc(c.id),t=tu
   const who=t==='ab'?'':' · '+(c.w==='rot'?nm(t)+' sin tur':nm(t));
   const ed=full?edBox(c.id,`<div class="ced"><select data-cid="${id}" data-cf="every" aria-label="Hvilken uke"${c.every<7?' disabled':''}>${WKO(wkOf(c.every))}</select><select data-cid="${id}" data-cf="wd" aria-label="Hvilken dag">${WDO(c.every<4?(c.every===1?'d':'d'+c.every):c.wd!=null?String(c.wd):'')}</select><select data-cid="${id}" data-cf="w" aria-label="Hvem">${choreWho(c.w)}</select><select data-cid="${id}" data-cf="p" aria-label="Poeng">${[1,2,3,4,5].map(v=>`<option value="${v}"${v===(c.p||2)?' selected':''}>${v} poeng</option>`).join('')}</select></div>`):'';
   return `<li class="row urow chore ${done?'done':''} ${n<0&&!done?'over':''}"><button class="chk" data-a="choreDone" data-id="${id}" aria-label="Gjort">✓</button><span class="t"><b>${esc(c.t)}</b><span class="meta">${esc(st)} · ${esc(evLabel(c.every).toLowerCase()+(c.wd!=null&&c.every>3?' på '+WDN[c.wd]:''))}${esc(who)} · ${c.p||2} p</span></span>${alsoBtn(done&&c.lastBy&&(c.w||'ab')==='ab',doers(c),c.id)}${edBtn(c.id)}</li>`+ed}
+const doneDay=t=>t.doneOn||(items[pid('t-'+t.id,t.doneBy)]||{}).d||'';
 const tRef=o=>o.k==='chore'?'c-'+o.id+'-'+day():'t-'+o.id;
 function doers(o){const by=o.k==='chore'?o.lastBy:o.doneBy,r=tRef(o);return by?[by,...users().filter(u=>u!==by&&items[pid(r,u)])]:[]}
 function alsoBtn(on,ws,id){const me=meW();if(!on||!me||ws[0]===me)return '';const w=ws.includes(me);return `<button class="also${w?' on':''}" data-a="alsoMe" data-id="${esc(id)}" aria-pressed="${w}">${w?'✓ Var med':'+ Var med'}</button>`}
@@ -2015,7 +2016,7 @@ function drawDash(habs,need,shop,invs){
   <button class="glass todo2" data-a="goto" data-t="#gjor"><span class="lbl"><span>I dag skal vi</span><span>${todoL.length?todoL.length+' ting':''} ›</span></span>${tl||'<span class="trow2"><span>Ingenting planlagt. Kos dere!</span></span>'}${todoL.length>6?`<span class="more">+${todoL.length-6} til</span>`:''}<span class="more">I morgen: ${evT.length?esc(evT.slice(0,2).map(e=>(e.tm?e.tm+' ':'')+e.t).join(', '))+(evT.length>2?' …':''):'ingen avtaler'}</span></button>
   ${heroExtras()}
   <div class="shapes rings">
-   ${(()=>{const tA=[...all('todo').filter(t=>!t.done||t.doneOn===day()),...rtA.map(c=>({done:c.last===day()}))],tD=tA.filter(t=>t.done).length;return shp('s-ring','#cTodo',`<span class="k">Gjøremål</span><span class="n">${tD}/${tA.length}</span><span class="s">${!tA.length?'ingen':tD===tA.length?'alt gjort':'gjort'}</span>`,`--p:${tA.length?100*tD/tA.length:0};--rc:#8fdcff`)})()}
+   ${(()=>{const tA=[...all('todo').filter(t=>!t.done||doneDay(t)===day()),...rtA.map(c=>({done:c.last===day()}))],tD=tA.filter(t=>t.done).length;return shp('s-ring','#cTodo',`<span class="k">Gjøremål</span><span class="n">${tD}/${tA.length}</span><span class="s">${!tA.length?'ingen':tD===tA.length?'alt gjort':'gjort'}</span>`,`--p:${tA.length?100*tD/tA.length:0};--rc:#8fdcff`)})()}
    ${shp('s-ring','#cVask',`<span class="k">Vask</span><span class="n">${cd}/${cs.length}</span><span class="s">${ov?ov+' over tid':'i dag'}</span>`,`--p:${cs.length?100*cd/cs.length:0};--rc:#b6f08a`)}
    ${shp('s-ring','#cGoals',`<span class="k">Mål</span><span class="n">${hd}/${gl.length}</span><span class="s">${!me?'logg inn':!gl.length?'ingen i dag':hd===gl.length?'alt nådd':'i dag'}</span>`,`--p:${gl.length?100*hd/gl.length:0};--rc:#ffffff`)}
   </div>
