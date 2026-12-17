@@ -390,7 +390,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 .evc .tm small{display:block;font-size:11px;color:var(--mut);font-weight:700}
 .evc{align-items:center!important;background:color-mix(in srgb,var(--c) 13%,var(--card))!important;border-radius:20px!important;padding:10px 12px!important;gap:12px}
 .evc .ei{width:42px;height:42px;flex:none;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 2px 6px color-mix(in srgb,var(--c) 25%,transparent)}
-.evc .bd{flex:1;min-width:0}.shpst{display:inline-block;align-self:flex-start;margin-top:8px;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(43,26,42,.12);color:#2b1a2a}.shpst.u{background:#2b1a2a;color:#fff}.shapes.duo[hidden]{display:none}.evc .ei.pot{background:var(--sun);color:#2b1a2a}.evc .ei.pot svg{width:20px;height:20px}
+.evc .bd{flex:1;min-width:0}.chosen .mk{min-height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:800;background:var(--card);color:var(--mut);border:1.5px solid var(--line)}.chosen .mk.on{background:#2f9e6e;border-color:#2f9e6e;color:#fff}.chosen.made{opacity:1}.shpst{display:inline-block;align-self:flex-start;margin-top:8px;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(43,26,42,.12);color:#2b1a2a}.shpst.u{background:#2b1a2a;color:#fff}.shapes.duo[hidden]{display:none}.evc .ei.pot{background:var(--sun);color:#2b1a2a}.evc .ei.pot svg{width:20px;height:20px}
 .evc .bd b{display:block;font-size:16px;font-weight:800;overflow-wrap:anywhere}
 .evc .bd span{font-size:13px;color:var(--mut);font-weight:700}
 .evc.dinner .bd{--c:var(--sun)}
@@ -1341,7 +1341,7 @@ function gotIt(n){const g=items['got-'+n.k];put({id:'got-'+n.k,k:'got',ds:[...ne
 // Laget middag: trekk fra lageret og husk hva som ble trukket
 function make(m,manual){
   const used=[];
-  for(const p of ings(m)){if(p.q<=0)continue;const h=invBy()[p.k];if(!h||h.u!==p.u)continue;
+  if(!SIMPLE)for(const p of ings(m)){if(p.q<=0)continue;const h=invBy()[p.k];if(!h||h.u!==p.u)continue;
     const nq=Math.max(0,h.q-p.q);used.push([h.id,h.q-nq]);put({...h,q:nq})}
   const w=meW();put({...m,made:true,used,madeBy:w||null});if(manual)award((m.k==='bf'?'b-':'m-')+m.d,w,m.k==='bf'?1:2,(m.k==='bf'?'Laget frokost: ':'Laget middag: ')+(m.t||''));
 }
@@ -1479,8 +1479,8 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
       if(SIMPLE)return `<span class="ing">${esc(p.t)}</span>`;
       return `<span class="ing ${c}" title="${esc(tip)}">${esc(p.t)}${p.q?' '+fmt(p.q,p.u):''}</span>`}).join('');
     const miss=ig.filter(p=>{const h=inv[p.k];return !h||h.q<=0||(p.q>0&&h.u===p.u&&h.q<p.q)}).length;
-    const sub=SIMPLE?(m.made?'Laget':''):m.made?'Laget – trukket fra lageret':!ig.length?'Ingen ingredienser lagt inn':miss?miss+(miss===1?' ingrediens mangler':' ingredienser mangler'):'Alt er hjemme';
-    return `<div class="mday2">${dh}<div class="chosen ${m.made?'made':''}"><span class="em">${MI.pot}</span><span class="nm2"><b>${esc(m.t)}</b>${sub?`<span>${esc(sub)}</span>`:''}${awd?`<span class="awl">${esc(awd)}</span>`:''}</span><button data-a="mealPick" data-d="${d}">Bytt</button></div>
+    const sub=SIMPLE?'':m.made?'Laget – trukket fra lageret':!ig.length?'Ingen ingredienser lagt inn':miss?miss+(miss===1?' ingrediens mangler':' ingredienser mangler'):'Alt er hjemme';
+    return `<div class="mday2">${dh}<div class="chosen ${m.made?'made':''}"><span class="em">${MI.pot}</span><span class="nm2"><b>${esc(m.t)}</b>${sub?`<span>${esc(sub)}</span>`:''}${awd?`<span class="awl">${esc(awd)}</span>`:''}</span>${SIMPLE&&i===0?`<button type="button" class="mk${m.made?' on':''}" data-a="${m.made?'unmake':'make'}" data-d="${d}" aria-pressed="${!!m.made}">${m.made?'✓ Laget':'Laget?'}</button>`:''}<button data-a="mealPick" data-d="${d}">Bytt</button></div>
       <div class="st">${ig.length?(m.made?`<button class="on" data-a="unmake" data-d="${d}">Laget ✓ · Angre</button>`:`<button data-a="make" data-d="${d}">Laget</button>`):''}${ig.length||rc?`<button data-a="igTog" data-d="${d}" aria-expanded="${igOpen.has(d)}">Ingredienser ${igOpen.has(d)?'▴':'▾'}</button>`:''}</div>
       ${igOpen.has(d)?`<div class="st igx">${chips}${rc?`<button data-a="recEdit" data-id="${esc(rc.id)}">Endre ingredienser</button>`:''}</div>`:''}${quick(d,'meal-')}</div>`}).join('');
   // Mine middager
@@ -1707,8 +1707,8 @@ document.addEventListener('click',e=>{
   else if(a==='ingAdd'){const d=b.dataset.d;drafts[d]=drafts[d]||rowsFrom((items['meal-'+d]||{}).g);drafts[d].push({q:'',u:'',t:''});render();const ns=document.querySelectorAll(`[data-in][data-d="${d}"]`);if(ns.length)ns[ns.length-1].focus()}
   else if(a==='ingDel'){const d=b.dataset.d;if(drafts[d]){drafts[d].splice(+b.dataset.i,1);saveIng(d);render()}}
   else if(a==='shopBuy'&&o){if(o.done)put({...o,done:false});else tx(SIMPLE?'«'+o.t+'» krysset av':'«'+o.t+'» kjøpt og lagt i lageret',()=>{const p=parse(o.t);if(p&&!SIMPLE)addInv(p);del(id)})}
-  else if(a==='make'){const m=items[(b.dataset.p||'meal-')+b.dataset.d];if(m)tx('«'+(m.t||'Middag')+'» er trukket fra lageret',()=>make(m,true))}
-  else if(a==='unmake'){const m=items[(b.dataset.p||'meal-')+b.dataset.d];if(m)tx('Ingrediensene er lagt tilbake i lageret',()=>unmake(m),false)}
+  else if(a==='make'){const m=items[(b.dataset.p||'meal-')+b.dataset.d];if(m)tx(SIMPLE?'«'+(m.t||'Middag')+'» er laget. Godt jobbet!':'«'+(m.t||'Middag')+'» er trukket fra lageret',()=>make(m,true))}
+  else if(a==='unmake'){const m=items[(b.dataset.p||'meal-')+b.dataset.d];if(m)tx(SIMPLE?'Ikke laget likevel':'Ingrediensene er lagt tilbake i lageret',()=>unmake(m),false)}
   else if((a==='inc'||a==='dec')&&o)put({...o,q:Math.max(0,Math.round((o.q+(a==='inc'?1:-1)*(o.k==='inv'?invStep(o):step(o.u)))*100)/100)});
   else if(a==='tGo')timerGo();
   else if(a==='tReset')timerReset();
