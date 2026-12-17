@@ -220,5 +220,11 @@
     "dato": "2026-12-17",
     "app": "hverdag",
     "tekst": "Vask: alle oppgaver har samme to valg, uke (Hver uke, Hver 2. uke …) og dag (Alle, Mandag …)."
+  },
+  {
+    "id": 38,
+    "dato": "2026-12-17",
+    "app": "hverdag",
+    "tekst": "Vask: dag-valget har Alle dager, Hver 2. dag, Hver 3. dag, Valgfri dag og hver ukedag."
   }
 ]
