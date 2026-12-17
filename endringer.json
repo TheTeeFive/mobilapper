@@ -214,5 +214,11 @@
     "dato": "2026-12-17",
     "app": "hverdag",
     "tekst": "Lager er kompakt: én linje per vare. Trykk på en vare for å endre den, og «Ferdig» for å lukke."
+  },
+  {
+    "id": 37,
+    "dato": "2026-12-17",
+    "app": "hverdag",
+    "tekst": "Vask: alle oppgaver har samme to valg, uke (Hver uke, Hver 2. uke …) og dag (Alle, Mandag …)."
   }
 ]
