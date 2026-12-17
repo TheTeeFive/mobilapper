@@ -180,6 +180,9 @@ ul{list-style:none;margin:0;padding:0}
 .urow:last-child{border-bottom:0}
 @media(max-width:560px){.urow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.urow input{grid-column:1/-1}}
 .aform{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.aform input,.aform select{flex:1 1 150px;width:auto}
+.sp2{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:20px}.sp2.lead{background:var(--soft)}.sp2 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:17px}.sp2 .p{display:flex;align-items:center;gap:4px}.sp2 .p svg.ic{color:var(--sun)}
+.wks{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.wkh{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--mut)}
+.wk2{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}.wk2 b{width:60px;flex:none}.wk2 .av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:900;flex:none}.wk2 span{flex:1;font-weight:700}.wk2 small{color:var(--mut);font-weight:700}.wk2.now b{color:var(--pri)}
 .score{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;align-items:center;text-align:center}
 .score .p{font-size:17px;font-weight:600}
 .score .n{font-size:clamp(48px,12vw,80px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
@@ -479,6 +482,7 @@ svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic
 <div class="score" id="score"></div>
 <div class="bar" id="scBar"></div>
 <p class="lead" id="scLead"></p>
+<div class="wks" id="wkStrip"></div>
 </div>
 <div class="grid" style="margin-top:16px">
 <div class="card">
@@ -486,7 +490,7 @@ svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic
 <div id="dateWish"></div>
 <form class="prize" id="fPrizeW" style="display:none"><label for="pW">Vinneren av uka får</label><input id="pW" placeholder="Bestemme neste date" autocomplete="off"><button class="pri">Lagre</button></form>
 <form class="prize" id="fPrizeM" style="display:none"><label for="pM" id="pMl">Vinneren av måneden får</label><input id="pM" placeholder="Velge helgetur eller restaurant" autocomplete="off"><button class="pri">Lagre</button></form>
-<div id="lastW" style="margin-top:16px"></div>
+<div id="lastW" style="margin-top:16px" hidden></div>
 </div>
 <div class="card">
 <h2>Gi et poeng</h2>
@@ -495,7 +499,7 @@ svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic
 <ul class="feed" id="feed"></ul>
 </div>
 </div>
-<div class="grid" style="margin-top:16px">
+<div class="grid" style="margin-top:16px" hidden>
 <div class="card">
 <h2 id="mTitle">Måneden</h2>
 <div id="mScore"></div>
@@ -1555,14 +1559,16 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
 function drawComp(ws,wd){
   const me=meW(),us=users(),lead=winner(ws),srt=Object.values(ws).sort((a,b)=>b-a),diff=srt.length>1?srt[0]-srt[1]:0,tt=tot(ws);
   const crown=w=>lead===w?' <span class="crown">Leder</span>':'';
-  $('#scTitle').textContent='Uke '+isoWeek(wd[0]);
-  const dl=6-((new Date().getDay()+6)%7);$('#scLeft').textContent=dl?dl+(dl===1?' dag':' dager')+' igjen':'Siste dag!';
-  $('#score').innerHTML=us.map(w=>`<div><div class="p">${esc(nm(w))}${crown(w)}</div><div class="n" style="color:${col(w)}">${ws[w]}</div></div>`).join(us.length===2?'<div class="vs">mot</div>':'');
-  $('#score').style.gridTemplateColumns=us.length===2?'minmax(0,1fr) auto minmax(0,1fr)':'';
-  $('#scBar').innerHTML=tt?us.map(w=>`<i style="width:${100*ws[w]/tt}%;background:${col(w)}"></i>`).join(''):'';
-  const pw=(items['comp-w-'+wd[0]]||{}).p;
-  $('#scLead').textContent=(!tt?'Ingen poeng ennå denne uka. Første kryss gjelder!':lead?nm(lead)+' leder med '+diff+(diff===1?' poeng':' poeng'):'Helt likt!')+(pw?' · Premie: '+pw:'');
-  if(!busy($('#fPrizeW')))$('#pW').value=pw||'';
+  {const mr=monthRange(0),mS=score(mr[0],mr[1]),mL=winner(mS),mT=tot(mS),ms2=Object.values(mS).sort((a,b)=>b-a),md2=ms2.length>1?ms2[0]-ms2[1]:0;
+  $('#scTitle').textContent=cap(MO[mr[2]]);
+  const dl=dd(day(),mr[1]);$('#scLeft').textContent=dl?dl+(dl===1?' dag':' dager')+' igjen':'Siste dag!';
+  $('#score').innerHTML=us.map(w=>`<div class="sp2${mL===w?' lead':''}"><span class="av" style="background:${col(w)}">${esc(nm(w).charAt(0).toUpperCase())}</span><div class="p">${esc(nm(w))}${mL===w?' '+ei('👑'):''}</div><div class="n" style="color:${col(w)}">${mS[w]}</div></div>`).join('');
+  $('#score').style.gridTemplateColumns=us.length<=3?`repeat(${us.length},minmax(0,1fr))`:'';
+  $('#scBar').innerHTML=mT?us.map(w=>`<i style="width:${100*mS[w]/mT}%;background:${col(w)}"></i>`).join(''):'';
+  $('#scLead').textContent=!mT?'Ingen poeng ennå denne måneden. Første kryss gjelder!':mL?nm(mL)+' leder med '+md2+' poeng og kan få bestemme daten':'Helt likt så langt!';
+  const wk=[];for(let o=0;o>=-5;o--){const ds=weekDays(o);if(ds[6]<mr[0])break;const sc=score(ds[0],ds[6]),w=winner(sc);wk.push(`<div class="wk2${o===0?' now':''}"><b>Uke ${isoWeek(ds[0])}</b>${w?`<span class="av" style="background:${col(w)}">${esc(nm(w).charAt(0).toUpperCase())}</span>`:''}<span>${tot(sc)?(w?esc(nm(w))+(o===0?' leder':' vant'):'Likt'):(o===0?'Ingen poeng ennå':'Ingen poeng')}</span><small>${tot(sc)?scTxt(sc):''}</small></div>`)}
+  $('#wkStrip').innerHTML=`<p class="wkh">Ukene</p>`+wk.join('')}
+  {const pw=(items['comp-w-'+wd[0]]||{}).p;if(!busy($('#fPrizeW')))$('#pW').value=pw||''}
   if(!busy($('#dateWish')))drawWish();
   const mk=day().slice(0,7),pm=(items['comp-m-'+mk]||{}).p;
   if(!busy($('#fPrizeM')))$('#pM').value=pm||'';
@@ -1940,10 +1946,11 @@ function drawDash(habs,need,shop,invs){
   const hi=(h<10?'God morgen':h<17?'Hei':h<22?'God kveld':'God natt')+(me?', '+nm(me):'')+'!';
   const txt=!t2?'Legg inn mål og vaskeoppgaver, så fylles ringen.':done===t2?'Alt er gjort i dag. Godt jobbet!':`${done} av ${t2} mål og oppgaver er gjort i dag.`;
   const HP=['#eaa8de','#ff9b7f','#f5b83d','#5fd3b8','#c98cff'],hc=u=>HP[Math.max(0,us.indexOf(u))%HP.length];
+  const mws=(()=>{const mr=monthRange(0);return score(mr[0],mr[1])})();
   $('#bubs').innerHTML=`<span class="wkl" aria-label="Uke ${isoWeek(wd[0])}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${isoWeek(wd[0])}</span>`+(us.length>2
     // Mange i husstanden: én kompakt boble med forbokstav og poeng, 🏆 på den som leder
-    ?`<button class="bub many" data-tab="poeng" aria-label="Poeng denne uka: ${esc(us.map(u=>nm(u)+' '+ws[u]).join(', '))}">${us.map(u=>`<span><i style="background:${hc(u)}">${esc(nm(u).charAt(0).toUpperCase())}</i><b>${ws[u]}</b>${winner(ws)===u?ei('🏆'):''}</span>`).join('')}<small>poeng</small></button>`
-    :us.map(u=>`<button class="bub" data-tab="poeng" aria-label="${esc(nm(u))}: ${ws[u]} poeng denne uka"><i style="background:${hc(u)}"></i>${esc(nm(u).length>10?nm(u).slice(0,9)+'.':nm(u))} <b>${ws[u]}</b><small>poeng</small></button>`).join(''));
+    ?`<button class="bub many" data-tab="poeng" aria-label="Poeng denne måneden: ${esc(us.map(u=>nm(u)+' '+mws[u]).join(', '))}">${us.map(u=>`<span><i style="background:${hc(u)}">${esc(nm(u).charAt(0).toUpperCase())}</i><b>${mws[u]}</b>${winner(mws)===u?ei('🏆'):''}</span>`).join('')}<small>poeng</small></button>`
+    :us.map(u=>`<button class="bub" data-tab="poeng" aria-label="${esc(nm(u))}: ${mws[u]} poeng denne måneden"><i style="background:${hc(u)}"></i>${esc(nm(u).length>10?nm(u).slice(0,9)+'.':nm(u))} <b>${mws[u]}</b><small>poeng</small></button>`).join(''));
   const lanes=us.map(u=>`<div class="lane"><span class="av" style="background:${hc(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span><span><span style="font-weight:800">${esc(nm(u))}</span>${lead===u?'<span class="cr">Leder</span>':''}<span class="tr" style="display:block;margin-top:4px"><i style="width:${100*ws[u]/mx}%;background:${hc(u)}"></i></span></span><b>${ws[u]}</b></div>`).join('');
   const now=String(h).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0'),ev=eventsOn(day()),evT=eventsOn(day(1));
   const nx=ev.find(e=>e.tm&&e.tm>=now)||ev.find(e=>!e.tm);
@@ -1981,16 +1988,16 @@ function drawDash(habs,need,shop,invs){
 }
 function drawDay(){}
 
-// ---------- Feiring av ukevinneren ----------
+// ---------- Feiring av månedens vinner ----------
 let partyOn=false;
 function checkParty(force){
   const me=meW();if(!me||partyOn||!ready)return;
-  const lw=weekDays(-1),ls=score(lw[0],lw[6]),k=LS+'.party.'+lw[0];
+  const lm=monthRange(-1),ls=score(lm[0],lm[1]),k=LS+'.partyM.'+lm[0],mn=MO[lm[2]];
   if(!tot(ls)||(!force&&load(k,false)))return;
-  const w=winner(ls),c=items['comp-w-'+lw[0]]||{},wk=isoWeek(lw[0]);
-  $('#pTitle').textContent=!w?'Uavgjort i uke '+wk+'!':w===me?'Gratulerer, '+nm(me)+'!':nm(w)+' vant uke '+wk+'!';
-  $('#pText').textContent=(w===me?'Du vant uke '+wk+'. ':'')+'Sluttstilling: '+users().map(u=>nm(u)+' '+ls[u]).join(' · ');
-  $('#pPrize').textContent=w===me?(c.p?'Premien din: '+c.p:'Du bestemmer noe hyggelig denne uka.'):w?(c.p?'Premien: '+c.p+'. Ny sjanse denne uka!':nm(w)+' bestemmer noe hyggelig denne uka. Ny sjanse nå!'):'Dere bestemmer premien sammen.';
+  const w=winner(ls);
+  $('#pTitle').textContent=!w?'Uavgjort i '+mn+'!':w===me?'Gratulerer, '+nm(me)+'!':nm(w)+' vant '+mn+'!';
+  $('#pText').textContent=(w===me?'Du vant '+mn+'. ':'')+'Sluttstilling: '+users().map(u=>nm(u)+' '+ls[u]).join(' · ');
+  $('#pPrize').textContent=w===me?'Du bestemmer hva dere skal gjøre på daten. Velg dag sammen under Date-ønsker.':w?nm(w)+' bestemmer hva dere skal gjøre på daten. Ny sjanse denne måneden!':'Dere bestemmer daten sammen.';
   $('#pBtn').textContent=w===me?'Hurra!':'Gratulerer!';
   partyOn=true;$('#party').hidden=false;save(k,true);confetti();
 }
