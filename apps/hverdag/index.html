@@ -1962,7 +1962,7 @@ const dueIn=c=>dd(day(),dueOf(c));
 function turn(c){if(c.w!=='rot')return c.w||'ab';const us=users();if(!us.length)return 'ab';const i=us.indexOf(c.lastBy);return us[(i+1)%us.length]}
 const evLabel=n=>n===1?'Alle dager':n===2?'Hver 2. dag':n===3?'Hver 3. dag':(WK.find(e=>e[0]===n)||EV.find(e=>e[0]===n)||[0,'Hver '+n+'. dag'])[1];
 function choreRow(c,full){const n=dueIn(c),done=c.last===day(),id=esc(c.id),t=turn(c);
-  const st=done||n===0?'':n<0?'<span class="tg red" title="'+(-n)+' dager over tid">'−'+(-n)+' d</span>':'<span class="tg">'+(n===1?'I morgen':'Om '+n+' d')+'</span>';
+  const st=done||n===0?'':n<0?'<span class="tg red" title="'+(-n)+' dager over tid">−'+(-n)+' d</span>':'<span class="tg">'+(n===1?'I morgen':'Om '+n+' d')+'</span>';
   const fq=c.wd!=null&&c.every>3?cap(WDN[c.wd].slice(0,3))+(c.every>7?' · '+(c.every/7)+'. uke':''):evLabel(c.every);
   const who=done||t==='ab'||!t?'':`<span class="tg tw">${c.w==='rot'?'↻ ':''}${whoAv([t])}</span>`;
   const meta=`<span class="tags">${st}<span class="tg">${esc(fq)}</span>${who}<span class="tg tp">${c.p||2}p</span></span>`;
