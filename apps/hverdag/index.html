@@ -1121,7 +1121,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='sugMore'){sugSeed=Math.random();drawPick()}
   else if(a==='fillWeek')fillWeek();
   else if(a==='dwEdit'){dwOpen=true;render()}
-  else if(a==='dwPick'){const me=meW();if(me){const o=wishOf(me)||{};put({id:'wish-'+me,k:'wish',u:me,v:b.dataset.v,t:b.dataset.v==='eget'?(o.t||''):''});dwOpen=b.dataset.v==='eget';render();if(dwOpen)setTimeout(()=>$('#iWish')&&$('#iWish').focus(),50)}}
+  else if(a==='dwPick'){const me=meW();if(me){const o=wishOf(me)||{};put({id:'wish-'+me,k:'wish',u:me,v:b.dataset.v,t:b.dataset.v==='eget'?(o.t||''):''});dwOpen=b.dataset.v==='eget';render()}}
   else if(a==='recRt')setRt(b.dataset.v);
   else if(a==='sugTog'){const o=$(b.dataset.for||'#shopSug').classList.toggle('open');b.setAttribute('aria-expanded',o)}
   else if(a==='invOpen'){invOpen.add(b.dataset.id);drawInv()}
@@ -1304,7 +1304,7 @@ function setTil(v){const d=$('#eD').value;if(!v||v<=d)v='';$('#eTil').value=v;$(
 function setWho(w){$('#eW').value=w;$('#eWho').innerHTML=['ab',...users()].map(x=>`<button type="button" data-a="eWho" data-v="${esc(x)}" aria-pressed="${x===w}">${esc(nm(x))}</button>`).join('')}
 function setRep(v){$('#eR').value=v;$('#eTilW').hidden=!!v;document.querySelectorAll('#eRep button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
 function openSheet(e){editId=e?e.id:null;$('#evHead').textContent=e?'Endre avtale':'Ny avtale';$('#eT').value=e?e.t:'';$('#eTil').value=e&&e.til||'';$('#ePL').value=e&&e.pl||'';setEDay(e?e.d:selDay);fillTime(e?e.tm:'');setWho(e?e.w||'ab':(meW()||'ab'));setRep(e?e.rep||'':'');setECat(e?e.cat||'':'');$('#eDel').hidden=!e;
-  $('#evSheet').hidden=false;$('#evBack').hidden=false;if(!e)setTimeout(()=>$('#eT').focus(),50)}
+  $('#evSheet').hidden=false;$('#evBack').hidden=false}
 function closeSheet(){$('#evSheet').hidden=true;$('#evBack').hidden=true;editId=null}
 
 // ---------- Ingredienser og enheter ----------
@@ -1696,13 +1696,13 @@ document.addEventListener('click',e=>{
   if(b.dataset.a==='addTodoSug'){addTodo(b.dataset.t);toast('«'+b.dataset.t+'» lagt til',null);return}
   if(b.dataset.a==='giveTo'){$('#iGiveTo').value=b.dataset.u;document.querySelectorAll('#giveWho button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
   if(b.dataset.a==='giveWhy'){$('#iGive').value=b.textContent;document.querySelectorAll('.gwhy button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
-  if(b.dataset.a==='nyType'){nyType(b.dataset.v);$('#nyT').focus();return}
-  if(b.dataset.a==='lagNy'){show('vask');lagTab(b.dataset.t.slice(1));setTimeout(()=>$('#nyT').focus(),60);return}
+  if(b.dataset.a==='nyType'){nyType(b.dataset.v);return}
+  if(b.dataset.a==='lagNy'){show('vask');lagTab(b.dataset.t.slice(1));return}
   if(b.dataset.a==='goto'){const t=$(b.dataset.t);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.a==='partyClose'){partyOn=false;$('#party').hidden=true;return}
   if(b.dataset.a==='replay'){checkParty(true);return}
   if(b.dataset.a==='whoMe'){whoPick(b.dataset.u||null);return}
-  if(b.dataset.a==='pick'){pick=b.dataset.u;$('#lErr').textContent='';drawLogin();setTimeout(()=>$('#lPw').focus(),0);return}
+  if(b.dataset.a==='pick'){pick=b.dataset.u;$('#lErr').textContent='';drawLogin();return}
   if(b.dataset.a==='logout'&&window.Husstand){Husstand.loggUt();return}
   if(b.dataset.a==='logout'){session=null;save(LS+'.session',null);pick=null;render();return}
   if(b.dataset.a==='resetPw'&&isAdmin()){const d=uDoc(b.dataset.u);if(d){const{salt,hash,...rest}=d;put(rest);toast('Passordet til '+d.name+' er nullstilt',null)}return}
@@ -1859,7 +1859,7 @@ function openRec(id,forDay){recId=id;recForDay=forDay||null;const x=id&&items[id
   $('#recHead').textContent=x?(x.bf?'Endre frokost':'Endre middag'):'Ny middag';$('#recName').value=x?x.t:($('#pickFind').value||'');
   setRt(x?rtype(x):(recPre==='bf-'?'frokost':''));
   recRows=x?rowsFrom(x.g):[];while(recRows.length<3)recRows.push({q:'',u:'',t:''});
-  $('#recDel').hidden=!x;drawRecRows();closePick();$('#recSheet').hidden=false;$('#recBack').hidden=false;if(!x)setTimeout(()=>$('#recName').focus(),50)}
+  $('#recDel').hidden=!x;drawRecRows();closePick();$('#recSheet').hidden=false;$('#recBack').hidden=false}
 function closeRec(){$('#recSheet').hidden=true;$('#recBack').hidden=true;recId=null;recForDay=null;recPre='meal-'}
 function drawRecRows(){$('#recRows').innerHTML=recRows.map((r,i)=>`<div class="irow"><input data-rq data-i="${i}" type="number" inputmode="decimal" step="any" min="0" value="${esc(r.q)}" placeholder="Mengde" aria-label="Mengde"><select data-ru data-i="${i}" aria-label="Enhet">${SUNITS.map(u=>`<option value="${u}"${u===(r.u||'')?' selected':''}>${u||'enhet'}</option>`).join('')}</select><input data-rn data-i="${i}" data-sug value="${esc(r.t)}" placeholder="Ingrediens" autocomplete="off" aria-label="Ingrediens"><button type="button" class="x" data-a="recRowDel" data-i="${i}" aria-label="Fjern">×</button></div>`).join('')}
 function saveRec(){const t=$('#recName').value.trim();if(!t){$('#recName').focus();return}
@@ -2089,7 +2089,7 @@ function drawCd(){const yr=Object.values(plan).filter(e=>e.rep==='y').map(e=>{le
   const cs=[...all('cd').filter(c=>daysTo(c.d)>=0),...yr].sort((a,b)=>a.d.localeCompare(b.d));
   $('#cdRow').innerHTML=cs.map(c=>{const n=daysTo(c.d);return `<button class="cd${n===0?' now':''}" ${c.ev?`data-a="evEdit" data-id="${esc(c.ev)}"`:`data-a="cdEdit" data-id="${esc(c.id)}"`}><span class="ci">${ei(c.ic||'⭐')}</span><span><b>${n===0?'I dag!':n===1?'1 dag':n+' dager'}</b><small>${esc(c.t)}</small></span></button>`}).join('')+`<button class="cd add" data-a="cdNew">+ Nedtelling</button>`}
 function drawCdIc(){$('#cdIc').innerHTML=CDI.map(i=>`<button type="button" data-a="cdIc" data-v="${i}" aria-pressed="${i===cdIcon}">${ei(i)}</button>`).join('')}
-function openCd(c){cdId=c?c.id:null;cdIcon=c?c.ic||CDI[0]:CDI[0];$('#cdHead').textContent=c?'Endre nedtelling':'Ny nedtelling';$('#cdT').value=c?c.t:'';$('#cdD').value=c?c.d:addDays(day(),30);$('#cdD').min=day();$('#cdDel').hidden=!c;drawCdIc();$('#cdSheet').hidden=false;$('#cdBack').hidden=false;if(!c)setTimeout(()=>$('#cdT').focus(),50)}
+function openCd(c){cdId=c?c.id:null;cdIcon=c?c.ic||CDI[0]:CDI[0];$('#cdHead').textContent=c?'Endre nedtelling':'Ny nedtelling';$('#cdT').value=c?c.t:'';$('#cdD').value=c?c.d:addDays(day(),30);$('#cdD').min=day();$('#cdDel').hidden=!c;drawCdIc();$('#cdSheet').hidden=false;$('#cdBack').hidden=false}
 function closeCd(){$('#cdSheet').hidden=true;$('#cdBack').hidden=true;cdId=null}
 $('#cdSheet').addEventListener('submit',e=>{e.preventDefault();const t=$('#cdT').value.trim(),d=$('#cdD').value;if(!t){$('#cdT').focus();return}if(!d){$('#cdD').focus();return}
   put({...(cdId&&items[cdId]||{id:nid(),k:'cd',c:Date.now()}),t,d,ic:cdIcon});closeCd();const n=daysTo(d);toast(n===0?'«'+t+'» er i dag!':n+(n===1?' dag':' dager')+' til «'+t+'»',null)});
