@@ -111,7 +111,7 @@ html{scroll-padding-top:20px;scroll-padding-bottom:calc(var(--navh,0px) + 20px)}
 .chore .meta{display:block}
 button.sm{min-height:40px;padding:0 14px;flex:none}
 button.ok{background:var(--soft);color:var(--mut)}
-.ced-d summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px;display:inline-flex;align-items:center}
+.ced-d summary .cl,.ced-d[open] summary .op{display:none}.ced-d[open] summary .cl{display:inline}.ced-d summary{list-style:none;font-weight:700;cursor:pointer;color:var(--mut);font-size:14px;min-height:32px;display:inline-flex;align-items:center}
 .ced{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ced select{width:auto;min-height:36px;font-size:14px;padding:0 8px}
 .chore{flex-wrap:wrap}.chore .t{flex:1 1 60%}
 section[hidden]{display:none}
@@ -997,6 +997,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='skinPick'){skin=b.dataset.v;save(LS+'.skin',skin);applySkin();openSkin()}
   else if(a==='sugMore'){sugSeed=Math.random();drawPick()}
   else if(a==='fillWeek')fillWeek();
+  else if(a==='cedClose'){openEd.delete(b.dataset.id);const d=b.closest('details');if(d)d.open=false;document.activeElement&&document.activeElement.blur();render()}
   else if(a==='igTog'){const d=b.dataset.d;igOpen.has(d)?igOpen.delete(d):igOpen.add(d);render()}
   else if(a==='eTil'){const v=$('#eTil').value||$('#eD').value;setTil(addDays(v,+b.dataset.n))}
   else if(a==='packOpen')openPack(b.dataset.v);
@@ -1702,7 +1703,7 @@ const choreEv=v=>String(v).startsWith('w')?{every:7,wd:+String(v).slice(1)}:{eve
 function choreRow(c,full){const n=dueIn(c),done=c.last===day(),id=esc(c.id),t=turn(c);
   const st=done?'Gjort i dag'+(c.lastBy?' av '+nm(c.lastBy):''):n<0?'Forfalt for '+(-n)+(n===-1?' dag':' dager')+' siden':n===0?'I dag':n===1?'I morgen':'Om '+n+' dager';
   const who=t==='ab'?'':' · '+(c.w==='rot'?nm(t)+' sin tur':nm(t));
-  const ed=full?`<details class="ced-d" data-oid="${id}"${openEd.has(c.id)?' open':''}><summary>Endre</summary><div class="ced"><select data-cid="${id}" data-cf="every" aria-label="Hvor ofte">${EV.map(([v,l])=>`<option value="${v}"${v===evVal(c)?' selected':''}>${l}</option>`).join('')}</select><select data-cid="${id}" data-cf="w" aria-label="Hvem">${choreWho(c.w)}</select><select data-cid="${id}" data-cf="p" aria-label="Poeng">${[1,2,3,4,5].map(v=>`<option value="${v}"${v===(c.p||2)?' selected':''}>${v} poeng</option>`).join('')}</select><button class="x" data-a="del" data-id="${id}" aria-label="Slett">×</button></div></details>`:'';
+  const ed=full?`<details class="ced-d" data-oid="${id}"${openEd.has(c.id)?' open':''}><summary><span class="op">Endre</span><span class="cl">Lukk ▴</span></summary><div class="ced"><select data-cid="${id}" data-cf="every" aria-label="Hvor ofte">${EV.map(([v,l])=>`<option value="${v}"${v===evVal(c)?' selected':''}>${l}</option>`).join('')}</select><select data-cid="${id}" data-cf="w" aria-label="Hvem">${choreWho(c.w)}</select><select data-cid="${id}" data-cf="p" aria-label="Poeng">${[1,2,3,4,5].map(v=>`<option value="${v}"${v===(c.p||2)?' selected':''}>${v} poeng</option>`).join('')}</select><button class="x" data-a="del" data-id="${id}" aria-label="Slett">×</button><button type="button" class="pri sm" data-a="cedClose" data-id="${id}">Ferdig</button></div></details>`:'';
   return `<li class="row chore ${n<0&&!done?'over':''}"><span class="t"><b>${esc(c.t)}</b><span class="meta">${esc(st)}${full?' · '+evLabel(evVal(c)):''}${esc(who)} · ${c.p||2} p</span>${ed}</span>${done?'<button class="sm ok" data-a="choreDone" data-id="'+id+'">Gjort ✓</button>':'<button class="pri sm" data-a="choreDone" data-id="'+id+'">Gjort</button>'}</li>`}
 const openEd=new Set();
 const choreWho=v=>[['ab',users().length>2?'Alle':'Begge'],['rot','Bytter på'],...users().map(u=>[u,nm(u)])].map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
