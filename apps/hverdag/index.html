@@ -527,9 +527,8 @@ svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic
 <ul class="rl">
 <li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg></span>Mål krysset av<b>1 p</b></li>
 <li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg></span>Ukemål nådd<b>+2 p</b></li>
-<li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>Gjøremål fullført<b>2 p</b></li>
-<li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M9 7c0-1 1-1 1-2M14 7c0-1 1-1 1-2"/></svg></span>Middag til de andre<b>2 p</b></li>
-<li><span></span>Gjort sammen («Var med»)<b>deles</b></li>
+<li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>Gjøremål fullført<b>1 p</b></li>
+<li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M9 7c0-1 1-1 1-2M14 7c0-1 1-1 1-2"/></svg></span>Middag laget<b>2 p</b></li>
 <li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span>Vask og rydding<b>1–5 p</b></li>
 <li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9.5 11.5l2 2 3-3.5"/></svg></span>Ekstrapoeng fra den andre<b>1 p</b></li>
 </ul>
@@ -1757,7 +1756,7 @@ document.addEventListener('click',e=>{
   if((a==='tog'||a==='hab')&&o&&o.k!=='shop'&&!meW()){toast('Logg inn som en vanlig bruker for å krysse av',null);return}
   if(a==='tog'&&o&&o.k==='todo'){const me=meW();if(o.done&&o.doneBy&&o.doneBy!==me){toast('Bare '+nm(o.doneBy)+' kan ta bort haken',null);return}
     if(!o.done&&o.w&&o.w!=='ab'&&o.w!==me){toast('Dette er '+nm(o.w)+' sin oppgave',null);return}}
-  if(a==='tog'&&o){batching++;if(o.k==='todo'){if(o.done){users().forEach(w=>unaward('t-'+o.id,w))}else award('t-'+o.id,meW(),2,'Gjøremål: '+o.t)}
+  if(a==='tog'&&o){batching++;if(o.k==='todo'){if(o.done){users().forEach(w=>unaward('t-'+o.id,w))}else award('t-'+o.id,meW(),1,'Gjøremål: '+o.t)}
     put({...o,done:!o.done,doneBy:o.done?null:meW(),doneOn:o.done?null:day(),also:[]});batching--;render()}
   else if(a==='hab'&&o){const w=meW(),log=new Set(hlog(o,w)),ref='h-'+o.id+'-'+day();batching++;
     if(log.has(day())){log.delete(day());unaward(ref,w)}else{log.add(day());award(ref,w,1,'Mål: '+o.t)}
@@ -1769,15 +1768,15 @@ document.addEventListener('click',e=>{
   else if(a==='addChore')addChore(b.dataset.t,b.dataset.e,'rot');
   else if(a==='alsoMe'&&o&&isMeal(o)){const me=meW(),ds=doers(o),was=(o.also||[]).includes(me);if(!me||me===ds[0])return;
     const helpers=(o.also||[]).filter(u=>u!==me).concat(was?[]:[me]);tx(was?'Du var ikke med likevel':'Dere laget middag sammen · 1 poeng hver',()=>{put({...o,also:helpers});mealPts(o,[o.madeBy,...helpers])},!was)}
-  else if(a==='alsoMe'&&o){const me=meW();if(!me||me===doers(o)[0])return;const ch=o.k==='chore',ml=isMeal(o),ref=tRef(o),n=ml?(o.k==='bf'?1:2):ch?(o.p||2):2;
-    const why=(ch&&o.sec!=='todo'?'Vask: ':'Gjøremål: ')+(o.t||''),was=!!items[pid(ref,me)],ws=was?doers(o).filter(u=>u!==me):[...doers(o),me],L=ws.length,share=i=>n<L?1:Math.floor(n/L)+(i===0?n%L:0);
+  else if(a==='alsoMe'&&o){const me=meW();if(!me||me===doers(o)[0])return;const ch=o.k==='chore',ml=isMeal(o),ref=tRef(o),n=ml?(o.k==='bf'?1:2):ch?(o.p||2):1;
+    const why=(ch&&o.sec!=='todo'?'Vask: ':'Gjøremål: ')+(o.t||''),was=!!items[pid(ref,me)],ws=was?doers(o).filter(u=>u!==me):[...doers(o),me],per=Math.max(1,Math.round(n/ws.length));
     // Poengene deles mellom alle som var med (minst 1 hver)
-    tx(was?'Du var ikke med likevel':'Du var med · poengene deles',()=>{put({...o,also:ws.slice(1)});users().forEach(u=>{if(!ws.includes(u))unaward(ref,u)});ws.forEach((u,i)=>award(ref,u,share(i),why))},!was)}
+    tx(was?'Du var ikke med likevel':'Du var med · poengene deles',()=>{put({...o,also:ws.slice(1)});users().forEach(u=>{if(!ws.includes(u))unaward(ref,u)});ws.forEach(u=>award(ref,u,ws.length>1?per:n,why))},!was)}
   else if(a==='choreDone'&&o){const me=meW();if(!me){toast('Logg inn som en vanlig bruker for å krysse av',null);return}
     if(o.last===day()&&o.lastBy&&o.lastBy!==me){toast('Bare '+nm(o.lastBy)+' kan ta bort haken',null);return}
     if(o.last!==day()&&o.w&&o.w!=='ab'&&o.w!=='rot'&&o.w!==me){toast('Dette er '+nm(o.w)+' sin oppgave',null);return}
     if(o.last===day()){const by=users();tx('«'+o.t+'» ikke gjort likevel',()=>{put({...o,last:o.prev||null,lastBy:null,also:[]});by.forEach(w=>unaward('c-'+o.id+'-'+day(),w))},false);return}
-    tx('«'+o.t+'» gjort · +'+(o.p||2)+' poeng',()=>{put({...o,last:day(),lastBy:me,also:[],turnWas:turn(o),prev:o.last||null});award('c-'+o.id+'-'+day(),me,o.p||2,(o.sec==='todo'?'Gjøremål: ':'Vask: ')+o.t)})}
+    tx('«'+o.t+'» gjort · +'+(o.p||2)+' poeng',()=>{put({...o,last:day(),lastBy:me,also:[],prev:o.last||null});award('c-'+o.id+'-'+day(),me,o.p||2,(o.sec==='todo'?'Gjøremål: ':'Vask: ')+o.t)})}
   else if(a==='addShop')addShop(b.dataset.t);
   else if(a==='clrTodo'||a==='clrShop'){const gone=all(a==='clrTodo'?'todo':'shop').filter(x=>x.done);if(gone.length)tx(gone.length+' fjernet',()=>gone.forEach(x=>del(x.id)))}
   else if(a==='undo'&&typeof undoBuf==='function'){const f=undoBuf;undoBuf=null;$('#toast').hidden=true;f()}
@@ -1902,7 +1901,7 @@ function shopCard(need,shop){
 let nyT='todo';function nyType(v){nyT=v;document.querySelectorAll('.nytype button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));document.querySelectorAll('.nyo').forEach(o=>o.hidden=o.dataset.t!==v);$('#nyT').placeholder=v==='todo'?'Hva må gjøres?':v==='mal'?'Nytt mål, f.eks. trene':'Ny vaskeoppgave, f.eks. vaske bad'}
 function lagTab(id){nyType(id==='lagMal'?'mal':id==='lagVask'?'vask':'todo')}
 $('#fNy').addEventListener('submit',e=>{e.preventDefault();const v=$('#nyT').value.trim();if(!v){$('#nyT').focus();return}
-  if(nyT==='todo'&&$('#tRep').value){addChore(v,$('#tRep').value,$('#iTodoW').value||'ab',$('#tD').value,{sec:'todo',p:2});$('#nyT').value='';return}const f={todo:['#iTodo','#fTodo'],mal:['#iHab','#fHab'],vask:['#cT','#fChore']}[nyT];$(f[0]).value=v;$(f[1]).requestSubmit();$('#nyT').value='';$('#nyT').focus()});
+  if(nyT==='todo'&&$('#tRep').value){addChore(v,$('#tRep').value,$('#iTodoW').value||'ab',$('#tD').value,{sec:'todo',p:1});$('#nyT').value='';return}const f={todo:['#iTodo','#fTodo'],mal:['#iHab','#fHab'],vask:['#cT','#fChore']}[nyT];$(f[0]).value=v;$(f[1]).requestSubmit();$('#nyT').value='';$('#nyT').focus()});
 let feedAll=false;document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#feed')&&$('#feed').querySelector('.fmore')){feedAll=!feedAll;render()}});
 function closePick(){$('#pickSheet').hidden=true;$('#pickBack').hidden=true;pickDay=null}
 function drawPick(){const gone=pickDay&&allAway(pickDay,AP());
@@ -1945,7 +1944,7 @@ const dd=(a,b)=>Math.round((dObj(b)-dObj(a))/864e5);
 function addDays(s,n){const d=dObj(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 const dueOf=c=>c.wd!=null?nextWd(c.last?addDays(c.last,(c.every||7)-3):day(),c.wd):c.last?addDays(c.last,c.every||7):day();
 const dueIn=c=>dd(day(),dueOf(c));
-function turn(c){if(c.w!=='rot')return c.w||'ab';const us=users();if(!us.length)return 'ab';if(c.turnWas&&(c.also||[]).length&&us.includes(c.turnWas))return c.turnWas;const i=us.indexOf(c.lastBy);return us[(i+1)%us.length]}
+function turn(c){if(c.w!=='rot')return c.w||'ab';const us=users();if(!us.length)return 'ab';const i=us.indexOf(c.lastBy);return us[(i+1)%us.length]}
 const evLabel=n=>n===1?'Alle dager':n===2?'Hver 2. dag':n===3?'Hver 3. dag':(WK.find(e=>e[0]===n)||EV.find(e=>e[0]===n)||[0,'Hver '+n+'. dag'])[1];
 function choreRow(c,full){const n=dueIn(c),done=c.last===day(),id=esc(c.id),t=turn(c);
   const st=done||n===0?'':n<0?'<span class="tg red">'+(-n)+' d over tid</span>':'<span class="tg">'+(n===1?'I morgen':'Om '+n+' d')+'</span>';
