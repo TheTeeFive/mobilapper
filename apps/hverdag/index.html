@@ -757,7 +757,7 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <div class="sback" id="pickBack" hidden data-a="pickClose"></div>
 <div class="sheet" id="pickSheet" hidden role="dialog" aria-labelledby="pickHead"><div class="grab"></div>
 <h2><span id="pickHead">Velg middag</span><button type="button" class="x" data-a="pickClose" aria-label="Lukk">×</button></h2>
-<button type="button" class="pmade" id="pickMade" data-a="pickUnmake" hidden>✓ Middagen er laget · Angre</button><p class="pwho">Hvem gjelder det?</p><div class="seg2" id="pickWho"></div>
+<p class="pwho">Hvem gjelder det?</p><div class="seg2" id="pickWho"></div>
 <div class="outs"><button data-a="pickOut" data-v="Hjemme" hidden>Spiser hjemme likevel</button><button data-a="pickOut" data-v="Spiser ute">Spiser ute</button><button data-a="pickOut" data-v="Hos noen andre">Hos noen andre</button><button data-a="pickOut" data-v="Rester">Rester</button><button data-a="pickOut" data-v="Ingen middag">Ingen middag</button></div>
 <p class="hint" id="pickInfo" hidden></p>
 <div id="pickSug"></div><input id="pickFind" placeholder="Søk i middagene dine" autocomplete="off" aria-label="Søk" style="margin-bottom:6px">
@@ -1485,7 +1485,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
       return `<span class="ing ${c}" title="${esc(tip)}">${esc(p.t)}${p.q?' '+fmt(p.q,p.u):''}</span>`}).join('');
     const miss=ig.filter(p=>{const h=inv[p.k];return !h||h.q<=0||(p.q>0&&h.u===p.u&&h.q<p.q)}).length;
     const sub=SIMPLE?'':m.made?'Laget – trukket fra lageret':!ig.length?'Ingen ingredienser lagt inn':miss?miss+(miss===1?' ingrediens mangler':' ingredienser mangler'):'Alt er hjemme';
-    const emI=SIMPLE&&!m.made&&i===0?`<button type="button" class="em mkb" data-a="make" data-d="${d}" aria-label="Marker som laget">${MI.pot}</button>`:`<span class="em">${m.made?'<b class="ck">✓</b>':MI.pot}</span>`;
+    const emI=SIMPLE&&(i===0||m.made)?`<button type="button" class="em mkb" data-a="${m.made?'unmake':'make'}" data-d="${d}" aria-pressed="${!!m.made}" aria-label="${m.made?'Ikke laget likevel':'Marker som laget'}">${m.made?'<b class="ck">✓</b>':MI.pot}</button>`:`<span class="em">${MI.pot}</span>`;
     return `<div class="mday2">${dh}<div class="chosen ${m.made?'made':''}" ${SIMPLE?`data-a="mealPick" data-d="${d}"`:''}>${emI}<span class="nm2"><b>${esc(m.t)}</b>${m.made&&SIMPLE?'<span class="mdl">Laget</span>':SIMPLE&&i===0?'<span class="mdh">Laget? Trykk ikonet</span>':''}${sub?`<span>${esc(sub)}</span>`:''}${awd?`<span class="awl">${esc(awd)}</span>`:''}</span><button data-a="mealPick" data-d="${d}">Bytt</button></div>
       <div class="st">${ig.length?(m.made?`<button class="on" data-a="unmake" data-d="${d}">Laget ✓ · Angre</button>`:`<button data-a="make" data-d="${d}">Laget</button>`):''}${ig.length||rc?`<button data-a="igTog" data-d="${d}" aria-expanded="${igOpen.has(d)}">Ingredienser ${igOpen.has(d)?'▴':'▾'}</button>`:''}</div>
       ${igOpen.has(d)?`<div class="st igx">${chips}${rc?`<button data-a="recEdit" data-id="${esc(rc.id)}">Endre ingredienser</button>`:''}</div>`:''}${quick(d,'meal-')}</div>`}).join('');
@@ -1798,7 +1798,7 @@ function setMeal(d,patch,pre='meal-'){const id=pre+d,k=pre==='bf-'?'bf':'meal',o
   const m={id,k,d,t:'',g:'',rid:null,out:null,made:false,used:[],madeBy:null,...patch};
   if(!m.t&&!m.out){del(id);return}put(m)}
 let pickPre='meal-';
-function openPick(d,pre='meal-',who){if(pre==='meal-'){const m=items['meal-'+d];if(m&&m.out&&OUTV.includes(m.out)){batching++;const w={};users().forEach(u=>w[u]=m.out);put({id:'away-'+d,k:'away',d,w});setMeal(d,{});batching--;render()}}pickDay=d;pickPre=pre;const bf=pre==='bf-',o=dObj(d);$('#pickHead').textContent=(bf?'Frokost ':'Middag ')+(d===day()?'i dag':d===day(1)?'i morgen':WD[o.getDay()]+' '+o.getDate()+'.');$('#pickFind').value='';{const mm=items[pre+d];$('#pickMade').hidden=!(SIMPLE&&mm&&mm.made)}$('#pickClear').hidden=bf?!items['bf-'+d]&&!items['awaybf-'+d]:!items['meal-'+d]&&!items['away-'+d];
+function openPick(d,pre='meal-',who){if(pre==='meal-'){const m=items['meal-'+d];if(m&&m.out&&OUTV.includes(m.out)){batching++;const w={};users().forEach(u=>w[u]=m.out);put({id:'away-'+d,k:'away',d,w});setMeal(d,{});batching--;render()}}pickDay=d;pickPre=pre;const bf=pre==='bf-',o=dObj(d);$('#pickHead').textContent=(bf?'Frokost ':'Middag ')+(d===day()?'i dag':d===day(1)?'i morgen':WD[o.getDay()]+' '+o.getDate()+'.');$('#pickFind').value='';$('#pickClear').hidden=bf?!items['bf-'+d]&&!items['awaybf-'+d]:!items['meal-'+d]&&!items['away-'+d];
   $('#pickFind').placeholder=bf?'Søk i frokostene dine':'Søk i middagene dine';$('[data-a=recNewPick]').textContent=bf?'+ Ny frokost':'+ Ny middag';
   {const nb=$('.outs [data-v="Ingen middag"],.outs [data-v="Ingen frokost"]');nb.dataset.v=nb.textContent=bf?'Ingen frokost':'Ingen middag'}
   pickFor=who||'ab';drawPickWho();drawPick();$('#pickSheet').hidden=false;$('#pickBack').hidden=false}
