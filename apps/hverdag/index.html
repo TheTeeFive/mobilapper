@@ -182,7 +182,7 @@ ul{list-style:none;margin:0;padding:0}
 .aform{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.aform input,.aform select{flex:1 1 150px;width:auto}
 .sp2{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:20px}.sp2.lead{background:var(--soft)}.sp2 .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;font-size:17px}.sp2 .p{display:flex;align-items:center;gap:4px}.sp2 .p svg.ic{color:var(--sun)}
 .wks{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}.wkh{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--mut)}
-.wk2{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}.wk2 b{width:60px;flex:none}.wk2 .av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:900;flex:none}.wk2 span{flex:1;font-weight:700}.wk2 small{color:var(--mut);font-weight:700}.wk2.now b{color:var(--pri)}
+.wk2{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px}.wk2 b{width:76px;flex:none}.grid[hidden]{display:none!important}.wk2 .av{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:900;flex:none}.wk2 span{flex:1;font-weight:700}.wk2 small{color:var(--mut);font-weight:700}.wk2.now b{color:var(--pri)}
 .score{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:12px;align-items:center;text-align:center}
 .score .p{font-size:17px;font-weight:600}
 .score .n{font-size:clamp(48px,12vw,80px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
@@ -515,6 +515,7 @@ svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic
 <ul id="hist"></ul>
 </div>
 </div>
+<div class="card" style="margin-top:16px"><h2>Tidligere måneder</h2><div id="pastM"></div></div>
 <details class="card rules" style="margin-top:16px">
 <summary><h2 style="display:inline">ⓘ Slik får dere poeng</h2></summary>
 <ul class="rl">
@@ -1575,7 +1576,9 @@ function drawComp(ws,wd){
   $('#scBar').innerHTML=mT?us.map(w=>`<i style="width:${100*mS[w]/mT}%;background:${col(w)}"></i>`).join(''):'';
   $('#scLead').textContent=!mT?'Ingen poeng ennå denne måneden. Første kryss gjelder!':mL?nm(mL)+' leder med '+md2+' poeng og kan få bestemme daten':'Helt likt så langt!';
   const wk=[];for(let o=0;o>=-5;o--){const ds=weekDays(o);if(ds[6]<mr[0])break;const sc=score(ds[0],ds[6]),w=winner(sc);wk.push(`<div class="wk2${o===0?' now':''}"><b>Uke ${isoWeek(ds[0])}</b>${w?`<span class="av" style="background:${col(w)}">${esc(nm(w).charAt(0).toUpperCase())}</span>`:''}<span>${tot(sc)?(w?esc(nm(w))+(o===0?' leder':' vant'):'Likt'):(o===0?'Ingen poeng ennå':'Ingen poeng')}</span><small>${tot(sc)?scTxt(sc):''}</small></div>`)}
-  $('#wkStrip').innerHTML=`<p class="wkh">Ukene</p>`+wk.join('')}
+  $('#wkStrip').innerHTML=`<p class="wkh">Ukene</p>`+wk.join('');
+  const pm=[];for(let o=-1;o>=-6;o--){const r=monthRange(o),sc=score(r[0],r[1]);if(!tot(sc))continue;const w=winner(sc);pm.push(`<div class="wk2"><b>${cap(MO[r[2]])}</b>${w?`<span class="av" style="background:${col(w)}">${esc(nm(w).charAt(0).toUpperCase())}</span>`:''}<span>${w?esc(nm(w))+' vant':'Likt'}</span><small>${scTxt(sc)}</small></div>`)}
+  $('#pastM').innerHTML=pm.join('')||'<p class="empty" style="margin:0">Ingen ferdige måneder ennå.</p>'}
   {const pw=(items['comp-w-'+wd[0]]||{}).p;if(!busy($('#fPrizeW')))$('#pW').value=pw||''}
   if(!busy($('#dateWish')))drawWish();
   const mk=day().slice(0,7),pm=(items['comp-m-'+mk]||{}).p;
