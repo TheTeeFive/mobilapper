@@ -582,7 +582,7 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <div class="head"><h2>Handleliste</h2><button class="pri" data-a="buyAll" id="buyAll">Alt er kjøpt</button></div>
 <div id="shopRun"></div><div class="urg" id="shopUrg" hidden></div>
 <form class="sform" id="fShop"><input id="sQ" type="number" inputmode="decimal" step="any" min="0" placeholder="Antall" aria-label="Antall"><select id="sU" aria-label="Enhet"></select><input id="iShop" data-sug placeholder="Vare, f.eks. melk" autocomplete="off" aria-label="Vare"><button class="pri">Legg til</button></form>
-<button type="button" class="sugtog" data-a="sugTog" id="sugTog">Vis forslag ▾</button><div class="chips" id="shopSug"></div>
+<button type="button" class="sugtog" data-a="sugTog" id="sugTog" aria-expanded="false"><span class="si">✨</span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips" id="shopSug"></div>
 <p class="hint">Kryss av når du har kjøpt noe, eller hvis dere allerede har det hjemme.</p>
 <div id="lShopAll"></div>
 <details class="store"><summary>Rekkefølgen i butikken din</summary><p class="hint" style="margin-top:8px">Flytt avdelingene opp eller ned, slik at de står i den rekkefølgen du går gjennom butikken.</p><ul id="lOrder"></ul></details>
@@ -817,7 +817,7 @@ body.on-idag .hero{background:linear-gradient(180deg,var(--gm) 0%,var(--g2) 60%,
 body.simple #sQ,body.simple #sU,body.simple .irow [data-iq],body.simple .irow [data-iu],body.simple .irow [data-rq],body.simple .irow [data-ru]{display:none}
 body.simple .irow,body.simple .ied2 .irow{grid-template-columns:minmax(0,1fr) 44px!important}body.simple .irow [data-in],body.simple .irow [data-rn]{grid-column:auto!important;order:0!important}
 body.simple .s-pill.lag{display:none}body.simple .legend{display:none}
-body.simple #shopSug:not(.open),body.simple #shopSug+.hint{display:none}.sugtog{display:none}body.simple .sugtog{display:inline-flex;min-height:34px;padding:0 12px;font-size:14px;background:var(--soft);color:var(--pri);margin:-2px 0 8px}
+body.simple #shopSug:not(.open),body.simple #shopSug+.hint{display:none}.sugtog{display:none}body.simple .sugtog{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px 0 10px;font-size:14px;font-weight:800;line-height:1;border-radius:999px;background:var(--card);color:var(--pri);border:1.5px solid color-mix(in srgb,var(--pri) 25%,transparent);box-shadow:0 2px 8px rgba(0,0,0,.06);margin:0 0 10px}.sugtog .si{font-size:15px}.sugtog .sc{transition:transform .2s}.sugtog[aria-expanded=true] .sc{transform:rotate(180deg)}.sugtog[aria-expanded=true]{background:var(--soft)}
 body.simple .buy{padding:2px 0;min-height:0}body.simple .buy .chk{width:34px;height:34px;min-height:34px;font-size:16px}
 body.simple .buy .t{font-weight:600;line-height:1.25}body.simple .buy .t small{font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.simple .sec{font-size:14px;margin:16px 0 2px;color:var(--ink);border-bottom:0;padding:6px 10px;background:var(--soft);border-radius:12px}
@@ -1037,7 +1037,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='sugMore'){sugSeed=Math.random();drawPick()}
   else if(a==='fillWeek')fillWeek();
   else if(a==='recRt')setRt(b.dataset.v);
-  else if(a==='sugTog'){const o=$('#shopSug').classList.toggle('open');b.textContent=o?'Skjul forslag ▴':'Vis forslag ▾'}
+  else if(a==='sugTog'){const o=$('#shopSug').classList.toggle('open');b.setAttribute('aria-expanded',o)}
   else if(a==='invOpen'){invOpen.add(b.dataset.id);drawInv()}
   else if(a==='invClose'){invOpen.delete(b.dataset.id);document.activeElement&&document.activeElement.blur();drawInv()}
   else if(a==='cedClose'){openEd.delete(b.dataset.id);const d=b.closest('details');if(d)d.open=false;document.activeElement&&document.activeElement.blur();render()}
