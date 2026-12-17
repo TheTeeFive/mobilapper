@@ -6,8 +6,13 @@
   <title>Del appene</title>
   <meta name="description" content="Små apper for hverdagen. Gratis, uten reklame.">
   <meta name="theme-color" content="#4b1f48">
-  <link rel="icon" href="../ikon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Del appene">
   <style>
     @font-face { font-family: Nunito; font-style: normal; font-weight: 400 900; font-display: swap; src: url(nunito.woff2) format('woff2'); }
     :root {
@@ -62,9 +67,9 @@
     #melding {
       position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 1.25rem); transform: translate(-50%, 150%);
       background: var(--tekst); color: var(--bakgrunn); font-weight: 800; padding: .7rem 1.2rem; border-radius: 999px;
-      transition: transform .25s; pointer-events: none; max-width: 90vw; text-align: center;
+      transition: transform .25s, opacity .25s; pointer-events: none; opacity: 0; max-width: 90vw; text-align: center;
     }
-    #melding.vis { transform: translate(-50%, 0); }
+    #melding.vis { transform: translate(-50%, 0); opacity: 1; }
   </style>
 </head>
 <body>
@@ -77,7 +82,7 @@
   <main>
     <section class="kort" id="hverdag">
       <div class="app">
-        <img src="../apps/hverdag/ikon-192.png" alt="">
+        <img src="../hverdag/ikon-192.png" alt="">
         <div><h2>Hverdag</h2><p>Gjøremål, ukeplan, middager, handleliste og poeng for hele husstanden.</p></div>
       </div>
       <ul class="punkt liten">
@@ -94,7 +99,7 @@
 
     <section class="kort" id="abonnement">
       <div class="app">
-        <img src="../apps/abonnement/ikon-192.png" alt="">
+        <img src="../abonnement/ikon-192.png" alt="">
         <div><h2>Abonnement</h2><p>Oversikt over alle abonnementene og hva de koster i måneden.</p></div>
       </div>
       <ul class="punkt liten">
@@ -146,11 +151,13 @@
 
   <div id="melding" role="status" aria-live="polite"></div>
 
+  <script src="../../felles/oppdater.js"></script>
   <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
     // Lenkene peker alltid til de ekte appene (aldri testversjonen).
     const ROT = 'https://theteefive.github.io/mobilapper/';
     const DELING = {
-      side: { url: ROT + 'del/', tittel: 'Appene mine', tekst: 'Hei! Her er noen små apper jeg har laget. Gratis og uten reklame. Se hvordan du kommer i gang her:' },
+      side: { url: ROT + 'apps/del/', tittel: 'Appene mine', tekst: 'Hei! Her er noen små apper jeg har laget. Gratis og uten reklame. Se hvordan du kommer i gang her:' },
       hverdag: { url: ROT + 'apps/hverdag/', tittel: 'Hverdag', tekst: 'Hei! Prøv Hverdag, appen vi bruker til gjøremål, middager og handleliste. Åpne lenken, legg den på hjemskjermen (iPhone: Safari → Del → «Legg til på Hjem-skjerm»), lag konto og en husstand:' },
       abonnement: { url: ROT + 'apps/abonnement/', tittel: 'Abonnement', tekst: 'Hei! Prøv Abonnement, en enkel app for å holde oversikt over abonnementene dine. Åpne lenken og legg den på hjemskjermen (iPhone: Safari → Del → «Legg til på Hjem-skjerm»):' },
     };
