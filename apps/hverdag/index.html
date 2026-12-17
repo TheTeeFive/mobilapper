@@ -333,6 +333,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 <div class="card" id="cTodo">
 <div class="head gh"><h2><span class="gi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg></span>Gjøremål <small id="cntTodo"></small></h2><button class="gadd" data-a="lagNy" data-t="#lagTodo" aria-label="Nytt gjøremål">+</button></div>
 <ul id="lTodo"></ul>
+<details class="morev" id="todoMore" hidden><summary></summary><ul id="lTodoLater"></ul></details>
 <button class="link clrt" data-a="clrTodo">Fjern fullførte</button>
 </div>
 <div class="card">
@@ -1493,7 +1494,8 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
 
   // Gjøremål og mål
   todos.sort((a,b)=>(a.done-b.done)||((a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:0)||(a.c-b.c));
-  const rtd=all('chore').filter(c=>c.sec==='todo'&&(dueIn(c)<=0||c.last===day())).sort((a,b)=>a.c-b.c);
+  const rtAll=all('chore').filter(c=>c.sec==='todo'),rtd=rtAll.filter(c=>dueIn(c)<=0||c.last===day()).sort((a,b)=>a.c-b.c);
+  {const rl=rtAll.filter(c=>!rtd.includes(c)).sort((a,b)=>dueIn(a)-dueIn(b));$('#todoMore').hidden=!rl.length;$('#todoMore>summary').textContent='Senere ('+rl.length+')';if(!busy($('#lTodoLater')))$('#lTodoLater').innerHTML=rl.map(c=>choreRow(c,true)).join('')}
   $('#lTodo').innerHTML=todos.length||rtd.length?rtd.map(c=>choreRow(c,true)).join('')+todos.map(t=>{const m=[t.w&&t.w!=='ab'?nm(t.w):'',t.done&&t.doneBy?'gjort av '+[t.doneBy,...(t.also||[])].map(nm).join(' og '):t.due?dueTxt(t.due):''].filter(Boolean).join(' · ');
     return `<li class="row urow ${t.done?'done':''}"><button class="chk" data-a="tog" data-id="${esc(t.id)}" aria-label="Fullført">✓</button><span class="t"><b>${esc(t.t)}</b>${m?`<span class="meta ${t.due&&!t.done?dueCls(t.due):''}">${esc(m)}</span>`:''}</span>${alsoBtn(t.done&&t.doneBy,[t.doneBy,...(t.also||[])],t.id)}${edBtn(t.id)}</li>`+edBox(t.id,`<select data-eid="${esc(t.id)}" data-ef="w" aria-label="Hvem">${whoOpts(t.w||'ab')}</select><input type="date" data-eid="${esc(t.id)}" data-ef="due" value="${esc(t.due||'')}" aria-label="Frist">`)}).join(''):'<li class="empty">Ingenting på lista.</li>';
   habs.sort((a,b)=>a.c-b.c);
