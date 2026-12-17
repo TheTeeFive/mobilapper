@@ -335,7 +335,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 <h2>Mål</h2>
 <p class="hint">Målene er felles, men hver av dere krysser av for seg selv. Hvert kryss gir 1 poeng. Når du når et ukemål, får du 2 poeng ekstra.</p>
 <form class="gform" id="fHab"><input id="iHab" placeholder="Nytt mål, f.eks. trene" autocomplete="off" aria-label="Nytt mål"><select id="gPer" aria-label="Hvor ofte"><option value="d">Hver dag</option><option value="w">Per uke</option></select><select id="gN" aria-label="Ganger per uke" hidden><option value="1">1 gang</option><option value="2">2 ganger</option><option value="3" selected>3 ganger</option><option value="4">4 ganger</option><option value="5">5 ganger</option><option value="6">6 ganger</option></select><button class="pri">Legg til</button></form>
-<div class="chips" id="habSug"></div>
+<button type="button" class="sugtog" data-a="sugTog" data-for="#habSug" aria-expanded="false"><span class="si">✨</span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="habSug"></div>
 <ul id="lHab"></ul>
 </div>
 </div>
@@ -477,10 +477,10 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 <ul id="hist"></ul>
 </div>
 </div>
-<div class="card" style="margin-top:16px">
-<h2>Slik får dere poeng</h2>
-<p class="meta" style="font-size:15px;margin:0">Mål krysset av: 1 poeng per mål per dag, og 2 poeng ekstra når et ukemål er nådd · Gjøremål fullført: 1 poeng til den som krysser av · Middag markert som laget: 2 poeng · Vask og rydding: 1–5 poeng, velges per oppgave · Ekstrapoeng fra den andre: 1 poeng. Uka går fra mandag til søndag. Har dere like mange poeng, blir det uavgjort, og dere bestemmer sammen.</p>
-</div>
+<details class="card rules" style="margin-top:16px">
+<summary><h2 style="display:inline">ⓘ Slik får dere poeng</h2></summary>
+<p class="meta" style="font-size:15px;margin:10px 0 0">Mål krysset av: 1 poeng per mål per dag, og 2 poeng ekstra når et ukemål er nådd · Gjøremål fullført: 1 poeng til den som krysser av · Middag markert som laget: 2 poeng · Vask og rydding: 1–5 poeng, velges per oppgave · Ekstrapoeng fra den andre: 1 poeng. Uka går fra mandag til søndag. Har dere like mange poeng, blir det uavgjort, og dere bestemmer sammen.</p>
+</details>
 </section>
 
 <section id="p-vask" hidden>
@@ -488,7 +488,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 <h2>Vask og rydding</h2>
 <p class="hint">Legg inn faste oppgaver og hvor ofte de skal gjøres. Appen holder styr på når det er på tide igjen, og den som trykker «Gjort», får poengene. Med «Bytter på» går oppgaven på rundgang mellom dere.</p>
 <form class="aform" id="fChore" style="margin:0 0 10px"><input id="cT" placeholder="Ny oppgave, f.eks. vaske bad" autocomplete="off" aria-label="Ny oppgave"><select id="cE" aria-label="Hvilken uke"></select><select id="cD" aria-label="Hvilken dag"></select><select id="cW" aria-label="Hvem"></select><button class="pri">Legg til</button></form>
-<div class="chips" id="choreSug"></div>
+<button type="button" class="sugtog" data-a="sugTog" data-for="#choreSug" aria-expanded="false"><span class="si">✨</span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="choreSug"></div>
 <ul id="lChore"></ul>
 </div>
 </section>
@@ -509,8 +509,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 
 <section id="p-oppskr" hidden>
 <div class="card">
-<div class="head"><h2>Mine middager</h2><button class="pri" data-a="recNew">+ Ny middag</button></div>
-<p class="hint">Middagene dere pleier å lage, med ingrediensene som hører til. Endrer du ingrediensene her, oppdateres ukemenyen og handlelista med en gang.</p>
+<div class="head"><h2>Middager</h2><button class="pri" data-a="recNew">+ Ny middag</button></div>
 <input id="recFind" placeholder="Søk etter middag" autocomplete="off" aria-label="Søk etter middag" style="margin-bottom:12px">
 <div id="lRec"></div>
 </div>
@@ -582,7 +581,7 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <div class="head"><h2>Handleliste</h2><button class="pri" data-a="buyAll" id="buyAll">Alt er kjøpt</button></div>
 <div id="shopRun"></div><div class="urg" id="shopUrg" hidden></div>
 <form class="sform" id="fShop"><input id="sQ" type="number" inputmode="decimal" step="any" min="0" placeholder="Antall" aria-label="Antall"><select id="sU" aria-label="Enhet"></select><input id="iShop" data-sug placeholder="Vare, f.eks. melk" autocomplete="off" aria-label="Vare"><button class="pri">Legg til</button></form>
-<button type="button" class="sugtog" data-a="sugTog" id="sugTog" aria-expanded="false"><span class="si">✨</span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips" id="shopSug"></div>
+<button type="button" class="sugtog" data-a="sugTog" id="sugTog" aria-expanded="false"><span class="si">✨</span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="shopSug"></div>
 <p class="hint">Kryss av når du har kjøpt noe, eller hvis dere allerede har det hjemme.</p>
 <div id="lShopAll"></div>
 <details class="store"><summary>Rekkefølgen i butikken din</summary><p class="hint" style="margin-top:8px">Flytt avdelingene opp eller ned, slik at de står i den rekkefølgen du går gjennom butikken.</p><ul id="lOrder"></ul></details>
@@ -817,7 +816,7 @@ body.on-idag .hero{background:linear-gradient(180deg,var(--gm) 0%,var(--g2) 60%,
 body.simple #sQ,body.simple #sU,body.simple .irow [data-iq],body.simple .irow [data-iu],body.simple .irow [data-rq],body.simple .irow [data-ru]{display:none}
 body.simple .irow,body.simple .ied2 .irow{grid-template-columns:minmax(0,1fr) 44px!important}body.simple .irow [data-in],body.simple .irow [data-rn]{grid-column:auto!important;order:0!important}
 body.simple .s-pill.lag{display:none}body.simple .legend{display:none}body.simple #mealMiss,body.simple #fillWeek,body.simple #p-middag .legend~.hint{display:none!important}
-body.simple #shopSug:not(.open),body.simple #shopSug+.hint{display:none}.sugtog{display:none}body.simple .sugtog{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px 0 10px;font-size:14px;font-weight:800;line-height:1;border-radius:999px;background:var(--card);color:var(--pri);border:1.5px solid color-mix(in srgb,var(--pri) 25%,transparent);box-shadow:0 2px 8px rgba(0,0,0,.06);margin:0 0 10px}.sugtog .si{font-size:15px}.sugtog .sc{transition:transform .2s}.sugtog[aria-expanded=true] .sc{transform:rotate(180deg)}.sugtog[aria-expanded=true]{background:var(--soft)}
+body.simple #shopSug+.hint{display:none}.sugbox:not(.open){display:none!important}.sugtog{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px 0 10px;font-size:14px;font-weight:800;line-height:1;border-radius:999px;background:var(--card);color:var(--pri);border:1.5px solid color-mix(in srgb,var(--pri) 25%,transparent);box-shadow:0 2px 8px rgba(0,0,0,.06);margin:0 0 10px}.sugtog .si{font-size:15px}.sugtog .sc{transition:transform .2s}.sugtog[aria-expanded=true] .sc{transform:rotate(180deg)}.sugtog[aria-expanded=true]{background:var(--soft)}
 body.simple .buy{padding:2px 0;min-height:0}body.simple .buy .chk{width:34px;height:34px;min-height:34px;font-size:16px}
 body.simple .buy .t{font-weight:600;line-height:1.25}body.simple .buy .t small{font-size:12px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.simple .sec{font-size:14px;margin:16px 0 2px;color:var(--ink);border-bottom:0;padding:6px 10px;background:var(--soft);border-radius:12px}
@@ -825,6 +824,7 @@ body.simple .sec .ci{margin-right:8px}
 .rth{display:flex;align-items:center;font-size:14px;font-weight:800;margin:16px 0 6px;padding:6px 10px;background:var(--soft);border-radius:12px}.rth .meta{margin-left:auto}.ci{margin-right:8px}
 #pickList .plh{display:flex;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);background:var(--soft);border-radius:12px;padding:6px 10px}
 .rtsel button{flex:0 1 auto;font-size:14px;min-height:36px;padding:0 10px}
+.hint:not(#pickInfo):not(#shareHint){display:none!important}#shareHint{display:none}.rules summary{cursor:pointer;list-style:none}.rules summary::-webkit-details-marker{display:none}
 .amt .upill{margin:0}body.simple .buy>span[style*="width:44px"]{display:none}body.simple .buy .amt{margin-left:auto}.upill{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:2px;background:color-mix(in srgb,#e5484d 18%,transparent);color:#c3343a}
 .upill.tm{background:color-mix(in srgb,var(--sun) 30%,transparent);color:light-dark(#8a5a00,#ffd88a)}
 .uic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e5484d;color:#fff;font-size:11px;font-weight:900;margin-right:6px;vertical-align:1px}.uic.tm{background:transparent;font-size:14px;width:auto}
@@ -1037,7 +1037,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='sugMore'){sugSeed=Math.random();drawPick()}
   else if(a==='fillWeek')fillWeek();
   else if(a==='recRt')setRt(b.dataset.v);
-  else if(a==='sugTog'){const o=$('#shopSug').classList.toggle('open');b.setAttribute('aria-expanded',o)}
+  else if(a==='sugTog'){const o=$(b.dataset.for||'#shopSug').classList.toggle('open');b.setAttribute('aria-expanded',o)}
   else if(a==='invOpen'){invOpen.add(b.dataset.id);drawInv()}
   else if(a==='invClose'){invOpen.delete(b.dataset.id);document.activeElement&&document.activeElement.blur();drawInv()}
   else if(a==='cedClose'){openEd.delete(b.dataset.id);const d=b.closest('details');if(d)d.open=false;document.activeElement&&document.activeElement.blur();render()}
@@ -1389,7 +1389,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
 
   // Gjøremål og mål
   todos.sort((a,b)=>(a.done-b.done)||((a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:0)||(a.c-b.c));
-  $('#lTodo').innerHTML=todos.length?todos.map(t=>`<li class="row ${t.done?'done':''}"><button class="chk" data-a="tog" data-id="${esc(t.id)}" aria-label="Fullført">✓</button><span class="t">${esc(t.t)}${t.done&&t.doneBy?` <span class="meta">· gjort av ${esc(nm(t.doneBy))}</span>`:''}</span>${t.due&&!t.done?`<span class="due ${dueCls(t.due)}">${dueTxt(t.due)}</span>`:''}${chip(t.w||'ab')}<button class="x" data-a="del" data-id="${esc(t.id)}" aria-label="Slett">×</button></li>`).join(''):'<li class="empty">Ingenting på lista. Legg til det du vil huske i dag.</li>';
+  $('#lTodo').innerHTML=todos.length?todos.map(t=>`<li class="row ${t.done?'done':''}"><button class="chk" data-a="tog" data-id="${esc(t.id)}" aria-label="Fullført">✓</button><span class="t">${esc(t.t)}${t.done&&t.doneBy?` <span class="meta">· gjort av ${esc(nm(t.doneBy))}</span>`:''}</span>${t.due&&!t.done?`<span class="due ${dueCls(t.due)}">${dueTxt(t.due)}</span>`:''}${chip(t.w||'ab')}<button class="x" data-a="del" data-id="${esc(t.id)}" aria-label="Slett">×</button></li>`).join(''):'<li class="empty">Ingenting på lista.</li>';
   habs.sort((a,b)=>a.c-b.c);
   const wds=weekDays(0);
   $('#lHab').innerHTML=habs.length?habs.map(h=>{const log=me?hlog(h,me):[],on=log.includes(day()),wkly=h.per==='w',
@@ -1397,7 +1397,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
     let info,dots;
     if(wkly){const cnt=wds.filter(d=>log.includes(d)).length,n=h.n||1;info=`<span class="wk"> · ${cnt} av ${n} denne uka${cnt>=n?' – nådd!':''}</span>`;dots=wds.map(d=>`<i class="${log.includes(d)?'on':''}" title="${d}"></i>`).join('')}
     else{const st=streak(log);info=`<span class="meta"> · hver dag · ${st} ${st===1?'dag':'dager'} på rad</span>`;dots=[6,5,4,3,2,1,0].map(i=>`<i class="${log.includes(day(-i))?'on':''}"></i>`).join('')}
-    return `<li class="row ${on?'done':''}"><button class="chk" data-a="hab" data-id="${esc(h.id)}" aria-label="Gjort i dag">✓</button><span class="t" style="text-decoration:none;color:inherit">${esc(h.t)}${info}<span class="dots" aria-label="${wkly?'Denne uka':'Siste 7 dager'}">${dots}</span></span>${others}<button class="x" data-a="del" data-id="${esc(h.id)}" aria-label="Slett">×</button></li>`}).join(''):'<li class="empty">Ingen mål ennå. Velg et forslag over eller skriv ditt eget.</li>';
+    return `<li class="row ${on?'done':''}"><button class="chk" data-a="hab" data-id="${esc(h.id)}" aria-label="Gjort i dag">✓</button><span class="t" style="text-decoration:none;color:inherit">${esc(h.t)}${info}<span class="dots" aria-label="${wkly?'Denne uka':'Siste 7 dager'}">${dots}</span></span>${others}<button class="x" data-a="del" data-id="${esc(h.id)}" aria-label="Slett">×</button></li>`}).join(''):'<li class="empty">Ingen mål ennå.</li>';
   const hn=new Set(habs.map(h=>h.t.toLowerCase()));
   $('#habSug').innerHTML=[['Gå tur 20 min','d'],['Drikke 2 liter vann','d'],['Lese 15 min','d'],['Ingen skjerm etter 22','d'],['Trene','w',3],['Lage middag sammen','w',2],['Date-kveld','w',1],['Ringe familien','w',1]].filter(([x])=>!hn.has(x.toLowerCase())).map(([x,p,n])=>`<button data-a="addHab" data-t="${esc(x)}" data-p="${p}" data-n="${n||1}">+ ${esc(x)}${p==='w'?' '+n+'×/uke':''}</button>`).join('');
 
@@ -1430,7 +1430,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
   const rf=key($('#recFind').value||''),rl=recs.filter(x=>!rf||x.key.includes(rf));
   const planned={};for(let i=0;i<7;i++){const m=items['meal-'+day(i)];if(m&&m.rid)planned[m.rid]=(planned[m.rid]||0)+1}
   const rc=x=>{const ig=ings(x);return `<button class="rcard" data-a="recEdit" data-id="${esc(x.id)}"><b>${esc(x.t)}</b><span class="meta">${ig.length} ${ig.length===1?'ingrediens':'ingredienser'}${planned[x.id]?' · på ukemenyen':''}</span></button>`};
-  $('#lRec').innerHTML=rl.length?rtGroups(rl).map(([[k,i,n],xs])=>`<h3 class="rth"><span class="ci">${i}</span>${esc(n)}<span class="meta">${xs.length}</span></h3>${xs.map(rc).join('')}`).join(''):`<p class="empty">${rf?'Ingen treff.':'Ingen middager ennå. Trykk «+ Ny middag» og legg inn det dere pleier å lage, for eksempel taco eller lasagne.'}</p>`;
+  $('#lRec').innerHTML=rl.length?rtGroups(rl).map(([[k,i,n],xs])=>`<h3 class="rth"><span class="ci">${i}</span>${esc(n)}<span class="meta">${xs.length}</span></h3>${xs.map(rc).join('')}`).join(''):`<p class="empty">${rf?'Ingen treff.':'Ingen middager ennå.'}</p>`;
   if(!$('#pickSheet').hidden)drawPick();
 
   // Handleliste, gruppert etter avdeling i butikken
@@ -1445,7 +1445,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
   $('#shopUrg').innerHTML=SIMPLE?[u0.length?`<span class="upill">i dag</span>${u0.length} til middagen`:'',u1.length?`<span class="upill tm">i morgen</span>${u1.length} ${u1.length===1?'ting':'ting'}`:''].filter(Boolean).join('<span style="opacity:.4"> · </span>'):(u0.length?`<b>Må handles før middag i dag:</b> ${esc(u0.map(n=>cap(n.t)).join(', '))}`:'')+(u0.length&&u1.length?'<br>':'')+(u1.length?`<b>Trengs til i morgen:</b> ${esc(u1.map(n=>cap(n.t)).join(', '))}`:'');
   const ord=storeOrder(),groups={};lines.forEach(l=>{(groups[catOf(l.k)]=groups[catOf(l.k)]||[]).push(l)});
   const catSel=k=>`<select class="cat" data-ck="${esc(k)}" aria-label="Avdeling">${CATS.map(c=>`<option${c===catOf(k)?' selected':''}>${esc(c)}</option>`).join('')}</select>`;
-  if(!busy($('#lShopAll')))$('#lShopAll').innerHTML=lines.length?ord.filter(c=>groups[c]).map(c=>`<h3 class="sec">${SIMPLE?`<span><span class="ci">${CATI[c]||'🛒'}</span>${esc(c)}</span>`:esc(c)}<span class="meta">${groups[c].length}</span></h3><ul>${groups[c].sort((a,b)=>a.t.localeCompare(b.t,'no')).map(l=>`<li class="row buy">${l.kind==='need'?`<button class="chk" data-a="buy" data-k="${esc(l.k)}" aria-label="Kjøpt">✓</button>`:`<button class="chk" data-a="shopBuy" data-id="${esc(l.id)}" aria-label="Kjøpt">✓</button>`}<span class="t">${SIMPLE?'':l.first===0?'<span class="utag">I dag</span>':l.first===1?'<span class="utag">I morgen</span>':''}${esc(l.t)}${l.why?`<small>${esc(SIMPLE?l.why.replace(/^Til /,''):l.why)}</small>`:''}${SIMPLE?'':catSel(l.k)}</span><span class="amt">${SIMPLE&&(l.first===0||l.first===1)?`<span class="upill ${l.first?'tm':''}">${l.first?'i morgen':'i dag'}</span>`:esc(l.amt)}</span>${l.kind==='shop'?`<button class="x" data-a="del" data-id="${esc(l.id)}" aria-label="Slett">×</button>`:'<span style="width:44px;flex:none"></span>'}</li>`).join('')}</ul>`).join(''):'<p class="empty">Handlelista er tom. Varer til middagene dukker opp her av seg selv.</p>';
+  if(!busy($('#lShopAll')))$('#lShopAll').innerHTML=lines.length?ord.filter(c=>groups[c]).map(c=>`<h3 class="sec">${SIMPLE?`<span><span class="ci">${CATI[c]||'🛒'}</span>${esc(c)}</span>`:esc(c)}<span class="meta">${groups[c].length}</span></h3><ul>${groups[c].sort((a,b)=>a.t.localeCompare(b.t,'no')).map(l=>`<li class="row buy">${l.kind==='need'?`<button class="chk" data-a="buy" data-k="${esc(l.k)}" aria-label="Kjøpt">✓</button>`:`<button class="chk" data-a="shopBuy" data-id="${esc(l.id)}" aria-label="Kjøpt">✓</button>`}<span class="t">${SIMPLE?'':l.first===0?'<span class="utag">I dag</span>':l.first===1?'<span class="utag">I morgen</span>':''}${esc(l.t)}${l.why?`<small>${esc(SIMPLE?l.why.replace(/^Til /,''):l.why)}</small>`:''}${SIMPLE?'':catSel(l.k)}</span><span class="amt">${SIMPLE&&(l.first===0||l.first===1)?`<span class="upill ${l.first?'tm':''}">${l.first?'i morgen':'i dag'}</span>`:esc(l.amt)}</span>${l.kind==='shop'?`<button class="x" data-a="del" data-id="${esc(l.id)}" aria-label="Slett">×</button>`:'<span style="width:44px;flex:none"></span>'}</li>`).join('')}</ul>`).join(''):'<p class="empty">Handlelista er tom 🎉</p>';
   $('#buyAll').hidden=!lines.length;
   $('#lOrder').innerHTML=ord.map((c,i)=>`<li class="row"><span class="t">${i+1}. ${esc(c)}</span><button data-a="ordUp" data-i="${i}" aria-label="Flytt opp"${i?'':' disabled'}>↑</button><button data-a="ordDn" data-i="${i}" aria-label="Flytt ned"${i<ord.length-1?'':' disabled'}>↓</button></li>`).join('');
   const sn=new Set(lines.map(l=>l.k));
@@ -1483,10 +1483,10 @@ function drawComp(ws,wd){
   // Historikk
   const rows=[];for(let o=-1;o>=-12;o--){const ds=weekDays(o),sc=score(ds[0],ds[6]);if(!tot(sc))continue;const w=winner(sc),c=items['comp-w-'+ds[0]]||{};
     rows.push(`<li class="row"><span class="t"><b>Uke ${isoWeek(ds[0])}:</b> ${w?esc(nm(w))+' vant':'Uavgjort'}${c.ch?`<span class="meta" style="display:block">${esc(c.ch)}</span>`:''}</span><span class="pt">${scTxt(sc)}</span></li>`)}
-  $('#hist').innerHTML=rows.join('')||'<li class="empty">Resultatene havner her når den første uka er ferdig.</li>';
+  $('#hist').innerHTML=rows.join('')||'<li class="empty">Ingen ferdige uker ennå.</li>';
   // Siste poeng
   const ps=all('pt').sort((a,b)=>b.c-a.c).slice(0,12);
-  $('#feed').innerHTML=ps.length?ps.map(p=>`<li><span class="n" style="color:${col(p.who)}">${p.n>0?'+':''}${p.n}</span><span>${esc(nm(p.who))} · ${esc(p.why)}<span class="meta"> · ${p.d===day()?'i dag':dObj(p.d).getDate()+'. '+MO[dObj(p.d).getMonth()].slice(0,3)}</span></span></li>`).join(''):'<li class="empty" style="border:0">Kryss av en vane eller et gjøremål for å få det første poenget.</li>';
+  $('#feed').innerHTML=ps.length?ps.map(p=>`<li><span class="n" style="color:${col(p.who)}">${p.n>0?'+':''}${p.n}</span><span>${esc(nm(p.who))} · ${esc(p.why)}<span class="meta"> · ${p.d===day()?'i dag':dObj(p.d).getDate()+'. '+MO[dObj(p.d).getMonth()].slice(0,3)}</span></span></li>`).join(''):'<li class="empty" style="border:0">Ingen poeng ennå.</li>';
   const gs=$('#iGiveTo'),gv=gs.value;gs.innerHTML=us.filter(u=>u!==me).map(u=>`<option value="${esc(u)}"${u===gv?' selected':''}>${esc(nm(u))}</option>`).join('');
   drawAdmin();
 }
@@ -1791,8 +1791,8 @@ function drawChores(){
   {const old=all('chore').filter(c=>c.every>3&&!WK.some(w=>w[0]===c.every));if(old.length&&ready){batching++;old.forEach(c=>put({...c,every:wkOf(c.every)}));batching--}}
   const cs=all('chore').sort((a,b)=>dueIn(a)-dueIn(b)||a.c-b.c);
   const today=cs.filter(c=>dueIn(c)<=0||c.last===day());
-  $('#lChoreToday').innerHTML=today.length?today.map(c=>choreRow(c,false)).join(''):`<li class="empty">${cs.length?'Ingenting som må gjøres i dag.':'Ingen oppgaver ennå. Legg dem inn under Vask.'}</li>`;
-  if(!busy($('#lChore')))$('#lChore').innerHTML=cs.length?cs.map(c=>choreRow(c,true)).join(''):'<li class="empty">Ingen oppgaver ennå. Velg forslag over, eller skriv dine egne.</li>';
+  $('#lChoreToday').innerHTML=today.length?today.map(c=>choreRow(c,false)).join(''):`<li class="empty">${cs.length?'Ingenting som må gjøres i dag.':'Ingen oppgaver ennå.'}</li>`;
+  if(!busy($('#lChore')))$('#lChore').innerHTML=cs.length?cs.map(c=>choreRow(c,true)).join(''):'<li class="empty">Ingen oppgaver ennå.</li>';
   const ce=$('#cE'),cev=ce.value||'7';ce.innerHTML=WKO(cev);
   const cdd=$('#cD'),cdv=cdd.value||'';cdd.innerHTML=WDO(cdv);ce.disabled=!!DN[cdd.value];
   const cw=$('#cW'),cwv=cw.value||'rot';cw.innerHTML=choreWho(cwv);
