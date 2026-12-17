@@ -1394,6 +1394,8 @@ function needsSimple(){const req={},manual=new Set(all('shop').filter(s=>!s.done
       if(m.t&&!r.meals.includes(m.t))r.meals.push(m.t);if(!r.ds.includes(pre+day(i)))r.ds.push(pre+day(i))}}
   return Object.values(req).filter(r=>{if(manual.has(r.k))return false;const g=items['got-'+r.k];return !(g&&r.ds.every(d=>(g.ds||[]).includes(d)))})
     .map(r=>({k:r.k,t:r.t,q:0,u:'',why:'Til '+(r.meals.join(', ')||'middag'),first:r.first,ds:r.ds})).sort((a,b)=>a.t.localeCompare(b.t,'no'))}
+// Egne varer som er handlet, ryddes bort dagen etter
+function cleanShop(){if(!SIMPLE)return;const old=all('shop').filter(x=>x.done&&x.doneOn!==day());if(!old.length)return;batching++;try{old.forEach(x=>del(x.id))}finally{batching--}render()}
 function gotSimple(){const req={};
   for(let i=0;i<7;i++)for(const pre of ['bf-','meal-']){const m=items[pre+day(i)];if(!m||m.made||m.out)continue;
     for(const p of ings(m)){const r=req[p.k]||(req[p.k]={t:p.t,k:p.k,meals:[],ds:[]});if(m.t&&!r.meals.includes(m.t))r.meals.push(m.t);if(!r.ds.includes(pre+day(i)))r.ds.push(pre+day(i))}}
@@ -1448,7 +1450,7 @@ function autoMake(){
       if(!cached&&pending.size){for(const p of pending){(items[p]?d.doc(base+p).set(items[p]):d.doc(base+p).delete()).catch(()=>{})}pending.clear()}
       db=d;items=n;cache();render();
       status(cached?'Synker…':'Delt og synkronisert');
-      if(!cached){const was=ready;ready=true;if(!was&&HS())render();seed();seedRec();autoMake();fixMealPts();if(!migrated){migrated=true;migrate(d,uid)}}
+      if(!cached){const was=ready;ready=true;if(!was&&HS())render();seed();seedRec();autoMake();fixMealPts();cleanShop();if(!migrated){migrated=true;migrate(d,uid)}}
     },()=>local());
   }catch(e){local()}
 })();
@@ -1460,7 +1462,7 @@ async function migrate(d,uid){try{
   batching--;render();toast('Det du hadde lagt inn, er flyttet over til den felles appen',null);
 }catch(e){batching=0}}
 let shownDay=day();
-const dayCheck=()=>{if(day()!==shownDay){shownDay=day();render()}};
+const dayCheck=()=>{if(day()!==shownDay){shownDay=day();if(ready)cleanShop();render()}};
 setInterval(dayCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){dayCheck();render()}});
 function local(){seedRec();status('Lagres på denne enheten');$('#shareHint').textContent='Ukeplanen deles når dere begge er logget inn og har tilgang til appen. Nå lagres den bare på denne enheten.';ready=true;seed();autoMake()}
 if(!window.Husstand)setTimeout(()=>{if(!ready&&!db)local()},12000);
@@ -1586,7 +1588,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
   const ord=storeOrder(),groups={};lines.forEach(l=>{(groups[catOf(l.k)]=groups[catOf(l.k)]||[]).push(l)});
   const catSel=k=>`<select class="cat" data-ck="${esc(k)}" aria-label="Avdeling">${CATS.map(c=>`<option${c===catOf(k)?' selected':''}>${esc(c)}</option>`).join('')}</select>`;
   if(!busy($('#lShopAll')))$('#lShopAll').innerHTML=lines.length?ord.filter(c=>groups[c]).map(c=>`<h3 class="sec">${SIMPLE?`<span><span class="ci">${ei(CATI[c]||'🛒')}</span>${esc(c)}</span>`:esc(c)}<span class="meta">${groups[c].length}</span></h3><ul>${groups[c].sort((a,b)=>a.t.localeCompare(b.t,'no')).map(l=>`<li class="row buy">${l.kind==='need'?`<button class="chk" data-a="buy" data-k="${esc(l.k)}" aria-label="Kjøpt">✓</button>`:`<button class="chk" data-a="shopBuy" data-id="${esc(l.id)}" aria-label="Kjøpt">✓</button>`}<span class="t">${SIMPLE?'':l.first===0?'<span class="utag">I dag</span>':l.first===1?'<span class="utag">I morgen</span>':''}${esc(l.t)}${l.why?`<small>${esc(SIMPLE?l.why.replace(/^Til /,''):l.why)}</small>`:''}${SIMPLE?'':catSel(l.k)}</span><span class="amt">${SIMPLE&&(l.first===0||l.first===1)?`<span class="upill ${l.first?'tm':''}">${l.first?'i morgen':'i dag'}</span>`:esc(l.amt)}</span>${l.kind==='shop'?`<button class="x" data-a="del" data-id="${esc(l.id)}" aria-label="Slett">×</button>`:'<span style="width:44px;flex:none"></span>'}</li>`).join('')}</ul>`).join(''):'<p class="empty">Handlelista er tom '+ei('🎉')+'</p>';
-  if(SIMPLE&&!busy($('#lShopAll'))){const gs=gotSimple(),ds=shop.filter(x=>x.done),dn=gs.length+ds.length,tot=dn+lines.length;
+  if(SIMPLE&&!busy($('#lShopAll'))){const gs=gotSimple(),ds=shop.filter(x=>x.done&&x.doneOn===day()),dn=gs.length+ds.length,tot=dn+lines.length;
     const done=[...gs.map(g=>({a:'unbuy',k:g.k,t:cap(g.t),why:g.meals.join(', ')})),...ds.map(x=>{const p=parse(x.t)||{t:x.t};return{a:'shopBuy',id:x.id,t:cap(p.t),why:''}})].sort((a,b)=>a.t.localeCompare(b.t,'no'));
     const prog=tot?`<div class="sprog"><div class="spt"><b>${dn} av ${tot} handlet</b>${!lines.length?'<span>Alt er handlet '+ei('🎉')+'</span>':''}</div><div class="spb"><i style="width:${100*dn/tot}%"></i></div></div>`:'';
     const dsec=done.length?`<h3 class="sec got"><span><span class="ci">${ei('✅')}</span>Handlet</span><span class="meta">${done.length}</span></h3><ul class="gotl">${done.map(l=>`<li class="row buy got"><button class="chk" data-a="${l.a}" ${l.k?`data-k="${esc(l.k)}"`:`data-id="${esc(l.id)}"`} aria-label="Ikke handlet likevel">✓</button><span class="t">${esc(l.t)}${l.why?`<small>${esc(l.why)}</small>`:''}</span></li>`).join('')}</ul>${ds.length?'<button class="link clrs" data-a="clrShop">Fjern handlede varer</button>':''}`:'';
