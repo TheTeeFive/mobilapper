@@ -1396,9 +1396,14 @@ function make(m,manual){
   const used=[];
   if(!SIMPLE)for(const p of ings(m)){if(p.q<=0)continue;const h=invBy()[p.k];if(!h||h.u!==p.u)continue;
     const nq=Math.max(0,h.q-p.q);used.push([h.id,h.q-nq]);put({...h,q:nq})}
-  const w=meW();put({...m,made:true,used,madeBy:w||null});if(manual)award((m.k==='bf'?'b-':'m-')+m.d,w,m.k==='bf'?1:2,(m.k==='bf'?'Laget frokost: ':'Laget middag: ')+(m.t||''));
+  const w=meW();put({...m,made:true,used,madeBy:w||null});if(manual&&w)mealPts(m,[w]);
 }
-function unmake(m){for(const[id,q]of m.used||[]){const h=items[id];if(h)put({...h,q:h.q+q})}users().forEach(w=>unaward((m.k==='bf'?'b-':'m-')+m.d,w));put({...m,made:false,used:[],madeBy:null})}
+// Middagspoeng: alene gir full pott bare når noen andre spiser hjemme; sammen gir 1 poeng hver
+function mealPts(m,ws){const ref=(m.k==='bf'?'b-':'m-')+m.d,why=(m.k==='bf'?'Laget frokost: ':'Laget middag: ')+(m.t||''),a=awayOf(m.d);
+  users().forEach(u=>unaward(ref,u));
+  if(ws.length>1)ws.forEach(u=>award(ref,u,1,why));
+  else if(ws[0]&&users().some(u=>u!==ws[0]&&!a[u]))award(ref,ws[0],m.k==='bf'?1:2,why)}
+function unmake(m){for(const[id,q]of m.used||[]){const h=items[id];if(h)put({...h,q:h.q+q})}users().forEach(w=>unaward((m.k==='bf'?'b-':'m-')+m.d,w));put({...m,made:false,used:[],madeBy:null,also:[]})}
 
 let autoDone=false;
 function autoMake(){
@@ -1753,6 +1758,8 @@ document.addEventListener('click',e=>{
   else if(a==='del'&&o)tx('«'+o.t+'» slettet',()=>{if((o.k==='todo'&&o.done)||(o.k==='chore'&&o.last===day()))users().forEach(w=>unaward(tRef(o),w));del(id)});
   else if(a==='addHab')addHab(b.dataset.t,b.dataset.p,b.dataset.n);
   else if(a==='addChore')addChore(b.dataset.t,b.dataset.e,'rot');
+  else if(a==='alsoMe'&&o&&isMeal(o)){const me=meW(),ds=doers(o),was=(o.also||[]).includes(me);if(!me||me===ds[0])return;
+    const helpers=(o.also||[]).filter(u=>u!==me).concat(was?[]:[me]);tx(was?'Du var ikke med likevel':'Dere laget middag sammen · 1 poeng hver',()=>{put({...o,also:helpers});mealPts(o,[o.madeBy,...helpers])},!was)}
   else if(a==='alsoMe'&&o){const me=meW();if(!me||me===doers(o)[0])return;const ch=o.k==='chore',ml=isMeal(o),ref=tRef(o),n=ml?(o.k==='bf'?1:2):ch?(o.p||2):1;
     if(items[pid(ref,me)]){put({...o,also:(o.also||[]).filter(w=>w!==me)});unaward(ref,me);toast('Du var ikke med likevel',null);return}
     tx('Du var med · +'+n+' poeng',()=>{put({...o,also:[...(o.also||[]),me]});award(ref,me,n,(ml?(o.k==='bf'?'Laget frokost: ':'Laget middag: '):ch&&o.sec!=='todo'?'Vask: ':'Gjøremål: ')+(o.t||''))})}
@@ -1938,7 +1945,7 @@ function choreRow(c,full){const n=dueIn(c),done=c.last===day(),id=esc(c.id),t=tu
 const doneDay=t=>t.doneOn||(items[pid('t-'+t.id,t.doneBy)]||{}).d||'';
 const isMeal=o=>o.k==='meal'||o.k==='bf';
 const tRef=o=>isMeal(o)?(o.k==='bf'?'b-':'m-')+o.d:o.k==='chore'?'c-'+o.id+'-'+day():'t-'+o.id;
-function doers(o){const by=isMeal(o)?o.madeBy:o.k==='chore'?o.lastBy:o.doneBy,r=tRef(o);return by?[by,...users().filter(u=>u!==by&&items[pid(r,u)])]:[]}
+function doers(o){if(isMeal(o))return o.madeBy?[o.madeBy,...(o.also||[]).filter(u=>u!==o.madeBy)]:[];const by=o.k==='chore'?o.lastBy:o.doneBy,r=tRef(o);return by?[by,...users().filter(u=>u!==by&&items[pid(r,u)])]:[]}
 function alsoBtn(on,ws,id){const me=meW();if(!on||!me||ws[0]===me)return '';const w=ws.includes(me);return `<button class="also${w?' on':''}" data-a="alsoMe" data-id="${esc(id)}" aria-pressed="${w}">${w?'✓ Var med':'+ Var med'}</button>`}
 const openEd=new Set();
 const edBtn=id=>`<button type="button" class="edb${openEd.has(id)?' on':''}" data-a="edTog" data-id="${esc(id)}" aria-label="Endre">${ei('✏️')}</button>`;
