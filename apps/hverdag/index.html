@@ -770,6 +770,14 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 .trow{display:flex;gap:8px;align-items:center}.trow select{flex:1}.trow span{font-weight:900}
 .seg2{display:flex;flex-wrap:wrap;gap:6px}.seg2 button{flex:1 1 auto;min-height:40px;background:var(--soft);color:var(--ink)}
 .seg2 button[aria-pressed=true]{background:var(--pri);color:light-dark(#fff,#1b1320)}
+#evSheet label{font-size:13px;margin:12px 0 5px;letter-spacing:.2px}
+#evSheet .drow b{font-size:16px}#evSheet .drow button{width:42px;min-height:42px;font-size:20px;border-radius:14px}
+#evSheet .qd{gap:6px}#evSheet .qd button{flex:0 0 auto;min-height:32px;padding:4px 14px;font-size:13px;border-radius:999px}
+#evSheet .seg2{gap:6px}#evSheet .seg2 button{flex:0 0 auto;min-height:34px;padding:4px 14px;font-size:14px;border-radius:999px}
+#evSheet #eWho button,#evSheet #eRep button{flex:1 1 0}
+.ttwo{display:flex;gap:12px}.ttwo>div{flex:1;min-width:0}.ttwo>div[hidden]{display:none}
+#evSheet .trow{gap:4px}#evSheet .trow select{min-width:0;padding-inline:10px}
+#evSheet .sacts{margin-top:16px}
 .sacts{display:flex;gap:8px;margin-top:20px}.sacts .pri{flex:1;min-height:52px;font-size:17px}
 .sacts .del{background:transparent;color:var(--acc)}
 </style>
@@ -784,10 +792,10 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <div class="qd"><button type="button" data-a="eDayQ" data-n="0">I dag</button><button type="button" data-a="eDayQ" data-n="1">I morgen</button><button type="button" data-a="eDay" data-n="7">+1 uke</button></div>
 <div id="eTilW"><label>Til</label>
 <div class="drow"><button type="button" data-a="eTil" data-n="-1" aria-label="Dagen før">‹</button><b id="eTiltxt"></b><button type="button" data-a="eTil" data-n="1" aria-label="Dagen etter">›</button></div></div><input id="eTil" type="hidden">
-<label id="eTlab">Klokkeslett</label>
-<div class="trow"><select id="eH" aria-label="Time"></select><span id="eColon">:</span><select id="eM" aria-label="Minutter"></select></div>
+<div class="ttwo"><div><label id="eTlab">Klokkeslett</label>
+<div class="trow"><select id="eH" aria-label="Time"></select><span id="eColon">:</span><select id="eM" aria-label="Minutter"></select></div></div>
 <div id="eHomeW" hidden><label>Hjem igjen kl.</label>
-<div class="trow"><select id="eH2" aria-label="Time hjem"></select><span id="eColon2">:</span><select id="eM2" aria-label="Minutter hjem"></select></div></div>
+<div class="trow"><select id="eH2" aria-label="Time hjem"></select><span id="eColon2">:</span><select id="eM2" aria-label="Minutter hjem"></select></div></div></div>
 <label>Hvem gjelder det</label>
 <div class="seg2" id="eWho"></div><input id="eW" type="hidden" value="ab">
 <label>Kategori</label>
