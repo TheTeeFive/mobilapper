@@ -1512,7 +1512,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
   // Ukemeny
   const missD=[0,1,2,3,4,5,6].filter(i=>{const m=items['meal-'+day(i)];return (!m||(!m.t&&!m.out))&&!allAway(day(i))});
   $('#mealMiss').hidden=!missD.length;$('#fillWeek').hidden=!missD.length||!all('rec').some(x=>!x.bf);$('#mealMiss').textContent=missD.length===7?'Ingen middager er valgt for de neste 7 dagene':missD.length+(missD.length===1?' dag mangler middag':' dager mangler middag')+(missD.includes(0)?', blant annet i dag':'');
-  $('nav [data-tab=mat]').classList.toggle('miss',missD.includes(0)||missD.includes(1)||need.some(n=>n.first===0||n.first===1));
+  $('nav [data-tab=mat]').classList.toggle('miss',missD.includes(0)||missD.includes(1));
   const recs=all('rec').sort((a,b)=>a.t.localeCompare(b.t,'no'));
   $('#lMeal').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=day(i),m=items['meal-'+d],o=dObj(d);
     const name=i===0?'I dag':i===1?'I morgen':cap(WD[o.getDay()]);
