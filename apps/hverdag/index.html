@@ -454,9 +454,10 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 </div>
 <div class="grid" style="margin-top:16px">
 <div class="card">
-<h2>Premier</h2>
-<form class="prize" id="fPrizeW"><label for="pW">Vinneren av uka får</label><input id="pW" placeholder="Bestemme neste date" autocomplete="off"><button class="pri">Lagre</button></form>
-<form class="prize" id="fPrizeM" style="margin-top:12px"><label for="pM" id="pMl">Vinneren av måneden får</label><input id="pM" placeholder="Velge helgetur eller restaurant" autocomplete="off"><button class="pri">Lagre</button></form>
+<h2>💕 Date-ønsker</h2>
+<div id="dateWish"></div>
+<form class="prize" id="fPrizeW" style="display:none"><label for="pW">Vinneren av uka får</label><input id="pW" placeholder="Bestemme neste date" autocomplete="off"><button class="pri">Lagre</button></form>
+<form class="prize" id="fPrizeM" style="display:none"><label for="pM" id="pMl">Vinneren av måneden får</label><input id="pM" placeholder="Velge helgetur eller restaurant" autocomplete="off"><button class="pri">Lagre</button></form>
 <div id="lastW" style="margin-top:16px"></div>
 </div>
 <div class="card">
@@ -479,7 +480,15 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 </div>
 <details class="card rules" style="margin-top:16px">
 <summary><h2 style="display:inline">ⓘ Slik får dere poeng</h2></summary>
-<p class="meta" style="font-size:15px;margin:10px 0 0">Mål krysset av: 1 poeng per mål per dag, og 2 poeng ekstra når et ukemål er nådd · Gjøremål fullført: 1 poeng til den som krysser av · Middag markert som laget: 2 poeng · Vask og rydding: 1–5 poeng, velges per oppgave · Ekstrapoeng fra den andre: 1 poeng. Uka går fra mandag til søndag. Har dere like mange poeng, blir det uavgjort, og dere bestemmer sammen.</p>
+<ul class="rl">
+<li><span>✅</span>Mål krysset av<b>1 p</b></li>
+<li><span>🎯</span>Ukemål nådd<b>+2 p</b></li>
+<li><span>📝</span>Gjøremål fullført<b>1 p</b></li>
+<li><span>🍲</span>Middag laget<b>2 p</b></li>
+<li><span>🧽</span>Vask og rydding<b>1–5 p</b></li>
+<li><span>💝</span>Ekstrapoeng fra den andre<b>1 p</b></li>
+</ul>
+<p class="rln">Uka går fra mandag til søndag. Vinneren av uka får bestemme daten.</p>
 </details>
 </section>
 
@@ -825,6 +834,14 @@ body.simple .sec .ci{margin-right:8px}
 #pickList .plh{display:flex;align-items:center;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink);background:var(--soft);border-radius:12px;padding:6px 10px}
 .rtsel button{flex:0 1 auto;font-size:14px;min-height:36px;padding:0 10px}
 .hint:not(#pickInfo):not(#shareHint){display:none!important}#shareHint{display:none}.rules summary{cursor:pointer;list-style:none}.rules summary::-webkit-details-marker{display:none}
+.rl{list-style:none;margin:12px 0 0;padding:0}.rl li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}.rl li:last-child{border-bottom:0}.rl li span{font-size:20px;width:26px;text-align:center}.rl li b{margin-left:auto;background:var(--soft);color:var(--pri);border-radius:999px;padding:2px 10px;font-size:14px;white-space:nowrap}
+.rln{margin:10px 0 0;font-size:14px;color:var(--mut);line-height:1.5}
+.dwin{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 22%,var(--card)),color-mix(in srgb,var(--sun) 25%,var(--card)));border-radius:16px;padding:12px 14px;margin:4px 0 12px;font-weight:700;line-height:1.4}
+.dwu{padding:10px 0;border-bottom:1px solid var(--line)}.dwu:last-child{border-bottom:0}
+.dwh{display:flex;align-items:center;gap:10px}.dwh .av{width:32px;height:32px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.dwh .dv{margin-left:auto;font-weight:700;color:var(--pri)}.dwh .dv.none{color:var(--mut);font-weight:400}
+.dwc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.dwc button{min-height:36px;padding:0 12px;font-size:14px;background:var(--soft);color:var(--ink)}.dwc button[aria-pressed=true]{background:var(--pri);color:light-dark(#fff,#1b1320)}
+.dwe{display:flex;gap:8px;margin-top:8px}.dwe input{flex:1}
 .amt .upill{margin:0}body.simple .buy>span[style*="width:44px"]{display:none}body.simple .buy .amt{margin-left:auto}.upill{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:2px;background:color-mix(in srgb,#e5484d 18%,transparent);color:#c3343a}
 .upill.tm{background:color-mix(in srgb,var(--sun) 30%,transparent);color:light-dark(#8a5a00,#ffd88a)}
 .uic{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:#e5484d;color:#fff;font-size:11px;font-weight:900;margin-right:6px;vertical-align:1px}.uic.tm{background:transparent;font-size:14px;width:auto}
@@ -1030,12 +1047,28 @@ const ORD=('Melk,Lettmelk,Helmelk,Havremelk,Fløte,Matfløte,Kremfløte,Rømme,L
     el.value=b.dataset.v;hide();
     el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));hide();el.focus()})}
 
+// ---------- Date-ønsker: vinneren av uka får bestemme daten ----------
+const DW=[['mat','🍽️','Ut å spise'],['kino','🎬','Kino'],['pizza','🍕','Pizza og film'],['bowling','🎳','Bowling'],['spa','💆','Spa'],['tur','🥾','Tur'],['spill','🎲','Spillkveld'],['brunsj','🥐','Brunsj'],['konsert','🎶','Konsert'],['eget','✏️','Eget ønske']];
+let dwOpen=false;
+const wishOf=u=>items['wish-'+u];
+function wishTxt(w){if(!w||!w.v)return'';if(w.v==='eget')return w.t?'✏️ '+w.t:'';const d=DW.find(x=>x[0]===w.v);return d?d[1]+' '+d[2]:''}
+function drawWish(lead,tt){const us=users(),me=meW(),lw=weekDays(-1),lwin=winner(score(lw[0],lw[6]));
+  let h='';if(lwin&&wishTxt(wishOf(lwin)))h+=`<div class="dwin">🏆 ${esc(nm(lwin))} vant forrige uke og bestemmer daten: ${esc(wishTxt(wishOf(lwin)))}</div>`;
+  else if(tt&&lead&&wishTxt(wishOf(lead)))h+=`<div class="dwin">👑 ${esc(nm(lead))} leder og kan få bestemme: ${esc(wishTxt(wishOf(lead)))}</div>`;
+  h+=us.map(u=>{const w=wishOf(u),t=wishTxt(w),mine=u===me;
+    return `<div class="dwu"><div class="dwh"><span class="av" style="background:${col(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span><b>${esc(nm(u))}</b><span class="dv ${t?'':'none'}">${t?esc(t):'Ikke valgt'}</span></div>
+    ${mine?(dwOpen||!t?`<div class="dwc">${DW.map(([k,i,n])=>`<button type="button" data-a="dwPick" data-v="${k}" aria-pressed="${!!w&&w.v===k}">${i} ${n}</button>`).join('')}</div>${w&&w.v==='eget'?`<form class="dwe" id="fWish"><input id="iWish" value="${esc(w.t||'')}" placeholder="Hva har du lyst til?" autocomplete="off"><button class="pri">Lagre</button></form>`:''}`:`<button type="button" class="link" data-a="dwEdit" style="margin-top:6px">Endre ønsket mitt</button>`):''}</div>`}).join('');
+  $('#dateWish').innerHTML=h}
+document.addEventListener('submit',e=>{if(e.target.id!=='fWish')return;e.preventDefault();const me=meW(),t=$('#iWish').value.trim();if(!me)return;put({id:'wish-'+me,k:'wish',u:me,v:'eget',t});dwOpen=false;$('#iWish').blur();render()});
+
 // ---------- Hendelser for det nye ----------
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='skinOpen')openSkin();else if(a==='skinClose')closeSkin();
   else if(a==='skinPick'){skin=b.dataset.v;save(LS+'.skin',skin);applySkin();openSkin()}
   else if(a==='sugMore'){sugSeed=Math.random();drawPick()}
   else if(a==='fillWeek')fillWeek();
+  else if(a==='dwEdit'){dwOpen=true;render()}
+  else if(a==='dwPick'){const me=meW();if(me){const o=wishOf(me)||{};put({id:'wish-'+me,k:'wish',u:me,v:b.dataset.v,t:b.dataset.v==='eget'?(o.t||''):''});dwOpen=b.dataset.v==='eget';render();if(dwOpen)setTimeout(()=>$('#iWish')&&$('#iWish').focus(),50)}}
   else if(a==='recRt')setRt(b.dataset.v);
   else if(a==='sugTog'){const o=$(b.dataset.for||'#shopSug').classList.toggle('open');b.setAttribute('aria-expanded',o)}
   else if(a==='invOpen'){invOpen.add(b.dataset.id);drawInv()}
@@ -1469,6 +1502,7 @@ function drawComp(ws,wd){
   const pw=(items['comp-w-'+wd[0]]||{}).p;
   $('#scLead').textContent=(!tt?'Ingen poeng ennå denne uka. Første kryss gjelder!':lead?nm(lead)+' leder med '+diff+(diff===1?' poeng':' poeng'):'Helt likt!')+(pw?' · Premie: '+pw:'');
   if(!busy($('#fPrizeW')))$('#pW').value=pw||'';
+  if(!busy($('#dateWish')))drawWish(lead,tt);
   const mk=day().slice(0,7),pm=(items['comp-m-'+mk]||{}).p;
   if(!busy($('#fPrizeM')))$('#pM').value=pm||'';
   $('#pMl').textContent='Vinneren av '+MO[new Date().getMonth()]+' får';
