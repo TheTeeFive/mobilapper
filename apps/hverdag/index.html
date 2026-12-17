@@ -273,7 +273,7 @@ ul{list-style:none;margin:0;padding:0}
 nav button{position:relative}
 nav button.miss::after{content:"";position:absolute;top:6px;left:calc(50% + 8px);width:11px;height:11px;border-radius:50%;background:#e5484d;border:2px solid var(--card)}
 .dinner2 .pb{width:100%;background:rgba(43,26,42,.15);margin-top:4px}
-.shop2 .sch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.shop2 .lbl{margin:0;font-size:15px;opacity:1}.shop2 .lbl>span:last-child{opacity:.85}.shop2 .sch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .shop2 .sc2{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px}
 .shop2 .sc2 i{font-style:normal;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.03em;background:#fff;color:#c2417a;border-radius:999px;padding:1px 7px}
 .shop2 .sc2.d1 i{background:rgba(255,255,255,.35);color:#fff}.shop2 .sc2.more{opacity:.75}
@@ -1813,7 +1813,8 @@ function shopCard(need,shop){
   const o=r=>r.w==='i dag'?0:r.w==='i morgen'?1:2;
   const rows=[...need.map(n=>({t:cap(n.t),w:n.first===0?'i dag':n.first===1?'i morgen':''})),...shop.filter(x=>!x.done).map(x=>({t:cap(x.t),w:''}))].sort((a,b)=>o(a)-o(b));
   const n=rows.length,top=rows.slice(0,8);
-  return `<button class="glass shop2" data-tab="handel"><span class="lbl"><span>🛒 Handleliste</span><span>${n?n+(n===1?' vare':' varer'):''} ›</span></span>${n?`<span class="sch">${top.map(r=>`<span class="sc2${r.w==='i dag'?' d0':r.w?' d1':''}">${esc(r.t)}${r.w?`<i>${r.w}</i>`:''}</span>`).join('')}${n>8?`<span class="sc2 more">+${n-8}</span>`:''}</span>`:'<span class="trow2"><span>Alt er handlet 🎉</span></span>'}</button>`}
+  const d0=rows.filter(r=>r.w==='i dag').length;
+  return `<button class="glass shop2" data-tab="handel"><span class="lbl"><span>🛒 Handleliste</span><span>${n?n+(n===1?' vare':' varer')+(d0?' · '+d0+' i dag':''):'Alt er handlet 🎉'} ›</span></span></button>`}
 function closePick(){$('#pickSheet').hidden=true;$('#pickBack').hidden=true;pickDay=null}
 function drawPick(){const gone=pickDay&&allAway(pickDay,AP());
   {const sg=gone||$('#pickFind').value?[]:sugRecs(pickPre==='bf-').slice(0,3);$('#pickSug').hidden=!sg.length;
