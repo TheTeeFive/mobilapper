@@ -572,7 +572,8 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 .sback{position:fixed;inset:0;z-index:39;background:rgba(43,26,42,.45)}
 .sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
 .sheet h2{display:flex;justify-content:space-between;align-items:center}
-.outs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}.outs button{min-height:48px;background:var(--soft);color:var(--ink)}
+.outs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.outs button{min-height:34px;padding:0 11px;font-size:13px;font-weight:700;border-radius:999px;background:var(--soft);color:var(--ink)}
+#pickSug{display:none!important}
 .plist button{display:flex;width:100%;justify-content:space-between;align-items:center;text-align:start;background:transparent;color:var(--ink);border-bottom:1px solid var(--line);border-radius:0;min-height:54px;padding:0 4px;font-weight:800}
 .plist button span{font-size:13px;color:var(--mut);font-weight:700}
 .ied2 .irow{display:grid;grid-template-columns:84px 84px minmax(0,1fr) 44px;gap:6px;margin-bottom:6px}
@@ -1791,7 +1792,7 @@ function drawPick(){const gone=pickDay&&allAway(pickDay,AP());
   $('#pickFind').hidden=$('#pickList').hidden=$('[data-a=recNewPick]').hidden=!!gone;$('#pickInfo').hidden=!gone;
   if(gone)$('#pickInfo').textContent='Ingen spiser hjemme, så dere trenger ikke velge '+(pickPre==='bf-'?'frokost':'middag')+'. Velg en person over og «Spiser hjemme likevel» hvis det endrer seg.';
   const f=key($('#pickFind').value||''),bf=pickPre==='bf-',cur=pickDay&&items[pickPre+pickDay],srt=(a,b)=>a.t.localeCompare(b.t,'no'),hit=x=>!f||x.key.includes(f),rl=all('rec').filter(x=>!!x.bf===bf&&hit(x)).sort(srt),ol=all('rec').filter(x=>!!x.bf!==bf&&hit(x)).sort(srt);
-  const pb=x=>`<button data-a="pickRec" data-id="${esc(x.id)}">${esc(x.t)}${cur&&cur.rid===x.id?' ✓':''}<span>${ings(x).length} ${ings(x).length===1?'ingrediens':'ingredienser'}</span></button>`;
+  const pb=x=>`<button data-a="pickRec" data-id="${esc(x.id)}">${esc(x.t)}${cur&&cur.rid===x.id?' ✓':''}</button>`;
   $('#pickList').innerHTML=rl.length||ol.length?rtGroups([...rl,...ol],bf?'frokost':null).map(([[k,i,n],xs])=>`<p class="plh"><span class="ci">${i}</span>${esc(n)}</p>`+xs.sort(srt).map(pb).join('')).join(''):`<p class="empty">${bf?(f?'Ingen frokost heter det. Trykk «+ Ny frokost».':'Ingen frokoster ennå. Trykk «+ Ny frokost».'):(f?'Ingen middag heter det. Trykk «+ Ny middag».':'Ingen middager ennå. Trykk «+ Ny middag».')}</p>`}
 function openRec(id,forDay){recId=id;recForDay=forDay||null;const x=id&&items[id];
   $('#recHead').textContent=x?(x.bf?'Endre frokost':'Endre middag'):'Ny middag';$('#recName').value=x?x.t:($('#pickFind').value||'');
