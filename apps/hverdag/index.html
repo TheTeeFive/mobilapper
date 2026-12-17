@@ -332,8 +332,9 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 <button class="link" data-a="clrTodo">Fjern fullførte</button>
 </div>
 <div class="card">
-<div class="head" id="cVask"><h2>Vask og rydd i dag</h2><button class="link" data-tab="vask">Alle oppgaver</button></div>
+<div class="head" id="cVask"><h2>Vask og rydd i dag</h2><button class="link" data-a="lagNy" data-t="#lagVask">+ Ny</button></div>
 <ul id="lChoreToday"></ul>
+<details class="morev" id="choreMore"><summary></summary><ul id="lChore"></ul></details>
 </div>
 <div class="card" id="cGoals">
 <div class="head"><h2>Mål</h2><button class="link" data-a="lagNy" data-t="#lagMal">+ Nytt</button></div>
@@ -373,6 +374,8 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 .gwhy button,.gwho button{flex:none!important;width:auto!important}
 .gwhy{display:flex;flex-wrap:wrap;gap:6px}.gwhy button{flex:none;width:auto;white-space:nowrap;min-height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;background:var(--soft);color:var(--ink)}.gwhy button[aria-pressed=true]{background:var(--pri);color:#fff}
 .givef .pri{min-height:48px;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
+.morev{margin-top:8px}.morev[hidden]{display:none}.morev>summary{cursor:pointer;font-size:14px;font-weight:800;color:var(--mut);padding:8px 0;list-style:none}.morev>summary::-webkit-details-marker{display:none}.morev>summary::after{content:' ▾'}.morev[open]>summary::after{content:' ▴'}
+.nysug .sgl{font-size:13px;font-weight:800;color:var(--mut);margin:10px 0 6px}
 .nyo[hidden],.nyf .nyo[hidden]{display:none!important}
 .nytype{display:flex;gap:6px;margin-bottom:10px}.nytype button{flex:1;min-height:38px;border-radius:999px;font-size:14px;font-weight:800;background:var(--soft);color:var(--mut)}.nytype button[aria-pressed=true]{background:var(--pri);color:#fff}
 .nyf{display:flex;flex-wrap:wrap;gap:8px}.nyf>input{flex:1 1 100%}.nyf .nyo{display:flex;gap:8px;flex:1 1 100%}.nyf .nyo select{flex:1 1 0;width:auto;min-width:0}.nyf .nyo select[hidden]{display:none}.nyf>button{flex:1 1 100%}
@@ -515,13 +518,8 @@ svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic
 <div class="nyo" data-t="mal" hidden><select id="gPer" aria-label="Hvor ofte"><option value="d">Hver dag</option><option value="w">Per uke</option></select><select id="gN" aria-label="Ganger per uke" hidden><option value="1">1 gang</option><option value="2">2 ganger</option><option value="3" selected>3 ganger</option><option value="4">4 ganger</option><option value="5">5 ganger</option><option value="6">6 ganger</option></select></div>
 <div class="nyo" data-t="vask" hidden><select id="cE" aria-label="Hvilken uke"></select><select id="cD" aria-label="Hvilken dag"></select><select id="cW" aria-label="Hvem"></select></div>
 <button class="pri">Legg til</button></form>
-<div class="nyo" data-t="mal" hidden><button type="button" class="sugtog" data-a="sugTog" data-for="#habSug" aria-expanded="false"><span class="si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="habSug"></div></div>
-<div class="nyo" data-t="vask" hidden><button type="button" class="sugtog" data-a="sugTog" data-for="#choreSug" aria-expanded="false"><span class="si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="choreSug"></div></div>
+<button type="button" class="sugtog" data-a="sugTog" data-for="#nySug" aria-expanded="false"><span class="si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="sugbox nysug" id="nySug"><p class="sgl">Mål</p><div class="chips" id="habSug"></div><p class="sgl">Vask og rydding</p><div class="chips" id="choreSug"></div></div>
 <form id="fTodo" hidden><input id="iTodo"></form><form id="fHab" hidden><input id="iHab"></form><form id="fChore" hidden><input id="cT"></form>
-</div>
-<div class="card" id="lagVask">
-<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg> Vask og rydding</h2>
-<ul id="lChore"></ul>
 </div>
 </section>
 
@@ -1890,8 +1888,8 @@ function drawChores(){
   {const old=all('chore').filter(c=>c.every>3&&!WK.some(w=>w[0]===c.every));if(old.length&&ready){batching++;old.forEach(c=>put({...c,every:wkOf(c.every)}));batching--}}
   const cs=all('chore').sort((a,b)=>dueIn(a)-dueIn(b)||a.c-b.c);
   const today=cs.filter(c=>dueIn(c)<=0||c.last===day());
-  $('#lChoreToday').innerHTML=today.length?today.map(c=>choreRow(c,false)).join(''):`<li class="empty">${cs.length?'Ingenting som må gjøres i dag.':'Ingen oppgaver ennå.'}</li>`;
-  if(!busy($('#lChore')))$('#lChore').innerHTML=cs.length?cs.map(c=>choreRow(c,true)).join(''):'<li class="empty">Ingen oppgaver ennå.</li>';
+  $('#lChoreToday').innerHTML=today.length?today.map(c=>choreRow(c,true)).join(''):`<li class="empty">${cs.length?'Ingenting som må gjøres i dag.':'Ingen oppgaver ennå.'}</li>`;
+  {const rest=cs.filter(c=>!today.includes(c));$('#choreMore').hidden=!rest.length;$('#choreMore>summary').textContent='Senere ('+rest.length+')';if(!busy($('#lChore')))$('#lChore').innerHTML=rest.map(c=>choreRow(c,true)).join('')}
   const ce=$('#cE'),cev=ce.value||'7';ce.innerHTML=WKO(cev);
   const cdd=$('#cD'),cdv=cdd.value||'';cdd.innerHTML=WDO(cdv);ce.disabled=!!DN[cdd.value];
   const cw=$('#cW'),cwv=cw.value||'rot';cw.innerHTML=choreWho(cwv);
