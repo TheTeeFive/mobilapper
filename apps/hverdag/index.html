@@ -1398,6 +1398,11 @@ function make(m,manual){
     const nq=Math.max(0,h.q-p.q);used.push([h.id,h.q-nq]);put({...h,q:nq})}
   const w=meW();put({...m,made:true,used,madeBy:w||null});if(manual&&w)mealPts(m,[w]);
 }
+// Engangs: regn om middagspoeng etter ny regel (bare middager som ga poeng)
+function fixMealPts(){if(items['fix-mealpts-1']||!users().length)return;batching++;
+  try{[...all('meal'),...all('bf')].filter(m=>m.made&&m.madeBy).forEach(m=>{const ref=(m.k==='bf'?'b-':'m-')+m.d;
+    if(users().some(u=>items[pid(ref,u)]))mealPts(m,doers(m))});
+  put({id:'fix-mealpts-1',k:'fix',c:Date.now()})}finally{batching--}render()}
 // Middagspoeng: alene gir full pott bare når noen andre spiser hjemme; sammen gir 1 poeng hver
 function mealPts(m,ws){const ref=(m.k==='bf'?'b-':'m-')+m.d,why=(m.k==='bf'?'Laget frokost: ':'Laget middag: ')+(m.t||''),a=awayOf(m.d);
   users().forEach(u=>unaward(ref,u));
@@ -1433,7 +1438,7 @@ function autoMake(){
       if(!cached&&pending.size){for(const p of pending){(items[p]?d.doc(base+p).set(items[p]):d.doc(base+p).delete()).catch(()=>{})}pending.clear()}
       db=d;items=n;cache();render();
       status(cached?'Synker…':'Delt og synkronisert');
-      if(!cached){const was=ready;ready=true;if(!was&&HS())render();seed();seedRec();autoMake();if(!migrated){migrated=true;migrate(d,uid)}}
+      if(!cached){const was=ready;ready=true;if(!was&&HS())render();seed();seedRec();autoMake();fixMealPts();if(!migrated){migrated=true;migrate(d,uid)}}
     },()=>local());
   }catch(e){local()}
 })();
