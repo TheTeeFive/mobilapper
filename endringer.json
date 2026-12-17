@@ -202,5 +202,11 @@
     "dato": "2026-12-17",
     "app": "hverdag",
     "tekst": "Vask: velg en fast ukedag, for eksempel «Hver søndag»."
+  },
+  {
+    "id": 35,
+    "dato": "2026-12-17",
+    "app": "hverdag",
+    "tekst": "Vask: velg «Hver uke» eller «Hver 2. uke», og eventuelt hvilken ukedag, i to enkle valg."
   }
 ]

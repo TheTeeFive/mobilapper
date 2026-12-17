@@ -111,7 +111,7 @@ html{scroll-padding-top:20px;scroll-padding-bottom:calc(var(--navh,0px) + 20px)}
 .chore .meta{display:block}
 button.sm{min-height:40px;padding:0 14px;flex:none}
 button.ok{background:var(--soft);color:var(--mut)}
-.ced-d summary .cl,.ced-d[open] summary .op{display:none}.ced-d[open] summary .cl{display:inline}.ced-d summary{list-style:none;font-weight:700;cursor:pointer;color:var(--mut);font-size:14px;min-height:32px;display:inline-flex;align-items:center}
+#cD[hidden]{display:none}.ced-d summary .cl,.ced-d[open] summary .op{display:none}.ced-d[open] summary .cl{display:inline}.ced-d summary{list-style:none;font-weight:700;cursor:pointer;color:var(--mut);font-size:14px;min-height:32px;display:inline-flex;align-items:center}
 .ced{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ced select{width:auto;min-height:36px;font-size:14px;padding:0 8px}
 .chore{flex-wrap:wrap}.chore .t{flex:1 1 60%}
 section[hidden]{display:none}
@@ -487,7 +487,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 <div class="card">
 <h2>Vask og rydding</h2>
 <p class="hint">Legg inn faste oppgaver og hvor ofte de skal gjøres. Appen holder styr på når det er på tide igjen, og den som trykker «Gjort», får poengene. Med «Bytter på» går oppgaven på rundgang mellom dere.</p>
-<form class="aform" id="fChore" style="margin:0 0 10px"><input id="cT" placeholder="Ny oppgave, f.eks. vaske bad" autocomplete="off" aria-label="Ny oppgave"><select id="cE" aria-label="Hvor ofte"></select><select id="cW" aria-label="Hvem"></select><button class="pri">Legg til</button></form>
+<form class="aform" id="fChore" style="margin:0 0 10px"><input id="cT" placeholder="Ny oppgave, f.eks. vaske bad" autocomplete="off" aria-label="Ny oppgave"><select id="cE" aria-label="Hvor ofte"></select><select id="cD" aria-label="Hvilken dag"></select><select id="cW" aria-label="Hvem"></select><button class="pri">Legg til</button></form>
 <div class="chips" id="choreSug"></div>
 <ul id="lChore"></ul>
 </div>
@@ -1689,22 +1689,24 @@ function saveRec(){const t=$('#recName').value.trim();if(!t){$('#recName').focus
   if(recForDay)setMeal(recForDay,{t:x.t,rid:x.id},recPre);
   batching--;render();const fd=recForDay;closeRec();toast(fd?'«'+t+'» lagt på '+(fd===day()?'i dag':WD[dObj(fd).getDay()]):'«'+t+'» er lagret',null)}
 // ---------- Vask og rydding ----------
-const EV=[[1,'Hver dag'],[2,'Annenhver dag'],[3,'Hver 3. dag'],[7,'Hver uke'],[14,'Hver 2. uke'],[30,'Hver måned'],...[1,2,3,4,5,6,0].map(w=>['w'+w,'Hver '+['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'][w]])];
-const evVal=c=>c.wd!=null?'w'+c.wd:c.every;
+const EV=[[1,'Hver dag'],[2,'Annenhver dag'],[3,'Hver 3. dag'],[7,'Hver uke'],[14,'Hver 2. uke'],[30,'Hver måned']];
+const WDN=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
+const WDO=v=>[['','Hvilken som helst dag'],...[1,2,3,4,5,6,0].map(w=>[String(w),'På '+WDN[w]])].map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
+const hasWd=e=>+e===7||+e===14;
+const evVal=c=>c.every;
 // «Hver søndag»: neste gang den ukedagen. Gjort inntil 3 dager før/etter teller for den uka.
 function nextWd(b,w){return addDays(b,(w-dObj(b).getDay()+7)%7)}
 const dd=(a,b)=>Math.round((dObj(b)-dObj(a))/864e5);
 function addDays(s,n){const d=dObj(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-const dueOf=c=>c.wd!=null?nextWd(c.last?addDays(c.last,4):day(),c.wd):c.last?addDays(c.last,c.every||7):day();
+const dueOf=c=>c.wd!=null?nextWd(c.last?addDays(c.last,(c.every||7)-3):day(),c.wd):c.last?addDays(c.last,c.every||7):day();
 const dueIn=c=>dd(day(),dueOf(c));
 function turn(c){if(c.w!=='rot')return c.w||'ab';const us=users();if(!us.length)return 'ab';const i=us.indexOf(c.lastBy);return us[(i+1)%us.length]}
 const evLabel=n=>(EV.find(e=>e[0]===n)||[0,'Hver '+n+'. dag'])[1];
-const choreEv=v=>String(v).startsWith('w')?{every:7,wd:+String(v).slice(1)}:{every:+v||7,wd:null};
 function choreRow(c,full){const n=dueIn(c),done=c.last===day(),id=esc(c.id),t=turn(c);
   const st=done?'Gjort i dag'+(c.lastBy?' av '+nm(c.lastBy):''):n<0?'Forfalt for '+(-n)+(n===-1?' dag':' dager')+' siden':n===0?'I dag':n===1?'I morgen':'Om '+n+' dager';
   const who=t==='ab'?'':' · '+(c.w==='rot'?nm(t)+' sin tur':nm(t));
-  const ed=full?`<details class="ced-d" data-oid="${id}"${openEd.has(c.id)?' open':''}><summary><span class="op">Endre</span><span class="cl">Lukk ▴</span></summary><div class="ced"><select data-cid="${id}" data-cf="every" aria-label="Hvor ofte">${EV.map(([v,l])=>`<option value="${v}"${v===evVal(c)?' selected':''}>${l}</option>`).join('')}</select><select data-cid="${id}" data-cf="w" aria-label="Hvem">${choreWho(c.w)}</select><select data-cid="${id}" data-cf="p" aria-label="Poeng">${[1,2,3,4,5].map(v=>`<option value="${v}"${v===(c.p||2)?' selected':''}>${v} poeng</option>`).join('')}</select><button class="x" data-a="del" data-id="${id}" aria-label="Slett">×</button><button type="button" class="pri sm" data-a="cedClose" data-id="${id}">Ferdig</button></div></details>`:'';
-  return `<li class="row chore ${n<0&&!done?'over':''}"><span class="t"><b>${esc(c.t)}</b><span class="meta">${esc(st)}${full?' · '+evLabel(evVal(c)):''}${esc(who)} · ${c.p||2} p</span>${ed}</span>${done?'<button class="sm ok" data-a="choreDone" data-id="'+id+'">Gjort ✓</button>':'<button class="pri sm" data-a="choreDone" data-id="'+id+'">Gjort</button>'}</li>`}
+  const ed=full?`<details class="ced-d" data-oid="${id}"${openEd.has(c.id)?' open':''}><summary><span class="op">Endre</span><span class="cl">Lukk ▴</span></summary><div class="ced"><select data-cid="${id}" data-cf="every" aria-label="Hvor ofte">${EV.map(([v,l])=>`<option value="${v}"${v===c.every?' selected':''}>${l}</option>`).join('')}</select>${hasWd(c.every)?`<select data-cid="${id}" data-cf="wd" aria-label="Hvilken dag">${WDO(c.wd!=null?String(c.wd):'')}</select>`:''}<select data-cid="${id}" data-cf="w" aria-label="Hvem">${choreWho(c.w)}</select><select data-cid="${id}" data-cf="p" aria-label="Poeng">${[1,2,3,4,5].map(v=>`<option value="${v}"${v===(c.p||2)?' selected':''}>${v} poeng</option>`).join('')}</select><button class="x" data-a="del" data-id="${id}" aria-label="Slett">×</button><button type="button" class="pri sm" data-a="cedClose" data-id="${id}">Ferdig</button></div></details>`:'';
+  return `<li class="row chore ${n<0&&!done?'over':''}"><span class="t"><b>${esc(c.t)}</b><span class="meta">${esc(st)}${full?' · '+evLabel(c.every)+(c.wd!=null?' på '+WDN[c.wd]:''):''}${esc(who)} · ${c.p||2} p</span>${ed}</span>${done?'<button class="sm ok" data-a="choreDone" data-id="'+id+'">Gjort ✓</button>':'<button class="pri sm" data-a="choreDone" data-id="'+id+'">Gjort</button>'}</li>`}
 const openEd=new Set();
 const choreWho=v=>[['ab',users().length>2?'Alle':'Begge'],['rot','Bytter på'],...users().map(u=>[u,nm(u)])].map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
 function drawChores(){
@@ -1713,14 +1715,17 @@ function drawChores(){
   $('#lChoreToday').innerHTML=today.length?today.map(c=>choreRow(c,false)).join(''):`<li class="empty">${cs.length?'Ingenting som må gjøres i dag.':'Ingen oppgaver ennå. Legg dem inn under Vask.'}</li>`;
   if(!busy($('#lChore')))$('#lChore').innerHTML=cs.length?cs.map(c=>choreRow(c,true)).join(''):'<li class="empty">Ingen oppgaver ennå. Velg forslag over, eller skriv dine egne.</li>';
   const ce=$('#cE'),cev=ce.value||'7';ce.innerHTML=EV.map(([v,l])=>`<option value="${v}"${String(v)===cev?' selected':''}>${l}</option>`).join('');
+  const cdd=$('#cD'),cdv=cdd.value||'';cdd.innerHTML=WDO(cdv);cdd.hidden=!hasWd(ce.value);
   const cw=$('#cW'),cwv=cw.value||'rot';cw.innerHTML=choreWho(cwv);
   const have=new Set(cs.map(c=>key(c.t)));
   $('#choreSug').innerHTML=SUG.filter(([t])=>!have.has(key(t))).map(([t,e])=>`<button data-a="addChore" data-t="${esc(t)}" data-e="${e}">+ ${esc(t)}</button>`).join('');
 }
 const SUG=[['Støvsuge',7],['Vaske gulv',7],['Vaske bad',7],['Vaske toalett',7],['Tørke av kjøkkenbenk',1],['Tømme søppel',3],['Ta ut av oppvaskmaskinen',1],['Vaske klær',3],['Skifte sengetøy',14],['Tørke støv',14],['Rydde kjøleskapet',14],['Vaske vinduer',30]];
-const addChore=(t,e,w)=>{const v=choreEv(e);put({id:nid(),k:'chore',t,every:v.every,...(v.wd!=null?{wd:v.wd}:{}),w:w||'rot',p:2,c:Date.now()})};
-$('#fChore').addEventListener('submit',e=>{e.preventDefault();const t=$('#cT').value.trim();if(!t){$('#cT').focus();return}addChore(t,$('#cE').value,$('#cW').value);$('#cT').value=''});
-$('#lChore').addEventListener('change',e=>{const el=e.target,c=items[el.dataset.cid];if(!c)return;const f=el.dataset.cf;if(f==='every'){const v=choreEv(el.value),{wd,...r}=c;put({...r,every:v.every,...(v.wd!=null?{wd:v.wd}:{})});return}put({...c,[f]:f==='w'?el.value:+el.value})});
+const addChore=(t,e,w,wd)=>{e=+e||7;put({id:nid(),k:'chore',t,every:e,...(hasWd(e)&&wd!==''&&wd!=null?{wd:+wd}:{}),w:w||'rot',p:2,c:Date.now()})};
+$('#cE').addEventListener('change',()=>{$('#cD').hidden=!hasWd($('#cE').value)});
+$('#fChore').addEventListener('submit',e=>{e.preventDefault();const t=$('#cT').value.trim();if(!t){$('#cT').focus();return}addChore(t,$('#cE').value,$('#cW').value,$('#cD').value);$('#cT').value=''});
+$('#lChore').addEventListener('change',e=>{const el=e.target,c=items[el.dataset.cid];if(!c)return;const f=el.dataset.cf;if(f==='every'){const e=+el.value,{wd,...r}=c;put({...r,every:e,...(hasWd(e)&&wd!=null?{wd}:{})});return}
+  if(f==='wd'){const {wd,...r}=c;put(el.value===''?r:{...r,wd:+el.value});return}put({...c,[f]:f==='w'?el.value:+el.value})});
 $('#lChore').addEventListener('toggle',e=>{const d=e.target.closest&&e.target.closest('details');if(d&&d.dataset.oid){d.open?openEd.add(d.dataset.oid):openEd.delete(d.dataset.oid)}},true);
 $('#lChore').addEventListener('focusout',()=>setTimeout(()=>{if(!busy($('#lChore')))render()},0));
 
