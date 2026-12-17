@@ -784,8 +784,10 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <div class="qd"><button type="button" data-a="eDayQ" data-n="0">I dag</button><button type="button" data-a="eDayQ" data-n="1">I morgen</button><button type="button" data-a="eDay" data-n="7">+1 uke</button></div>
 <div id="eTilW"><label>Til</label>
 <div class="drow"><button type="button" data-a="eTil" data-n="-1" aria-label="Dagen før">‹</button><b id="eTiltxt"></b><button type="button" data-a="eTil" data-n="1" aria-label="Dagen etter">›</button></div></div><input id="eTil" type="hidden">
-<label>Klokkeslett</label>
+<label id="eTlab">Klokkeslett</label>
 <div class="trow"><select id="eH" aria-label="Time"></select><span id="eColon">:</span><select id="eM" aria-label="Minutter"></select></div>
+<div id="eHomeW" hidden><label>Hjem igjen kl.</label>
+<div class="trow"><select id="eH2" aria-label="Time hjem"></select><span id="eColon2">:</span><select id="eM2" aria-label="Minutter hjem"></select></div></div>
 <label>Hvem gjelder det</label>
 <div class="seg2" id="eWho"></div><input id="eW" type="hidden" value="ab">
 <label>Kategori</label>
@@ -1267,7 +1269,7 @@ function isoWeek(s){const d=dObj(s);d.setDate(d.getDate()+3-(d.getDay()+6)%7);co
 const ECATS=[['','Ingen',''],['bursdag','Bursdag','#f43f5e'],['date','Date','#e5484d'],['fest','Fest','#9b4dca'],['venner','Venner','#1f9d8a'],['aktivitet','Aktivitet','#f59e0b'],['familie','Familie','#3b82f6'],['trening','Trening','#16a34a'],['jobb','Jobb','#64748b'],['helse','Helse','#ec4899'],['reise','Reise','#0ea5e9']];
 const ecat=k=>ECATS.find(c=>c[0]===k);
 const evCol=e=>{const c=e.cat&&ecat(e.cat);return c&&c[2]?c[2]:e.w&&e.w!=='ab'?col(e.w):'var(--warn)'};
-function setECat(v){$('#eK').value=v;$('#eCat').innerHTML=ECATS.map(([k,n,c])=>`<button type="button" data-a="eCat" data-v="${k}" aria-pressed="${k===v}" style="--cc:${c||'var(--mut)'}"><i></i>${n}</button>`).join('');$('#ePackW').hidden=v!=='reise';packBtnTxt()}
+function setECat(v){$('#eK').value=v;$('#eCat').innerHTML=ECATS.map(([k,n,c])=>`<button type="button" data-a="eCat" data-v="${k}" aria-pressed="${k===v}" style="--cc:${c||'var(--mut)'}"><i></i>${n}</button>`).join('');$('#ePackW').hidden=v!=='reise';$('#eHomeW').hidden=v!=='reise';$('#eTlab').textContent=v==='reise'?'Reiser kl.':'Klokkeslett';packBtnTxt()}
 // Norske helligdager (rød dag) og høytider/merkedager, regnet ut lokalt
 const HCACHE={};
 function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return y+'-'+String(mo).padStart(2,'0')+'-'+String(da).padStart(2,'0')}
@@ -1286,7 +1288,7 @@ const holidaysOn=d=>holidays(+d.slice(0,4))[d]||[];
 const isRed=d=>holidaysOn(d).some(h=>h.red);
 const ECI={bursdag:'🎂',date:'💕',fest:'🎉',venner:'👫',aktivitet:'⚽',familie:'👨‍👩‍👧',trening:'💪',jobb:'💼',helse:'🩺',reise:'✈️'};
 function evRow(e,d,full){const c=evCol(e),w=e.w&&e.w!=='ab'?nm(e.w):'';
-  const sub=[e.tm?'kl. '+e.tm:'Hele dagen',w,e.til&&!e.rep?'til '+longDate(e.til).toLowerCase():'',e.rep==='y'?'hvert år':e.rep==='w'?'hver uke':''].filter(Boolean).join(' · ');
+  const sub=[e.tm?'kl. '+e.tm:'Hele dagen',w,e.til&&!e.rep?'til '+longDate(e.til).toLowerCase()+(e.tmH?' kl. '+e.tmH:''):e.tmH?'hjem kl. '+e.tmH:'',e.rep==='y'?'hvert år':e.rep==='w'?'hver uke':''].filter(Boolean).join(' · ');
   return `<button type="button" class="evc" data-a="evEdit" data-id="${esc(e.id)}" style="--c:${c}"><span class="ei">${ei(ECI[e.cat]||'📌')}</span><span class="bd"><b>${esc(e.t)}${isNew(e)?' <span class="new">Ny</span>':''}</b><span>${esc(sub)}</span></span></button>`}
 const holRows=d=>holidaysOn(d).map(h=>`<div class="evc hol" style="--c:${h.red?'#d1343a':'var(--sun)'}"><span class="ei">${ei(h.red?'🇳🇴':'⭐')}</span><span class="bd"><b>${esc(h.t)}</b><span>${h.red?'Helligdag':'Høytid / merkedag'}</span></span></div>`).join('');
 let selDay=day(),calView=load(LS+'.calv','w'),calMonth=null;
@@ -1322,6 +1324,11 @@ function drawCal(){
   drawCd();
 }
 // Avtale-arket
+function fillTime2(tm){const[h,m]=(tm||'').split(':');
+  $('#eH2').innerHTML='<option value="">Vet ikke</option>'+Array.from({length:24},(_,i)=>String(i).padStart(2,'0')).map(x=>`<option${x===h?' selected':''}>${x}</option>`).join('');
+  const mm=['00','05','10','15','20','25','30','35','40','45','50','55'];if(m&&!mm.includes(m))mm.push(m);
+  $('#eM2').innerHTML=mm.sort().map(x=>`<option${x===(m||'00')?' selected':''}>${x}</option>`).join('');syncTime2()}
+function syncTime2(){const on=!!$('#eH2').value;$('#eM2').hidden=!on;$('#eColon2').hidden=!on}
 function fillTime(tm){const[h,m]=(tm||'').split(':');
   $('#eH').innerHTML='<option value="">Hele dagen</option>'+Array.from({length:24},(_,i)=>String(i).padStart(2,'0')).map(x=>`<option${x===h?' selected':''}>${x}</option>`).join('');
   const mm=['00','05','10','15','20','25','30','35','40','45','50','55'];if(m&&!mm.includes(m))mm.push(m);
@@ -1331,7 +1338,7 @@ function setEDay(d){$('#eD').value=d;$('#eDtxt').textContent=longDate(d);setTil(
 function setTil(v){const d=$('#eD').value;if(!v||v<=d)v='';$('#eTil').value=v;$('#eTiltxt').textContent=v?longDate(v):'Samme dag'}
 function setWho(w){$('#eW').value=w;$('#eWho').innerHTML=['ab',...users()].map(x=>`<button type="button" data-a="eWho" data-v="${esc(x)}" aria-pressed="${x===w}">${esc(nm(x))}</button>`).join('')}
 function setRep(v){$('#eR').value=v;$('#eTilW').hidden=!!v;document.querySelectorAll('#eRep button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
-function openSheet(e){editId=e?e.id:null;$('#evHead').textContent=e?'Endre avtale':'Ny avtale';$('#eT').value=e?e.t:'';$('#eTil').value=e&&e.til||'';$('#ePL').value=e&&e.pl||'';setEDay(e?e.d:selDay);fillTime(e?e.tm:'');setWho(e?e.w||'ab':(meW()||'ab'));setRep(e?e.rep||'':'');setECat(e?e.cat||'':'');$('#eDel').hidden=!e;
+function openSheet(e){editId=e?e.id:null;$('#evHead').textContent=e?'Endre avtale':'Ny avtale';$('#eT').value=e?e.t:'';$('#eTil').value=e&&e.til||'';$('#ePL').value=e&&e.pl||'';setEDay(e?e.d:selDay);fillTime(e?e.tm:'');fillTime2(e?e.tmH:'');setWho(e?e.w||'ab':(meW()||'ab'));setRep(e?e.rep||'':'');setECat(e?e.cat||'':'');$('#eDel').hidden=!e;
   $('#evSheet').hidden=false;$('#evBack').hidden=false}
 function closeSheet(){$('#evSheet').hidden=true;$('#evBack').hidden=true;editId=null}
 
@@ -1699,11 +1706,11 @@ $('#fGive').addEventListener('submit',e=>{e.preventDefault();const v=$('#iGive')
   if(!me){toast('Logg inn som en bruker for å gi poeng',null);return}if(!to)return;
   award('g'+nid(),to,1,'Fra '+nm(me)+': '+v);$('#iGive').value='';document.querySelectorAll('.gwhy button').forEach(x=>x.setAttribute('aria-pressed','false'));toast(nm(to)+' fikk et poeng',null)});
 for(const el of [$('#fPrizeW'),$('#fPrizeM'),$('#lastW')])el.addEventListener('focusout',()=>setTimeout(()=>{if(!busy(el))render()},0));
-$('#eH').addEventListener('change',syncTime);
+$('#eH').addEventListener('change',syncTime);$('#eH2').addEventListener('change',syncTime2);
 $('#evSheet').addEventListener('submit',e=>{e.preventDefault();const t=$('#eT').value.trim();if(!t){$('#eT').focus();return}
   const h=$('#eH').value,o={t,d:$('#eD').value||selDay,tm:h?h+':'+$('#eM').value:'',w:$('#eW').value||'ab',rep:$('#eR').value||'',cat:$('#eK').value||'',by:meW()||myId,m:Date.now()};
   o.til=!o.rep&&$('#eTil').value>o.d?$('#eTil').value:'';
-  o.pl=o.cat==='reise'?$('#ePL').value:'';
+  o.pl=o.cat==='reise'?$('#ePL').value:'';o.tmH=o.cat==='reise'&&$('#eH2').value?$('#eH2').value+':'+$('#eM2').value:'';
   const old=editId&&plan[editId]?plan[editId]:null;tripAway(old,o);
   if(editId&&plan[editId]){putP({...plan[editId],...o});toast('Endringen er lagret',null)}
   else{putP({id:nid(),c:Date.now(),...o});toast('Lagt inn '+longDate(o.d).toLowerCase(),null)}
