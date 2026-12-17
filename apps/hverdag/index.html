@@ -367,7 +367,8 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 .calh button{width:44px;padding:0;font-size:22px;flex:none}
 .vsw{display:flex;background:var(--soft);border-radius:999px;padding:3px;margin-bottom:12px}
 .vsw button{flex:1;background:transparent;color:var(--mut);border-radius:999px;min-height:38px}
-.lagp[hidden]{display:none}.lagsw button{font-weight:800;font-size:15px}#p-vask .card{scroll-margin-top:calc(var(--hdrh,0px) + 70px)}
+.lagp[hidden]{display:none}
+svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic{width:22px;height:22px;color:var(--c)}.evc .ei{color:var(--c)}.cd .ci svg.ic,.ci svg.ic{width:18px;height:18px}.rules .rl li span svg.ic{width:20px;height:20px}#cdIc svg.ic{width:22px;height:22px}.lagsw button{font-weight:800;font-size:15px}#p-vask .card{scroll-margin-top:calc(var(--hdrh,0px) + 70px)}
 .vsw button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .dpill{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;min-height:72px;border-radius:18px;background:transparent;color:var(--ink);font-weight:700}
@@ -459,7 +460,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 </div>
 <div class="grid" style="margin-top:16px">
 <div class="card">
-<h2>💕 Date-ønsker</h2>
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg> Date-ønsker</h2>
 <div id="dateWish"></div>
 <form class="prize" id="fPrizeW" style="display:none"><label for="pW">Vinneren av uka får</label><input id="pW" placeholder="Bestemme neste date" autocomplete="off"><button class="pri">Lagre</button></form>
 <form class="prize" id="fPrizeM" style="display:none"><label for="pM" id="pMl">Vinneren av måneden får</label><input id="pM" placeholder="Velge helgetur eller restaurant" autocomplete="off"><button class="pri">Lagre</button></form>
@@ -486,12 +487,12 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 <details class="card rules" style="margin-top:16px">
 <summary><h2 style="display:inline">ⓘ Slik får dere poeng</h2></summary>
 <ul class="rl">
-<li><span>✅</span>Mål krysset av<b>1 p</b></li>
-<li><span>🎯</span>Ukemål nådd<b>+2 p</b></li>
-<li><span>📝</span>Gjøremål fullført<b>1 p</b></li>
-<li><span>🍲</span>Middag laget<b>2 p</b></li>
-<li><span>🧽</span>Vask og rydding<b>1–5 p</b></li>
-<li><span>💝</span>Ekstrapoeng fra den andre<b>1 p</b></li>
+<li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg></span>Mål krysset av<b>1 p</b></li>
+<li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg></span>Ukemål nådd<b>+2 p</b></li>
+<li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>Gjøremål fullført<b>1 p</b></li>
+<li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M9 7c0-1 1-1 1-2M14 7c0-1 1-1 1-2"/></svg></span>Middag laget<b>2 p</b></li>
+<li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span>Vask og rydding<b>1–5 p</b></li>
+<li><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9.5 11.5l2 2 3-3.5"/></svg></span>Ekstrapoeng fra den andre<b>1 p</b></li>
 </ul>
 <p class="rln">Uka går fra mandag til søndag. Den som har flest poeng i måneden, får bestemme hva dere gjør på daten.</p>
 </details>
@@ -499,18 +500,18 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 
 <section id="p-vask" hidden>
 <div class="vsw lagsw"><button type="button" data-a="lagTab" data-t="lagVask" aria-pressed="true">Vask</button><button type="button" data-a="lagTab" data-t="lagTodo" aria-pressed="false">Gjøremål</button><button type="button" data-a="lagTab" data-t="lagMal" aria-pressed="false">Mål</button></div>
-<div class="card lagp" id="lagTodo" hidden><h2>✅ Nytt gjøremål</h2>
-<form class="add" id="fTodo"><input id="iTodo" placeholder="Hva må gjøres?" autocomplete="off" aria-label="Nytt gjøremål"><select id="iTodoW" aria-label="Hvem skal gjøre det"></select><label class="datep" id="todoDL"><span>📅</span><input id="iTodoD" type="date" aria-label="Frist (valgfritt)"></label><button class="pri">Legg til</button></form>
+<div class="card lagp" id="lagTodo" hidden><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg> Nytt gjøremål</h2>
+<form class="add" id="fTodo"><input id="iTodo" placeholder="Hva må gjøres?" autocomplete="off" aria-label="Nytt gjøremål"><select id="iTodoW" aria-label="Hvem skal gjøre det"></select><label class="datep" id="todoDL"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><input id="iTodoD" type="date" aria-label="Frist (valgfritt)"></label><button class="pri">Legg til</button></form>
 </div>
-<div class="card lagp" id="lagMal" hidden><h2>🎯 Nytt mål</h2>
+<div class="card lagp" id="lagMal" hidden><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg> Nytt mål</h2>
 <form class="gform" id="fHab"><input id="iHab" placeholder="Nytt mål, f.eks. trene" autocomplete="off" aria-label="Nytt mål"><select id="gPer" aria-label="Hvor ofte"><option value="d">Hver dag</option><option value="w">Per uke</option></select><select id="gN" aria-label="Ganger per uke" hidden><option value="1">1 gang</option><option value="2">2 ganger</option><option value="3" selected>3 ganger</option><option value="4">4 ganger</option><option value="5">5 ganger</option><option value="6">6 ganger</option></select><button class="pri">Legg til</button></form>
-<button type="button" class="sugtog" data-a="sugTog" data-for="#habSug" aria-expanded="false"><span class="si">✨</span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="habSug"></div>
+<button type="button" class="sugtog" data-a="sugTog" data-for="#habSug" aria-expanded="false"><span class="si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="habSug"></div>
 </div>
 <div class="card lagp" id="lagVask">
-<h2>🧽 Vask og rydding</h2>
+<h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg> Vask og rydding</h2>
 <p class="hint">Legg inn faste oppgaver og hvor ofte de skal gjøres. Appen holder styr på når det er på tide igjen, og den som trykker «Gjort», får poengene. Med «Bytter på» går oppgaven på rundgang mellom dere.</p>
 <form class="aform" id="fChore" style="margin:0 0 10px"><input id="cT" placeholder="Ny oppgave, f.eks. vaske bad" autocomplete="off" aria-label="Ny oppgave"><select id="cE" aria-label="Hvilken uke"></select><select id="cD" aria-label="Hvilken dag"></select><select id="cW" aria-label="Hvem"></select><button class="pri">Legg til</button></form>
-<button type="button" class="sugtog" data-a="sugTog" data-for="#choreSug" aria-expanded="false"><span class="si">✨</span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="choreSug"></div>
+<button type="button" class="sugtog" data-a="sugTog" data-for="#choreSug" aria-expanded="false"><span class="si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="choreSug"></div>
 <ul id="lChore"></ul>
 </div>
 </section>
@@ -520,7 +521,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 <section id="p-middag" hidden>
 <div class="card">
 <h2>Ukemeny</h2>
-<p class="misstxt" id="mealMiss" hidden></p><button id="fillWeek" data-a="fillWeek" hidden>✨ Fyll tomme dager</button>
+<p class="misstxt" id="mealMiss" hidden></p><button id="fillWeek" data-a="fillWeek" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg> Fyll tomme dager</button>
 <p class="hint" data-old="1" hidden>Skriv inn retten og trykk «Ingredienser» for å legge inn mengde, enhet og vare, én linje per ingrediens. Retter du har laget før, fylles inn automatisk. Når du trykker «Laget», eller dagen er over, trekkes ingrediensene fra lageret.</p>
 <div class="legend"><span class="ing">Har nok</span><span class="ing low">Har for lite</span><span class="ing miss">Mangler</span><span class="ing warn">Sjekk enhet</span></div>
 <datalist id="recipes"></datalist><datalist id="known"></datalist>
@@ -613,7 +614,7 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <div class="head"><h2>Handleliste</h2><button class="pri" data-a="buyAll" id="buyAll">Alt er kjøpt</button></div>
 <div id="shopRun"></div><div class="urg" id="shopUrg" hidden></div>
 <form class="sform" id="fShop"><input id="sQ" type="number" inputmode="decimal" step="any" min="0" placeholder="Antall" aria-label="Antall"><select id="sU" aria-label="Enhet"></select><input id="iShop" data-sug placeholder="Vare, f.eks. melk" autocomplete="off" aria-label="Vare"><button class="pri">Legg til</button></form>
-<button type="button" class="sugtog" data-a="sugTog" id="sugTog" aria-expanded="false"><span class="si">✨</span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="shopSug"></div>
+<button type="button" class="sugtog" data-a="sugTog" id="sugTog" aria-expanded="false"><span class="si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="shopSug"></div>
 <p class="hint">Kryss av når du har kjøpt noe, eller hvis dere allerede har det hjemme.</p>
 <div id="lShopAll"></div>
 <details class="store"><summary>Rekkefølgen i butikken din</summary><p class="hint" style="margin-top:8px">Flytt avdelingene opp eller ned, slik at de står i den rekkefølgen du går gjennom butikken.</p><ul id="lOrder"></ul></details>
@@ -755,7 +756,7 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <div class="seg2" id="eWho"></div><input id="eW" type="hidden" value="ab">
 <label>Kategori</label>
 <div class="seg2 ecat" id="eCat"></div><input id="eK" type="hidden" value=""><input id="ePL" type="hidden" value="">
-<div id="ePackW" hidden><label>🧳 Pakkeliste</label><div class="seg2" id="ePack"></div></div>
+<div id="ePackW" hidden><label><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M9 11v5M15 11v5"/></svg> Pakkeliste</label><div class="seg2" id="ePack"></div></div>
 <label>Gjentas</label>
 <div class="seg2" id="eRep"><button type="button" data-a="eRep" data-v="" aria-pressed="true">Én gang</button><button type="button" data-a="eRep" data-v="w" aria-pressed="false">Hver uke</button><button type="button" data-a="eRep" data-v="y" aria-pressed="false">Hvert år</button></div><input id="eR" type="hidden" value="">
 <div class="sacts"><button type="button" class="del" data-a="evDelS" id="eDel" hidden>Slett</button><button class="pri" id="eBtn">Lagre</button></div>
@@ -771,7 +772,7 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <div style="display:flex;gap:8px;margin-top:14px"><button class="pri" data-a="recNewPick" style="flex:1">+ Ny middag</button><button data-a="pickClear" id="pickClear">Tøm dagen</button></div>
 </div>
 <div class="sback" id="recBack" hidden data-a="recClose"></div>
-<div class="sback" id="packBack" hidden data-a="packClose"></div><div class="sheet" id="packSheet" hidden role="dialog" aria-labelledby="packHead"><div class="grab"></div><h2><span id="packHead">🧳 Pakkeliste</span><button type="button" class="x" data-a="packClose" aria-label="Lukk">×</button></h2>
+<div class="sback" id="packBack" hidden data-a="packClose"></div><div class="sheet" id="packSheet" hidden role="dialog" aria-labelledby="packHead"><div class="grab"></div><h2><span id="packHead"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M9 11v5M15 11v5"/></svg> Pakkeliste</span><button type="button" class="x" data-a="packClose" aria-label="Lukk">×</button></h2>
 <div class="seg2" id="packLists"></div>
 <form class="add" id="fPackL" hidden style="margin-top:8px"><input id="iPackL" placeholder="Navn, f.eks. Syden" autocomplete="off" aria-label="Navn på lista"><button class="pri">Lag</button></form>
 <form class="add" id="fPack" style="margin-top:12px"><select id="iPackW" aria-label="Hvem" style="width:auto;flex:none"></select><input id="iPack" placeholder="F.eks. lader" autocomplete="off" aria-label="Ny ting"><button class="pri">Legg til</button></form>
@@ -918,6 +919,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const LS='hverdag.v1';
+const EI={"📅": "<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M8 3v4M16 3v4M3 10h18\"/>", "🛒": "<circle cx=\"9\" cy=\"20\" r=\"1.4\"/><circle cx=\"18\" cy=\"20\" r=\"1.4\"/><path d=\"M2.5 3h2.6l2.4 11.2a2 2 0 0 0 2 1.6h8.1a2 2 0 0 0 1.9-1.5L21 7H6\"/>", "✨": "<path d=\"M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\"/><path d=\"M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z\"/>", "🏆": "<path d=\"M8 4h8v6a4 4 0 0 1-8 0z\"/><path d=\"M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 14v4M8 21h8M9.5 18h5\"/>", "🎉": "<path d=\"M4 20l4.5-12L16 15.5z\"/><path d=\"M13 4c.5 1.5 0 3-1 4M20 11c-1.5-.5-3 0-4 1M16 4l.5 1.5M19.5 7.5L18 8M21 3l-1 1\"/>", "✅": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12.5l2.7 2.7L16 9.8\"/>", "🎯": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"12\" cy=\"12\" r=\"5\"/><circle cx=\"12\" cy=\"12\" r=\"1.3\"/>", "📝": "<path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5M9 13h6M9 17h4\"/>", "🧽": "<path d=\"M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z\"/><path d=\"M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z\"/>", "🎁": "<rect x=\"3\" y=\"8\" width=\"18\" height=\"5\" rx=\"1.5\"/><path d=\"M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6M12 8v13M12 8C10.5 4 7 4 7 6s3 2 5 2c2 0 5 0 5-2s-3.5-2-5 2\"/>", "🧳": "<rect x=\"4\" y=\"7\" width=\"16\" height=\"13\" rx=\"2.5\"/><path d=\"M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M9 11v5M15 11v5\"/>", "🎂": "<path d=\"M4 21v-7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7M3 21h18M4 16c1.5 1 3 1 4 0s2.5-1 4 0 2.5 1 4 0 2.5-1 4 0M12 12V8\"/><path d=\"M12 3.5c.8 1 1 1.8 0 2.8-1-1-.8-1.8 0-2.8z\"/>", "💕": "<path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\"/>", "❤": "<path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\"/>", "💝": "<path d=\"M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z\"/><path d=\"M9.5 11.5l2 2 3-3.5\"/>", "🍲": "<path d=\"M4 11h16v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M9 7c0-1 1-1 1-2M14 7c0-1 1-1 1-2\"/>", "🎄": "<path d=\"M12 3l5 6h-3l4 5h-3l4 5H5l4-5H6l4-5H7z\"/><path d=\"M12 19v2\"/>", "🍽": "<path d=\"M5 3v7a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M7 12v9M7 3v5M17 21V3c-2 1-3 4-3 7a2 2 0 0 0 2 2h1\"/>", "🍕": "<path d=\"M12 21L3.5 6.5a15 15 0 0 1 17 0z\"/><path d=\"M5.5 10a11 11 0 0 1 13 0\"/><circle cx=\"10\" cy=\"12.5\" r=\".9\"/><circle cx=\"13.5\" cy=\"15\" r=\".9\"/>", "🎲": "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3.5\"/><circle cx=\"9\" cy=\"9\" r=\".9\"/><circle cx=\"15\" cy=\"15\" r=\".9\"/><circle cx=\"15\" cy=\"9\" r=\".9\"/><circle cx=\"9\" cy=\"15\" r=\".9\"/>", "✏": "<path d=\"M4 20l1-4.5L15.5 5a2.1 2.1 0 0 1 3 3L8 18.5z\"/><path d=\"M13.5 7l3 3\"/>", "✈": "<path d=\"M10.5 13.5L4 11l1.5-1.5 7 .5 4-4a2 2 0 0 1 3 3l-4 4 .5 7L14.5 21l-2.5-6.5-3 3V20l-1.5 1-1-3-3-1L4 15.5h2.5z\"/>", "🥩": "<path d=\"M15.5 4.5c3 1.5 4.5 5 3 8.5-1.6 3.6-6 6.5-10 6.5-3 0-4.5-2-4-4.5.4-2 2-2.8 3.5-4.5 2-2.3 3.4-7.5 7.5-6z\"/><circle cx=\"14.5\" cy=\"10\" r=\"2\"/>", "🎬": "<rect x=\"3\" y=\"9\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M3 9l1-4.5 16.5 0L21 9M8 4.5L7 9M13 4.5L12 9M18 4.5L17 9\"/>", "🎳": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"10\" cy=\"8.5\" r=\".9\"/><circle cx=\"13.5\" cy=\"8\" r=\".9\"/><circle cx=\"12.5\" cy=\"11.5\" r=\".9\"/>", "💆": "<path d=\"M12 21c-4 0-7-3-7-7 3 0 5.5 1.5 7 4 1.5-2.5 4-4 7-4 0 4-3 7-7 7z\"/><path d=\"M12 18c-2-2-2.5-5-0-9 2.5 4 2 7 0 9z\"/>", "🥾": "<path d=\"M3 20l5.5-11 3.5 5 2.5-3.5L21 20z\"/><path d=\"M7 13.5l1.5 1.5L10 13\"/>", "🥐": "<path d=\"M4 9h13v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M17 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1-1 1.5-1 2.5M12 3.5c0 1-1 1.5-1 2.5M3 21h15\"/>", "☕": "<path d=\"M4 9h13v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M17 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3.5c0 1-1 1.5-1 2.5M12 3.5c0 1-1 1.5-1 2.5M3 21h15\"/>", "🎶": "<path d=\"M9 18V5l11-2v13\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"16\" r=\"2.5\"/>", "👑": "<path d=\"M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z\"/>", "👫": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .8 3 3 3 6\"/>", "👨‍👩‍👧": "<circle cx=\"9\" cy=\"8\" r=\"3.5\"/><path d=\"M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6\"/><path d=\"M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2 .8 3 3 3 6\"/>", "⚽": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7.5l4 3-1.5 4.5h-5L8 10.5z\"/><path d=\"M12 3v4.5M16 10.5l4.5-1.5M14.5 15l2.5 4M9.5 15L7 19M8 10.5L3.5 9\"/>", "💪": "<path d=\"M6.5 6.5l11 11M3 10l3.5-3.5M10 3L6.5 6.5M21 14l-3.5 3.5M14 21l3.5-3.5M4.5 4.5l1-1M19.5 19.5l-1 1\"/>", "💼": "<rect x=\"3\" y=\"7\" width=\"18\" height=\"13\" rx=\"2.5\"/><path d=\"M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18\"/>", "🩺": "<path d=\"M5 3v5a5 5 0 0 0 10 0V3\"/><path d=\"M10 13v2a5 5 0 0 0 10 0v-2\"/><circle cx=\"20\" cy=\"11\" r=\"2\"/>", "📌": "<path d=\"M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>", "🇳🇴": "<path d=\"M5 21V4M5 4h13l-2.5 4.5L18 13H5\"/>", "⭐": "<path d=\"M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z\"/>", "🐟": "<path d=\"M3 12c3-4 7-6 11-6 3.5 0 6 3 7 6-1 3-3.5 6-7 6-4 0-8-2-11-6z\"/><path d=\"M3 12c0-2 0-4-1-5M3 12c0 2 0 4-1 5\"/><circle cx=\"16\" cy=\"11\" r=\".9\"/>", "🍗": "<path d=\"M15.5 3.5a5 5 0 0 1 5 5c0 3-3 5.5-6 5.5l-4 4a2 2 0 1 1-3 3 2 2 0 1 1-3-3 2 2 0 1 1 3-3l4-4c0-3 1-7.5 4-7.5z\"/>", "🍝": "<path d=\"M3 11h18a9 9 0 0 1-18 0z\"/><path d=\"M7 11c0-3 2-5 5-5s5 2 5 5M10 6l-1-3M14 6l1-3\"/>", "🔥": "<path d=\"M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-1.5 2-2 3.5-2 5-1-1-2-1.5-3-3-1.5 2.5-3 4.5-3 8a6 6 0 0 0 6 6z\"/>", "🌮": "<path d=\"M3 17a9 9 0 0 1 18 0z\"/><path d=\"M7 13.5c1-1 2-1 3 0s2 1 3 0 2-1 3 0\"/>", "🥗": "<path d=\"M3 11h18a9 9 0 0 1-18 0z\"/><path d=\"M12 11c0-4 2-7 6-7 0 4-2 7-6 7zM12 11c-1-3-3-5-6-5 0 3 2 5 6 5\"/>", "🥞": "<rect x=\"4\" y=\"13\" width=\"16\" height=\"4\" rx=\"2\"/><rect x=\"5\" y=\"9\" width=\"14\" height=\"4\" rx=\"2\"/><path d=\"M3 20h18M12 9V7c1.5 0 2-1 2-2\"/>", "🥦": "<path d=\"M12 7c-2-3-7-2-7 3 0 5 4 10 7 10s7-5 7-10c0-5-5-6-7-3z\"/><path d=\"M12 7c0-2 1-3.5 3-4\"/>", "🍞": "<path d=\"M5 20V11a4 4 0 0 1-1-7.5C6 2 9 3 12 3s6-1 8 .5A4 4 0 0 1 19 11v9z\"/>", "🧀": "<path d=\"M3 14l12-9 6 4v10H3z\"/><path d=\"M3 14h18\"/><circle cx=\"8\" cy=\"17\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\".9\"/>", "🥪": "<path d=\"M3 16L21 7v9z\"/><path d=\"M3 16v3h18v-3M3 16l2-2\"/>", "🌾": "<path d=\"M12 21V8M12 8c-2-1-3-3-3-5 2 0 3 2 3 5zM12 8c2-1 3-3 3-5-2 0-3 2-3 5zM12 13c-2.5-.5-4-2-4.5-4 2.5 0 4 1.5 4.5 4zM12 13c2.5-.5 4-2 4.5-4-2.5 0-4 1.5-4.5 4zM12 18c-2.5-.5-4-2-4.5-4 2.5 0 4 1.5 4.5 4zM12 18c2.5-.5 4-2 4.5-4-2.5 0-4 1.5-4.5 4z\"/>", "🥫": "<ellipse cx=\"12\" cy=\"5\" rx=\"7\" ry=\"2.5\"/><path d=\"M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5M5 10c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5\"/>", "❄": "<path d=\"M12 2v20M4 7l16 10M20 7L4 17M9.5 3.5L12 6l2.5-2.5M9.5 20.5L12 18l2.5 2.5M3.5 10.5L6.5 9 6 5.5M20.5 13.5L17.5 15l.5 3.5M20.5 10.5L17.5 9l.5-3.5M3.5 13.5L6.5 15 6 18.5\"/>", "🧃": "<path d=\"M7 8h10l-1.5 13h-7z\"/><path d=\"M12 8l1-5h3M7 13h10\"/>", "🍫": "<rect x=\"6\" y=\"3\" width=\"12\" height=\"18\" rx=\"2\"/><path d=\"M6 9h12M6 15h12M12 3v18\"/>", "🧻": "<ellipse cx=\"8\" cy=\"8\" rx=\"4\" ry=\"5\"/><path d=\"M8 3h8c2.2 0 4 2.2 4 5v13H12V12\"/><circle cx=\"8\" cy=\"8\" r=\"1\"/>", "🧴": "<path d=\"M9 3h6M10 3v4M14 3v4\"/><rect x=\"6\" y=\"7\" width=\"12\" height=\"14\" rx=\"3\"/><path d=\"M9.5 13h5\"/>", "🏖": "<path d=\"M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12l-3 9M3 21h18\"/>", "💍": "<circle cx=\"12\" cy=\"14.5\" r=\"6.5\"/><path d=\"M9 4.5L10.5 3h3L15 4.5 12 8z\"/>", "⛷": "<path d=\"M3 20l7-12 3 4 2-2.5L21 20z\"/><path d=\"M8 11.5l2 1.5 2-1\"/>", "🎓": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6\"/>", "🏠": "<path d=\"M3 11l9-7 9 7\"/><path d=\"M5 9.5V20h14V9.5M10 20v-5h4v5\"/>"};
+function ei(e){const k=String(e||'').replace(/\uFE0F/g,'').trim(),p=EI[k];return p?'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>':esc(k)}
+
 // Enkel mat: ingen mengder, enheter eller lager å holde styr på (dataene beholdes)
 const SIMPLE=true;document.body.classList.toggle('simple',SIMPLE);
 const load=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
@@ -969,7 +973,7 @@ function fillWeek(){const used=new Set(),pl=[];
 // ---------- Hvem handler ----------
 const runShop=()=>{const r=items['run-shop'];return r&&r.who&&Date.now()-r.at<4*3600e3?r:null};
 function drawShopRun(){const r=runShop(),me=meW(),el=$('#shopRun');if(!el)return;
-  el.innerHTML=r?(r.who===me?`<div class="run me">🛒 Du handler nå<button data-a="runStop">Ferdig</button></div>`:`<div class="run">🛒 ${esc(nm(r.who))} handler nå</div>`):(me?`<button class="runbtn" data-a="runStart">🛒 Jeg handler</button>`:'')}
+  el.innerHTML=r?(r.who===me?`<div class="run me">${ei('🛒')} Du handler nå<button data-a="runStop">Ferdig</button></div>`:`<div class="run">${ei('🛒')} ${esc(nm(r.who))} handler nå</div>`):(me?`<button class="runbtn" data-a="runStart">${ei('🛒')} Jeg handler</button>`:'')}
 
 // ---------- Notater ----------
 const NOTEK=[['n','📝','Huske','F.eks. koden til garasjen'],['g','🎁','Gaveideer','F.eks. Karoline: nye hodetelefoner'],['p','⭐','Vil gjøre','F.eks. prøve den nye restauranten']];
@@ -997,7 +1001,7 @@ function weekSum(){const wd=weekDays(0),from=wd[0],to=wd[6],sc=score(from,to),w=
   const cnt=pre=>pts.filter(p=>p.id.startsWith('pt-'+pre)).length,nx=weekDays(1);
   const evN=nx.reduce((a,d)=>a+eventsOn(d).length,0),mlN=nx.filter(d=>{const m=items['meal-'+d];return m&&(m.t||m.out)}).length;
   return `<div class="glass wsum"><span class="lbl"><span>Uka som gikk</span><span>Uke ${isoWeek(from)}</span></span>
-   <span class="wsr">${users().map(u=>`<span><b>${sc[u]}</b> ${esc(nm(u))}</span>`).join('')}${w?`<span>🏆 ${esc(nm(w))}</span>`:''}</span>
+   <span class="wsr">${users().map(u=>`<span><b>${sc[u]}</b> ${esc(nm(u))}</span>`).join('')}${w?`<span>${ei('🏆')} ${esc(nm(w))}</span>`:''}</span>
    <span class="more">${cnt('t-')} gjøremål · ${cnt('m-')} middager laget · ${cnt('c-')} vask</span>
    <span class="more">Neste uke: ${evN} ${evN===1?'avtale':'avtaler'} · ${mlN} av 7 middager valgt</span></div>`}
 
@@ -1038,7 +1042,7 @@ $('#fPackL').addEventListener('submit',e=>{e.preventDefault();const t=$('#iPackL
 // Kommende reise på I dag (innen 3 dager)
 function tripSoon(){const t=day(),lim=addDays(t,3);return Object.values(plan).filter(e=>e.cat==='reise'&&!e.rep&&e.d<=lim&&(e.til||e.d)>=t).sort((a,b)=>a.d.localeCompare(b.d))[0]}
 function tripCard(){const e=tripSoon();if(!e||!e.pl)return'';const n=dd(day(),e.d),pl=e.pl,ps=packs(pl),ok=ps.filter(x=>x.ok).length;
-  return `<button class="glass soonx" data-a="packOpen" data-v="${esc(pl)}"><span class="lbl"><span>🧳 ${esc(e.t)} ${n<=0?'nå':n===1?'i morgen':'om '+n+' d'}</span><span>›</span></span><span class="sx"><span>${ps.length?ok+' av '+ps.length+' pakket':'Lag pakkeliste'}</span></span></button>`}
+  return `<button class="glass soonx" data-a="packOpen" data-v="${esc(pl)}"><span class="lbl"><span>${ei('🧳')} ${esc(e.t)} ${n<=0?'nå':n===1?'i morgen':'om '+n+' d'}</span><span>›</span></span><span class="sx"><span>${ps.length?ok+' av '+ps.length+' pakket':'Lag pakkeliste'}</span></span></button>`}
 $('#fPack').addEventListener('submit',e=>{e.preventDefault();const t=$('#iPack').value.trim();if(!t)return;put({id:nid(),k:'pack',l:curPack,w:$('#iPackW').value||'ab',t,ok:false,c:Date.now()});$('#iPack').value='';drawPack()});
 
 // ---------- Forslag mens man skriver (i stedet for hele lista) ----------
@@ -1077,18 +1081,19 @@ function monthRange(o){const t=new Date(),a=new Date(t.getFullYear(),t.getMonth(
 const DW=[['mat','🍽️','Ut å spise'],['kino','🎬','Kino'],['pizza','🍕','Pizza og film'],['bowling','🎳','Bowling'],['spa','💆','Spa'],['tur','🥾','Tur'],['spill','🎲','Spillkveld'],['brunsj','🥐','Brunsj'],['konsert','🎶','Konsert'],['eget','✏️','Eget ønske']];
 let dwOpen=false;
 const wishOf=u=>items['wish-'+u];
-function wishTxt(w){if(!w||!w.v)return'';if(w.v==='eget')return w.t?'✏️ '+w.t:'';const d=DW.find(x=>x[0]===w.v);return d?d[1]+' '+d[2]:''}
+function wishTxt(w){if(!w||!w.v)return'';if(w.v==='eget')return w.t||'';const d=DW.find(x=>x[0]===w.v);return d?d[2]:''}
+function wishIc(w){if(!w||!w.v)return'';const d=DW.find(x=>x[0]===w.v);return ei(d?d[1]:'✏️')}
 function drawWish(){const us=users(),me=meW(),lm=monthRange(-1),lwin=winner(score(lm[0],lm[1])),cm=monthRange(0),lead=winner(score(cm[0],cm[1]));
   let h='';if(lwin&&wishTxt(wishOf(lwin))){const mk=lm[0].slice(0,7),dt=(items['comp-m-'+mk]||{}).dd;
-    h+=`<div class="dwin">🏆 ${esc(nm(lwin))} vant ${MO[lm[2]]} og bestemmer hva dere gjør: ${esc(wishTxt(wishOf(lwin)))}
-    <label class="datep dwd ${dt?'har':''}"><span>${dt?'📅 '+esc(longDate(dt)):'📅 Velg dag sammen'}</span><input type="date" id="dwDate" data-m="${esc(mk)}" value="${esc(dt||'')}" min="${day()}" aria-label="Dag for daten"></label></div>`}
-  if(lead&&wishTxt(wishOf(lead)))h+=`<div class="dwin">👑 ${esc(nm(lead))} leder ${MO[cm[2]]} og kan få bestemme: ${esc(wishTxt(wishOf(lead)))}</div>`;
+    h+=`<div class="dwin">${ei('🏆')} ${esc(nm(lwin))} vant ${MO[lm[2]]} og bestemmer hva dere gjør: ${wishIc(wishOf(lwin))} ${esc(wishTxt(wishOf(lwin)))}
+    <label class="datep dwd ${dt?'har':''}"><span>${ei('📅')} ${dt?esc(longDate(dt)):'Velg dag sammen'}</span><input type="date" id="dwDate" data-m="${esc(mk)}" value="${esc(dt||'')}" min="${day()}" aria-label="Dag for daten"></label></div>`}
+  if(lead&&wishTxt(wishOf(lead)))h+=`<div class="dwin">${ei('👑')} ${esc(nm(lead))} leder ${MO[cm[2]]} og kan få bestemme: ${wishIc(wishOf(lead))} ${esc(wishTxt(wishOf(lead)))}</div>`;
   h+=us.map(u=>{const w=wishOf(u),t=wishTxt(w),mine=u===me;
-    return `<div class="dwu"><div class="dwh"><span class="av" style="background:${col(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span><b>${esc(nm(u))}</b><span class="dv ${t?'':'none'}">${t?esc(t):'Ikke valgt'}</span></div>
-    ${mine?(dwOpen||!t?`<div class="dwc">${DW.map(([k,i,n])=>`<button type="button" data-a="dwPick" data-v="${k}" aria-pressed="${!!w&&w.v===k}">${i} ${n}</button>`).join('')}</div>${w&&w.v==='eget'?`<form class="dwe" id="fWish"><input id="iWish" value="${esc(w.t||'')}" placeholder="Hva har du lyst til?" autocomplete="off"><button class="pri">Lagre</button></form>`:''}`:`<button type="button" class="link" data-a="dwEdit" style="margin-top:6px">Endre ønsket mitt</button>`):''}</div>`}).join('');
+    return `<div class="dwu"><div class="dwh"><span class="av" style="background:${col(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span><b>${esc(nm(u))}</b><span class="dv ${t?'':'none'}">${t?wishIc(w)+' '+esc(t):'Ikke valgt'}</span></div>
+    ${mine?(dwOpen||!t?`<div class="dwc">${DW.map(([k,i,n])=>`<button type="button" data-a="dwPick" data-v="${k}" aria-pressed="${!!w&&w.v===k}">${ei(i)} ${n}</button>`).join('')}</div>${w&&w.v==='eget'?`<form class="dwe" id="fWish"><input id="iWish" value="${esc(w.t||'')}" placeholder="Hva har du lyst til?" autocomplete="off"><button class="pri">Lagre</button></form>`:''}`:`<button type="button" class="link" data-a="dwEdit" style="margin-top:6px">Endre ønsket mitt</button>`):''}</div>`}).join('');
   $('#dateWish').innerHTML=h}
 document.addEventListener('change',e=>{if(e.target.id!=='dwDate')return;const v=e.target.value,mk=e.target.dataset.m,cid='comp-m-'+mk,eid='date-m-'+mk,lm=monthRange(-1);
-  const lwin=winner(score(lm[0],lm[1])),txt=wishTxt(wishOf(lwin)).replace(/^\S+\s/,'')||'Date';
+  const lwin=winner(score(lm[0],lm[1])),txt=wishTxt(wishOf(lwin))||'Date';
   if(!v){if(plan[eid])delP(eid);setComp(cid,'dd','');render();return}
   setComp(cid,'dd',v);putP({...(plan[eid]||{c:Date.now()}),id:eid,t:'Date: '+txt,d:v,tm:'',w:'ab',rep:'',cat:'date',by:meW()||myId,m:Date.now()});
   toast('Daten er lagt i kalenderen '+longDate(v).toLowerCase(),null);render()});
@@ -1238,8 +1243,8 @@ const isRed=d=>holidaysOn(d).some(h=>h.red);
 const ECI={bursdag:'🎂',date:'💕',fest:'🎉',venner:'👫',aktivitet:'⚽',familie:'👨‍👩‍👧',trening:'💪',jobb:'💼',helse:'🩺',reise:'✈️'};
 function evRow(e,d,full){const c=evCol(e),w=e.w&&e.w!=='ab'?nm(e.w):'';
   const sub=[e.tm?'kl. '+e.tm:'Hele dagen',w,e.til&&!e.rep?'til '+longDate(e.til).toLowerCase():'',e.rep==='y'?'hvert år':e.rep==='w'?'hver uke':''].filter(Boolean).join(' · ');
-  return `<button type="button" class="evc" data-a="evEdit" data-id="${esc(e.id)}" style="--c:${c}"><span class="ei">${ECI[e.cat]||'📌'}</span><span class="bd"><b>${esc(e.t)}${isNew(e)?' <span class="new">Ny</span>':''}</b><span>${esc(sub)}</span></span></button>`}
-const holRows=d=>holidaysOn(d).map(h=>`<div class="evc hol" style="--c:${h.red?'#d1343a':'var(--sun)'}"><span class="ei">${h.red?'🇳🇴':'⭐'}</span><span class="bd"><b>${esc(h.t)}</b><span>${h.red?'Helligdag':'Høytid / merkedag'}</span></span></div>`).join('');
+  return `<button type="button" class="evc" data-a="evEdit" data-id="${esc(e.id)}" style="--c:${c}"><span class="ei">${ei(ECI[e.cat]||'📌')}</span><span class="bd"><b>${esc(e.t)}${isNew(e)?' <span class="new">Ny</span>':''}</b><span>${esc(sub)}</span></span></button>`}
+const holRows=d=>holidaysOn(d).map(h=>`<div class="evc hol" style="--c:${h.red?'#d1343a':'var(--sun)'}"><span class="ei">${ei(h.red?'🇳🇴':'⭐')}</span><span class="bd"><b>${esc(h.t)}</b><span>${h.red?'Helligdag':'Høytid / merkedag'}</span></span></div>`).join('');
 let selDay=day(),calView=load(LS+'.calv','w'),calMonth=null;
 const WDS=['man.','tir.','ons.','tor.','fre.','lør.','søn.'];
 const mondayOf=s=>{const d=dObj(s);return addDays(s,-((d.getDay()+6)%7))};
@@ -1265,7 +1270,7 @@ function drawCal(){
   $('#agTitle').innerHTML=`${esc(selDay===t?'I dag':selDay===addDays(t,1)?'I morgen':cap(WD[dObj(selDay).getDay()]))}<span>${esc(dObj(selDay).getDate()+'. '+MO[dObj(selDay).getMonth()])}</span>`;
   const din=ml&&ml.t?`<div class="evc dinner"><span class="ei pot">${MI.pot}</span><span class="bd"><b>${esc(ml.t)}</b><span>${ml.made?'Middag · laget':'Middag'}</span></span></div>`:'';
   const hr=holRows(selDay);
-  $('#agList').innerHTML=ev.length||din||hr?hr+ev.map(e=>evRow(e,selDay,true)).join('')+din:`<div class="noev">☕ Ingenting planlagt.<br><button class="pri" data-a="evNew">+ Legg til</button></div>`;
+  $('#agList').innerHTML=ev.length||din||hr?hr+ev.map(e=>evRow(e,selDay,true)).join('')+din:`<div class="noev">${ei('☕')} Ingenting planlagt.<br><button class="pri" data-a="evNew">+ Legg til</button></div>`;
   // Kommende
   const later=Object.values(plan).filter(e=>!e.rep&&e.d>t&&e.d<=addDays(t,120)&&e.d!==selDay).sort((a,b)=>a.d.localeCompare(b.d)||(a.tm||'').localeCompare(b.tm||'')).slice(0,15);
   let last='';$('#lLater').innerHTML=later.length?later.map(e=>{const n=dd(t,e.d),h=e.d!==last?`<div class="lh"><b>${n===1?'I morgen':cap(WD[dObj(e.d).getDay()])}</b> ${esc(dObj(e.d).getDate()+'. '+MO[dObj(e.d).getMonth()])}${n===1?'':`<span>${n<7?'om '+n+' dager':n<14?'neste uke':'om '+Math.round(n/7)+' uker'}</span>`}</div>`:'';last=e.d;return h+evRow(e,e.d,true)}).join(''):'<p class="meta" style="margin:0">Ingen kommende avtaler.</p>';
@@ -1417,7 +1422,7 @@ const RTX=[['frokost',/frokost|pannekake|eggerøre|omelett|grøt|müsli|rundstyk
 function guessRt(x){const t=key(x.t||''),g=key(x.g||'');for(const[k,r]of RTX)if(r.test(t))return k;if(x.bf)return 'frokost';for(const[k,r]of RTX)if(k!=='frokost'&&r.test(g))return k;return 'annet'}
 const rtype=x=>x.rt||(x.bf?'frokost':guessRt(x));
 const rtInfo=k=>RT.find(r=>r[0]===k)||RT[RT.length-1];
-function setRt(v){$('#recRt').value=v||'';$('#recType').innerHTML=RT.map(([k,i,n])=>`<button type="button" data-a="recRt" data-v="${k}" aria-pressed="${k===v}">${i} ${n}</button>`).join('')}
+function setRt(v){$('#recRt').value=v||'';$('#recType').innerHTML=RT.map(([k,i,n])=>`<button type="button" data-a="recRt" data-v="${k}" aria-pressed="${k===v}">${ei(i)} ${n}</button>`).join('')}
 // Middager gruppert i blokker etter type
 function rtGroups(list,first){const g={};list.forEach(x=>{(g[rtype(x)]=g[rtype(x)]||[]).push(x)});
   const ord=RT.map(r=>r[0]).filter(k=>g[k]);if(first)ord.sort((a,b)=>(b===first)-(a===first));else ord.sort((a,b)=>(a==='frokost')-(b==='frokost'));
@@ -1499,7 +1504,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
   const rf=key($('#recFind').value||''),rl=recs.filter(x=>!rf||x.key.includes(rf));
   const planned={};for(let i=0;i<7;i++){const m=items['meal-'+day(i)];if(m&&m.rid)planned[m.rid]=(planned[m.rid]||0)+1}
   const rc=x=>{const ig=ings(x);return `<button class="rcard" data-a="recEdit" data-id="${esc(x.id)}"><b>${esc(x.t)}</b>${planned[x.id]?'<span class="rpl">På menyen</span>':''}<span class="chev">›</span></button>`};
-  $('#lRec').innerHTML=rl.length?rtGroups(rl).map(([[k,i,n],xs])=>`<h3 class="rth"><span class="ci">${i}</span>${esc(n)}<span class="meta">${xs.length}</span></h3>${xs.map(rc).join('')}`).join(''):`<p class="empty">${rf?'Ingen treff.':'Ingen middager ennå.'}</p>`;
+  $('#lRec').innerHTML=rl.length?rtGroups(rl).map(([[k,i,n],xs])=>`<h3 class="rth"><span class="ci">${ei(i)}</span>${esc(n)}<span class="meta">${xs.length}</span></h3>${xs.map(rc).join('')}`).join(''):`<p class="empty">${rf?'Ingen treff.':'Ingen middager ennå.'}</p>`;
   if(!$('#pickSheet').hidden)drawPick();
 
   // Handleliste, gruppert etter avdeling i butikken
@@ -1514,7 +1519,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
   $('#shopUrg').innerHTML=SIMPLE?[u0.length?`<span class="upill">i dag</span>${u0.length} til middagen`:'',u1.length?`<span class="upill tm">i morgen</span>${u1.length} ${u1.length===1?'ting':'ting'}`:''].filter(Boolean).join('<span style="opacity:.4"> · </span>'):(u0.length?`<b>Må handles før middag i dag:</b> ${esc(u0.map(n=>cap(n.t)).join(', '))}`:'')+(u0.length&&u1.length?'<br>':'')+(u1.length?`<b>Trengs til i morgen:</b> ${esc(u1.map(n=>cap(n.t)).join(', '))}`:'');
   const ord=storeOrder(),groups={};lines.forEach(l=>{(groups[catOf(l.k)]=groups[catOf(l.k)]||[]).push(l)});
   const catSel=k=>`<select class="cat" data-ck="${esc(k)}" aria-label="Avdeling">${CATS.map(c=>`<option${c===catOf(k)?' selected':''}>${esc(c)}</option>`).join('')}</select>`;
-  if(!busy($('#lShopAll')))$('#lShopAll').innerHTML=lines.length?ord.filter(c=>groups[c]).map(c=>`<h3 class="sec">${SIMPLE?`<span><span class="ci">${CATI[c]||'🛒'}</span>${esc(c)}</span>`:esc(c)}<span class="meta">${groups[c].length}</span></h3><ul>${groups[c].sort((a,b)=>a.t.localeCompare(b.t,'no')).map(l=>`<li class="row buy">${l.kind==='need'?`<button class="chk" data-a="buy" data-k="${esc(l.k)}" aria-label="Kjøpt">✓</button>`:`<button class="chk" data-a="shopBuy" data-id="${esc(l.id)}" aria-label="Kjøpt">✓</button>`}<span class="t">${SIMPLE?'':l.first===0?'<span class="utag">I dag</span>':l.first===1?'<span class="utag">I morgen</span>':''}${esc(l.t)}${l.why?`<small>${esc(SIMPLE?l.why.replace(/^Til /,''):l.why)}</small>`:''}${SIMPLE?'':catSel(l.k)}</span><span class="amt">${SIMPLE&&(l.first===0||l.first===1)?`<span class="upill ${l.first?'tm':''}">${l.first?'i morgen':'i dag'}</span>`:esc(l.amt)}</span>${l.kind==='shop'?`<button class="x" data-a="del" data-id="${esc(l.id)}" aria-label="Slett">×</button>`:'<span style="width:44px;flex:none"></span>'}</li>`).join('')}</ul>`).join(''):'<p class="empty">Handlelista er tom 🎉</p>';
+  if(!busy($('#lShopAll')))$('#lShopAll').innerHTML=lines.length?ord.filter(c=>groups[c]).map(c=>`<h3 class="sec">${SIMPLE?`<span><span class="ci">${ei(CATI[c]||'🛒')}</span>${esc(c)}</span>`:esc(c)}<span class="meta">${groups[c].length}</span></h3><ul>${groups[c].sort((a,b)=>a.t.localeCompare(b.t,'no')).map(l=>`<li class="row buy">${l.kind==='need'?`<button class="chk" data-a="buy" data-k="${esc(l.k)}" aria-label="Kjøpt">✓</button>`:`<button class="chk" data-a="shopBuy" data-id="${esc(l.id)}" aria-label="Kjøpt">✓</button>`}<span class="t">${SIMPLE?'':l.first===0?'<span class="utag">I dag</span>':l.first===1?'<span class="utag">I morgen</span>':''}${esc(l.t)}${l.why?`<small>${esc(SIMPLE?l.why.replace(/^Til /,''):l.why)}</small>`:''}${SIMPLE?'':catSel(l.k)}</span><span class="amt">${SIMPLE&&(l.first===0||l.first===1)?`<span class="upill ${l.first?'tm':''}">${l.first?'i morgen':'i dag'}</span>`:esc(l.amt)}</span>${l.kind==='shop'?`<button class="x" data-a="del" data-id="${esc(l.id)}" aria-label="Slett">×</button>`:'<span style="width:44px;flex:none"></span>'}</li>`).join('')}</ul>`).join(''):'<p class="empty">Handlelista er tom '+ei('🎉')+'</p>';
   $('#buyAll').hidden=!lines.length;
   $('#lOrder').innerHTML=ord.map((c,i)=>`<li class="row"><span class="t">${i+1}. ${esc(c)}</span><button data-a="ordUp" data-i="${i}" aria-label="Flytt opp"${i?'':' disabled'}>↑</button><button data-a="ordDn" data-i="${i}" aria-label="Flytt ned"${i<ord.length-1?'':' disabled'}>↓</button></li>`).join('');
   const sn=new Set(lines.map(l=>l.k));
@@ -1575,7 +1580,7 @@ function drawInv(){
 
 // ---------- Hendelser ----------
 const addTodo=t=>{put({id:nid(),k:'todo',t,w:$('#iTodoW').value||'ab',...($('#iTodoD').value?{due:$('#iTodoD').value}:{}),by:meW()||null,done:false,c:Date.now()});$('#iTodoD').value='';visFrist()};
-function visFrist(){const v=$('#iTodoD').value,l=$('#todoDL');l.classList.toggle('har',!!v);l.querySelector('span').textContent=v?dObj(v).getDate()+'.'+(dObj(v).getMonth()+1):'📅'}
+function visFrist(){const v=$('#iTodoD').value,l=$('#todoDL');l.classList.toggle('har',!!v);l.querySelector('span').innerHTML=v?dObj(v).getDate()+'.'+(dObj(v).getMonth()+1):ei('📅')}
 $('#iTodoD').addEventListener('change',visFrist);
 const addHab=(t,per,n)=>put({id:nid(),k:'habit',t,per:per||'d',n:per==='w'?(+n||1):1,logs:{},c:Date.now()});
 $('#gPer').addEventListener('change',()=>{$('#gN').hidden=$('#gPer').value!=='w'});
@@ -1815,17 +1820,17 @@ function shopCard(need,shop){
   const rows=[...need.map(n=>({t:cap(n.t),w:n.first===0?'i dag':n.first===1?'i morgen':''})),...shop.filter(x=>!x.done).map(x=>({t:cap(x.t),w:''}))].sort((a,b)=>o(a)-o(b));
   const n=rows.length,top=rows.slice(0,8);
   const d0=rows.filter(r=>r.w==='i dag').length;
-  return `<button class="glass shop2" data-tab="handel"><span class="lbl"><span>🛒 Handleliste</span><span>${n?n+(n===1?' vare':' varer')+(d0?' · '+d0+' i dag':''):'Alt er handlet 🎉'} ›</span></span></button>`}
+  return `<button class="glass shop2" data-tab="handel"><span class="lbl"><span>${ei('🛒')} Handleliste</span><span>${n?n+(n===1?' vare':' varer')+(d0?' · '+d0+' i dag':''):'Alt er handlet '+ei('🎉')} ›</span></span></button>`}
 function lagTab(id){document.querySelectorAll('.lagp').forEach(c=>c.hidden=c.id!==id);document.querySelectorAll('.lagsw button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===id));scrollTo(0,0)}
 function closePick(){$('#pickSheet').hidden=true;$('#pickBack').hidden=true;pickDay=null}
 function drawPick(){const gone=pickDay&&allAway(pickDay,AP());
   {const sg=gone||$('#pickFind').value?[]:sugRecs(pickPre==='bf-').slice(0,3);$('#pickSug').hidden=!sg.length;
-   $('#pickSug').innerHTML=sg.length?`<span class="sl">Forslag</span>${sg.map(x=>`<button data-a="pickRec" data-id="${esc(x.id)}">${esc(x.t)}</button>`).join('')}<button class="dice" data-a="sugMore" aria-label="Nye forslag">🎲</button>`:''}
+   $('#pickSug').innerHTML=sg.length?`<span class="sl">Forslag</span>${sg.map(x=>`<button data-a="pickRec" data-id="${esc(x.id)}">${esc(x.t)}</button>`).join('')}<button class="dice" data-a="sugMore" aria-label="Nye forslag">${ei('🎲')}</button>`:''}
   $('#pickFind').hidden=$('#pickList').hidden=$('[data-a=recNewPick]').hidden=!!gone;$('#pickInfo').hidden=!gone;
   if(gone)$('#pickInfo').textContent='Ingen spiser hjemme, så dere trenger ikke velge '+(pickPre==='bf-'?'frokost':'middag')+'. Velg en person over og «Spiser hjemme likevel» hvis det endrer seg.';
   const f=key($('#pickFind').value||''),bf=pickPre==='bf-',cur=pickDay&&items[pickPre+pickDay],srt=(a,b)=>a.t.localeCompare(b.t,'no'),hit=x=>!f||x.key.includes(f),rl=all('rec').filter(x=>!!x.bf===bf&&hit(x)).sort(srt),ol=all('rec').filter(x=>!!x.bf!==bf&&hit(x)).sort(srt);
   const pb=x=>`<button data-a="pickRec" data-id="${esc(x.id)}">${esc(x.t)}${cur&&cur.rid===x.id?' ✓':''}</button>`;
-  $('#pickList').innerHTML=rl.length||ol.length?rtGroups([...rl,...ol],bf?'frokost':null).map(([[k,i,n],xs])=>`<p class="plh"><span class="ci">${i}</span>${esc(n)}</p>`+xs.sort(srt).map(pb).join('')).join(''):`<p class="empty">${bf?(f?'Ingen frokost heter det. Trykk «+ Ny frokost».':'Ingen frokoster ennå. Trykk «+ Ny frokost».'):(f?'Ingen middag heter det. Trykk «+ Ny middag».':'Ingen middager ennå. Trykk «+ Ny middag».')}</p>`}
+  $('#pickList').innerHTML=rl.length||ol.length?rtGroups([...rl,...ol],bf?'frokost':null).map(([[k,i,n],xs])=>`<p class="plh"><span class="ci">${ei(i)}</span>${esc(n)}</p>`+xs.sort(srt).map(pb).join('')).join(''):`<p class="empty">${bf?(f?'Ingen frokost heter det. Trykk «+ Ny frokost».':'Ingen frokoster ennå. Trykk «+ Ny frokost».'):(f?'Ingen middag heter det. Trykk «+ Ny middag».':'Ingen middager ennå. Trykk «+ Ny middag».')}</p>`}
 function openRec(id,forDay){recId=id;recForDay=forDay||null;const x=id&&items[id];
   $('#recHead').textContent=x?(x.bf?'Endre frokost':'Endre middag'):'Ny middag';$('#recName').value=x?x.t:($('#pickFind').value||'');
   setRt(x?rtype(x):(recPre==='bf-'?'frokost':''));
@@ -1905,7 +1910,7 @@ function drawDash(habs,need,shop,invs){
   const HP=['#eaa8de','#ff9b7f','#f5b83d','#5fd3b8','#c98cff'],hc=u=>HP[Math.max(0,us.indexOf(u))%HP.length];
   $('#bubs').innerHTML=`<span class="wkl" aria-label="Uke ${isoWeek(wd[0])}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${isoWeek(wd[0])}</span>`+(us.length>2
     // Mange i husstanden: én kompakt boble med forbokstav og poeng, 🏆 på den som leder
-    ?`<button class="bub many" data-tab="poeng" aria-label="Poeng denne uka: ${esc(us.map(u=>nm(u)+' '+ws[u]).join(', '))}">${us.map(u=>`<span><i style="background:${hc(u)}">${esc(nm(u).charAt(0).toUpperCase())}</i><b>${ws[u]}</b>${winner(ws)===u?'🏆':''}</span>`).join('')}<small>poeng</small></button>`
+    ?`<button class="bub many" data-tab="poeng" aria-label="Poeng denne uka: ${esc(us.map(u=>nm(u)+' '+ws[u]).join(', '))}">${us.map(u=>`<span><i style="background:${hc(u)}">${esc(nm(u).charAt(0).toUpperCase())}</i><b>${ws[u]}</b>${winner(ws)===u?ei('🏆'):''}</span>`).join('')}<small>poeng</small></button>`
     :us.map(u=>`<button class="bub" data-tab="poeng" aria-label="${esc(nm(u))}: ${ws[u]} poeng denne uka"><i style="background:${hc(u)}"></i>${esc(nm(u).length>10?nm(u).slice(0,9)+'.':nm(u))} <b>${ws[u]}</b><small>poeng</small></button>`).join(''));
   const lanes=us.map(u=>`<div class="lane"><span class="av" style="background:${hc(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span><span><span style="font-weight:800">${esc(nm(u))}</span>${lead===u?'<span class="cr">Leder</span>':''}<span class="tr" style="display:block;margin-top:4px"><i style="width:${100*ws[u]/mx}%;background:${hc(u)}"></i></span></span><b>${ws[u]}</b></div>`).join('');
   const now=String(h).padStart(2,'0')+':'+String(new Date().getMinutes()).padStart(2,'0'),ev=eventsOn(day()),evT=eventsOn(day(1));
@@ -2052,8 +2057,8 @@ let cdId=null,cdIcon=CDI[0];
 const daysTo=d=>dd(day(),d);
 function drawCd(){const yr=Object.values(plan).filter(e=>e.rep==='y').map(e=>{let d=day().slice(0,4)+e.d.slice(4);if(d<day())d=(+d.slice(0,4)+1)+d.slice(4);return{id:'y-'+e.id,ev:e.id,t:e.t,d,ic:e.cat==='bursdag'?'🎂':'⭐'}}).filter(c=>daysTo(c.d)<=30);
   const cs=[...all('cd').filter(c=>daysTo(c.d)>=0),...yr].sort((a,b)=>a.d.localeCompare(b.d));
-  $('#cdRow').innerHTML=cs.map(c=>{const n=daysTo(c.d);return `<button class="cd${n===0?' now':''}" ${c.ev?`data-a="evEdit" data-id="${esc(c.ev)}"`:`data-a="cdEdit" data-id="${esc(c.id)}"`}><span class="ci">${esc(c.ic||'⭐')}</span><span><b>${n===0?'I dag!':n===1?'1 dag':n+' dager'}</b><small>${esc(c.t)}</small></span></button>`}).join('')+`<button class="cd add" data-a="cdNew">+ Nedtelling</button>`}
-function drawCdIc(){$('#cdIc').innerHTML=CDI.map(i=>`<button type="button" data-a="cdIc" data-v="${i}" aria-pressed="${i===cdIcon}">${i}</button>`).join('')}
+  $('#cdRow').innerHTML=cs.map(c=>{const n=daysTo(c.d);return `<button class="cd${n===0?' now':''}" ${c.ev?`data-a="evEdit" data-id="${esc(c.ev)}"`:`data-a="cdEdit" data-id="${esc(c.id)}"`}><span class="ci">${ei(c.ic||'⭐')}</span><span><b>${n===0?'I dag!':n===1?'1 dag':n+' dager'}</b><small>${esc(c.t)}</small></span></button>`}).join('')+`<button class="cd add" data-a="cdNew">+ Nedtelling</button>`}
+function drawCdIc(){$('#cdIc').innerHTML=CDI.map(i=>`<button type="button" data-a="cdIc" data-v="${i}" aria-pressed="${i===cdIcon}">${ei(i)}</button>`).join('')}
 function openCd(c){cdId=c?c.id:null;cdIcon=c?c.ic||CDI[0]:CDI[0];$('#cdHead').textContent=c?'Endre nedtelling':'Ny nedtelling';$('#cdT').value=c?c.t:'';$('#cdD').value=c?c.d:addDays(day(),30);$('#cdD').min=day();$('#cdDel').hidden=!c;drawCdIc();$('#cdSheet').hidden=false;$('#cdBack').hidden=false;if(!c)setTimeout(()=>$('#cdT').focus(),50)}
 function closeCd(){$('#cdSheet').hidden=true;$('#cdBack').hidden=true;cdId=null}
 $('#cdSheet').addEventListener('submit',e=>{e.preventDefault();const t=$('#cdT').value.trim(),d=$('#cdD').value;if(!t){$('#cdT').focus();return}if(!d){$('#cdD').focus();return}
