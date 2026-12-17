@@ -11,6 +11,7 @@
   /* Faste farger per abonnement (samme rekkefølge i alle temaer) */
   --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647; --s0: #94a3b8;
   color-scheme: light;
+  --hs-g1: var(--g1); --hs-g2: var(--g2); --hs-g3: var(--g3); --hs-farge: var(--g1);
 }
 :root[data-tema=plomme] { --g1: #4b1f48; --g2: #8e2f6f; --g3: #ff7a59; --farge: #8e2f6f; --bakgrunn: #fbf3ef; --tekst: #2b1a2a; --dempet: #7d6875; --kant: #f1e1d6; --myk: #f8e8ee; }
 :root[data-tema=hav] { --g1: #16324f; --g2: #2b6c8f; --g3: #3fb6c8; --farge: #1e5a85; --bakgrunn: #f2f7fa; --tekst: #11263a; --dempet: #5c7386; --kant: #dbe7ef; --myk: #e1eef5; }
@@ -81,7 +82,7 @@ input:focus { outline: 2px solid var(--farge); outline-offset: 1px; }
 }
 @keyframes sno { to { background-position: 0 340px, 13px 239px; } }
 .topp-linje { display: flex; justify-content: space-between; align-items: center; max-width: 40rem; margin: 0 auto; position: relative; z-index: 1; }
-h1 { font-size: 1.35rem; font-weight: 800; opacity: 0.95; }
+.topp h1 { font-size: 1.35rem; font-weight: 800; opacity: 0.95; }
 .rund {
   display: grid; place-items: center;
   width: 2.6rem; height: 2.6rem; padding: 0; border-radius: 50%; font-size: 1.2rem;
@@ -93,12 +94,17 @@ h1 { font-size: 1.35rem; font-weight: 800; opacity: 0.95; }
 .sum-smaa { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-top: 0.9rem; }
 .brikke { background: rgba(255,255,255,.18); padding: 0.3rem 0.75rem; border-radius: 99px; font-size: 0.9rem; font-weight: 700; }
 .neste { margin-top: 0.8rem; font-size: 0.95rem; opacity: 0.95; }
+.topp-knapper { display: flex; gap: 0.5rem; }
+.rund[hidden], #deling b[hidden] { display: none; }
+#deling { position: relative; }
+#deling b { position: absolute; right: -3px; top: -3px; min-width: 1.15rem; height: 1.15rem; border-radius: 99px; background: #fff; color: var(--g2);
+  font-size: 0.72rem; font-weight: 900; display: grid; place-items: center; padding: 0 0.2rem; }
 .sum.puls .sum-tall { animation: puls 0.6s ease; }
 @keyframes puls { 40% { transform: scale(1.08); } }
 
 /* ---------- Kort og fordeling ---------- */
-.kort { background: var(--kort); border-radius: 1.4rem; padding: 1rem 1.1rem; box-shadow: 0 6px 24px rgba(0,0,0,.06); margin-bottom: 1rem; }
-.kort h2 { font-size: 1rem; font-weight: 800; margin-bottom: 0.7rem; }
+main .kort { background: var(--kort); border-radius: 1.4rem; padding: 1rem 1.1rem; box-shadow: 0 6px 24px rgba(0,0,0,.06); margin-bottom: 1rem; }
+main .kort h2 { font-size: 1rem; font-weight: 800; margin-bottom: 0.7rem; }
 .stolpe { display: flex; gap: 2px; height: 14px; border-radius: 99px; overflow: hidden; background: var(--myk); }
 .stolpe span { display: block; height: 100%; min-width: 4px; transition: flex-grow 0.6s ease; }
 .forklaring { list-style: none; padding: 0; margin: 0.8rem 0 0; display: grid; gap: 0.35rem; }
@@ -109,7 +115,7 @@ h1 { font-size: 1.35rem; font-weight: 800; opacity: 0.95; }
 
 /* ---------- Liste ---------- */
 .liste { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.6rem; }
-.rad {
+.liste .rad {
   width: 100%; display: flex; align-items: center; gap: 0.85rem;
   background: var(--kort); color: var(--tekst); border-radius: 1.2rem;
   text-align: left; padding: 0.75rem 0.9rem; font-weight: 400;
@@ -121,15 +127,15 @@ h1 { font-size: 1.35rem; font-weight: 800; opacity: 0.95; }
   background: color-mix(in srgb, var(--c) 18%, var(--kort));
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 55%, transparent);
 }
-.rad-midt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.rad-midt strong { display: block; font-size: 1.05rem; font-weight: 800; }
-.rad-midt small { display: block; color: var(--dempet); font-size: 0.85rem; margin-top: 0.1rem; font-weight: 600; }
-.rad-midt small.snart { color: #c2560c; }
+.liste .rad-midt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.liste .rad-midt strong { display: block; font-size: 1.05rem; font-weight: 800; }
+.liste .rad-midt small { display: block; color: var(--dempet); font-size: 0.85rem; margin-top: 0.1rem; font-weight: 600; }
+.liste .rad-midt small.snart { color: #c2560c; }
 @media (prefers-color-scheme: dark) { .rad-midt small.snart { color: #fdba74; } }
 :root[data-tema=natt] .rad-midt small.snart { color: #fdba74; }
-.rad-hoyre { text-align: right; white-space: nowrap; }
-.rad-hoyre strong { display: block; font-size: 1.05rem; font-weight: 800; }
-.rad-hoyre small { color: var(--dempet); font-size: 0.8rem; font-weight: 600; }
+.liste .rad-hoyre { text-align: right; white-space: nowrap; }
+.liste .rad-hoyre strong { display: block; font-size: 1.05rem; font-weight: 800; }
+.liste .rad-hoyre small { color: var(--dempet); font-size: 0.8rem; font-weight: 600; }
 .ny-rad { animation: inn 0.7s ease; }
 @keyframes inn { from { transform: translateY(-8px) scale(.97); opacity: 0; } 50% { box-shadow: 0 0 0 3px var(--farge); } }
 
@@ -144,10 +150,6 @@ h1 { font-size: 1.35rem; font-weight: 800; opacity: 0.95; }
 @keyframes vugg { 50% { transform: rotate(-3deg); } }
 button.stor { width: 100%; font-size: 1.1rem; padding: 1rem; border-radius: 1.2rem; box-shadow: 0 8px 20px color-mix(in srgb, var(--farge) 35%, transparent); }
 
-/* ---------- Sikkerhetskopi ---------- */
-.kopi { margin-top: 2rem; color: var(--dempet); }
-.kopi summary { cursor: pointer; padding: 0.5rem 0; font-weight: 700; }
-.kopi p { font-size: 0.92rem; line-height: 1.45; }
 .knapper { display: flex; gap: 0.5rem; }
 .knapper button { flex: 1; }
 

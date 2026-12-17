@@ -40,31 +40,32 @@
   // ---------- Utseende ----------
   const stil = document.createElement('style');
   stil.textContent = `
-  #hs{position:fixed;inset:0;z-index:9000;overflow:auto;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 24px) 18px calc(env(safe-area-inset-bottom) + 24px);
-    background:linear-gradient(160deg,#6d2f66 0%,#a8396f 55%,#ff7a59 100%);color:#fff;font:16px/1.45 Nunito,system-ui,sans-serif}
+  #hs{position:fixed;inset:0;z-index:9000;overflow:auto;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 24px) 18px calc(env(safe-area-inset-bottom) + 24px);
+    background:linear-gradient(160deg,var(--hs-g1,#6d2f66) 0%,var(--hs-g2,#a8396f) 55%,var(--hs-g3,#ff7a59) 100%);color:#fff;font:16px/1.45 Nunito,system-ui,sans-serif}
   #hs::before,#hs::after{content:"";position:fixed;border-radius:50%;pointer-events:none}
-  #hs::before{width:260px;height:260px;right:-80px;top:-90px;background:#ff7a59;opacity:.25}
+  #hs::before{width:260px;height:260px;right:-80px;top:-90px;background:var(--hs-g3,#ff7a59);opacity:.25}
   #hs::after{width:200px;height:200px;left:-70px;bottom:-60px;background:#f5b83d;opacity:.18}
-  #hs .bx{position:relative;z-index:1;width:min(400px,100%);display:grid;gap:12px}
+  #hs .bx{position:relative;z-index:1;width:min(400px,100%);display:grid;gap:12px;margin:auto}
   #hs h1{margin:0;font-size:40px;font-weight:900;line-height:1.05}
   #hs h2{margin:0;font-size:22px;font-weight:900}
   #hs p{margin:0;opacity:.92}
   #hs .kort{background:rgba(255,255,255,.14);border-radius:24px;padding:16px;display:grid;gap:10px}
   #hs input{font:inherit;font-size:17px;width:100%;min-height:50px;border-radius:16px;border:0;padding:0 16px;background:#fff;color:#2b1a2a}
   #hs button{font:inherit;font-weight:800;min-height:50px;border-radius:16px;border:0;padding:0 16px;cursor:pointer;background:rgba(255,255,255,.2);color:#fff}
-  #hs button.pri{background:#fff;color:#6d2f66}
+  #hs button.pri{background:#fff;color:var(--hs-farge,#6d2f66)}
   #hs button.lenke{background:none;min-height:40px;text-decoration:underline;opacity:.9}
   #hs .feil{color:#fff;background:rgba(209,52,58,.85);border-radius:12px;padding:8px 12px;font-weight:700}
   #hs .feil:empty{display:none}
   #hs .seg{display:grid;grid-template-columns:1fr 1fr;background:rgba(255,255,255,.14);border-radius:16px;padding:4px;gap:4px}
-  #hs .seg button{min-height:42px;background:none}#hs .seg button[aria-pressed=true]{background:#fff;color:#6d2f66}
-  #hs .kode{font-size:38px;font-weight:900;letter-spacing:.12em;text-align:center;background:#fff;color:#6d2f66;border-radius:18px;padding:10px}
+  #hs .seg button{min-height:42px;background:none}#hs .seg button[aria-pressed=true]{background:#fff;color:var(--hs-farge,#6d2f66)}
+  #hs .kode{font-size:38px;font-weight:900;letter-spacing:.12em;text-align:center;background:#fff;color:var(--hs-farge,#6d2f66);border-radius:18px;padding:10px}
   #hs small{opacity:.8;font-size:13px}
   #hs .rad{display:flex;gap:8px}#hs .rad>*{flex:1}
   #hs .med{display:flex;align-items:center;gap:10px;font-weight:800}
-  #hs .med i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#fff;color:#6d2f66;font-style:normal;font-weight:900}
-  #hs .lukk{position:absolute;right:0;top:-6px;min-height:40px;width:40px;padding:0;border-radius:50%;font-size:22px}
-  #hs[hidden]{display:none}`;
+  #hs .med i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--hs-farge,#6d2f66);font-style:normal;font-weight:900}
+  #hs .lukk{position:absolute;z-index:2;right:0;top:-6px;min-height:40px;width:40px;padding:0;border-radius:50%;font-size:22px}
+  #hs[hidden]{display:none}
+  #hs h1,#hs h2,#hs p{opacity:1}`;
   document.head.appendChild(stil);
 
   let rot = null;
@@ -447,7 +448,9 @@
         ${v.rolle === 'eier' ? '<button id="hsSlettH" style="background:rgba(209,52,58,.85)">Slett husstanden og alle data</button>' : '<button id="hsForlat">Forlat husstanden</button>'}
         <button class="lenke" id="hsSlettK">Slett kontoen min</button></div>`);
     r.dataset.panel = '1';
-    r.querySelector('#hsX').onclick = () => { delete r.dataset.panel; skjul(); };
+    // Tilbake-knappen på Android lukker panelet i stedet for appen.
+    if (!(history.state && history.state.hsPanel)) history.pushState({ hsPanel: true }, '');
+    r.querySelector('#hsX').onclick = () => { if (history.state && history.state.hsPanel) history.back(); else lukkPanel(); };
     r.querySelector('#hsUt').onclick = loggUt;
     r.querySelector('#hsDel').onclick = async () => {
       const tekst = `Bli med i ${v.navn} i ${TITTEL}! Lag en konto på ${lenke} og trykk «Bli med med en kode». Koden er ${fmtKode(v.kode)}`;
@@ -498,6 +501,8 @@
     tomLokalt(); location.reload();
   }
 
+  function lukkPanel() { if (rot && rot.dataset.panel) { delete rot.dataset.panel; skjul(); } }
+  addEventListener('popstate', lukkPanel);
   document.addEventListener('click', (e) => { if (e.target.closest('[data-husstand]')) visPanel(); });
   addEventListener('online', synk);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) synk(); });
