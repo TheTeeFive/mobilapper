@@ -1526,7 +1526,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
   todos.sort((a,b)=>(a.done-b.done)||((a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:0)||(a.c-b.c));
   const rtAll=all('chore').filter(c=>c.sec==='todo'),rtd=rtAll.filter(c=>dueIn(c)<=0||c.last===day()).sort((a,b)=>a.c-b.c);
   {const rl=rtAll.filter(c=>!rtd.includes(c)).sort((a,b)=>dueIn(a)-dueIn(b));$('#todoMore').hidden=!rl.length;$('#todoMore>summary').textContent='Senere ('+rl.length+')';if(!busy($('#lTodoLater')))$('#lTodoLater').innerHTML=rl.map(c=>choreRow(c,true)).join('')}
-  $('#lTodo').innerHTML=todos.length||rtd.length?rtd.map(c=>choreRow(c,true)).join('')+todos.map(t=>{const m='';const tgs=(t.w&&t.w!=='ab'?`<span class="tg tw">${whoAv([t.w])}</span>`:'')+(!t.done&&t.due?(dd(day(),t.due)<0?`<span class="tg red" title="${-dd(day(),t.due)} dager over fristen">${ei('⏰')} −${-dd(day(),t.due)} d</span>`:`<span class="tg">${esc(cap(dueTxt(t.due).replace('Frist ','')))}</span>`):'');
+  $('#lTodo').innerHTML=todos.length||rtd.length?rtd.map(c=>choreRow(c,true)).join('')+todos.map(t=>{const m='';const tgs=(t.w&&t.w!=='ab'?`<span class="tg tw">${whoAv([t.w])}</span>`:'')+(!t.done&&t.due?(dd(day(),t.due)<0?`<span class="tg red" title="${-dd(day(),t.due)} dager over fristen">−${-dd(day(),t.due)} d</span>`:`<span class="tg">${esc(cap(dueTxt(t.due).replace('Frist ','')))}</span>`):'');
     return `<li class="row urow ${t.done?'done':''}"><button class="chk" data-a="tog" data-id="${esc(t.id)}" aria-label="Fullført">✓</button><span class="t"><b>${esc(t.t)}</b>${tgs?`<span class="tags">${tgs}</span>`:''}${m?`<span class="meta ${t.due&&!t.done?dueCls(t.due):''}">${esc(m)}</span>`:''}${t.done&&t.doneBy?`<span class="dline">${whoAv(doers(t))}${alsoBtn((t.w||'ab')==='ab',doers(t),t.id)}</span>`:''}</span>${edBtn(t.id)}</li>`+edBox(t.id,`<select data-eid="${esc(t.id)}" data-ef="w" aria-label="Hvem">${whoOpts(t.w||'ab')}</select><input type="date" data-eid="${esc(t.id)}" data-ef="due" value="${esc(t.due||'')}" aria-label="Frist">`)}).join(''):'<li class="empty">Ingenting på lista.</li>';
   habs.sort((a,b)=>a.c-b.c);
   const wds=weekDays(0);
@@ -1962,7 +1962,7 @@ const dueIn=c=>dd(day(),dueOf(c));
 function turn(c){if(c.w!=='rot')return c.w||'ab';const us=users();if(!us.length)return 'ab';const i=us.indexOf(c.lastBy);return us[(i+1)%us.length]}
 const evLabel=n=>n===1?'Alle dager':n===2?'Hver 2. dag':n===3?'Hver 3. dag':(WK.find(e=>e[0]===n)||EV.find(e=>e[0]===n)||[0,'Hver '+n+'. dag'])[1];
 function choreRow(c,full){const n=dueIn(c),done=c.last===day(),id=esc(c.id),t=turn(c);
-  const st=done||n===0?'':n<0?'<span class="tg red" title="'+(-n)+' dager over tid">'+ei('⏰')+' −'+(-n)+' d</span>':'<span class="tg">'+(n===1?'I morgen':'Om '+n+' d')+'</span>';
+  const st=done||n===0?'':n<0?'<span class="tg red" title="'+(-n)+' dager over tid">'−'+(-n)+' d</span>':'<span class="tg">'+(n===1?'I morgen':'Om '+n+' d')+'</span>';
   const fq=c.wd!=null&&c.every>3?cap(WDN[c.wd].slice(0,3))+(c.every>7?' · '+(c.every/7)+'. uke':''):evLabel(c.every);
   const who=done||t==='ab'||!t?'':`<span class="tg tw">${c.w==='rot'?'↻ ':''}${whoAv([t])}</span>`;
   const meta=`<span class="tags">${st}<span class="tg">${esc(fq)}</span>${who}<span class="tg tp">${c.p||2}p</span></span>`;
