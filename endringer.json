@@ -190,5 +190,11 @@
     "dato": "2026-12-16",
     "app": "hverdag",
     "tekst": "Notater er fjernet fra menyen."
+  },
+  {
+    "id": 33,
+    "dato": "2026-12-17",
+    "app": "hverdag",
+    "tekst": "Vask: velg en fast ukedag, for eksempel «Hver søndag»."
   }
 ]
