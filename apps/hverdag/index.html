@@ -126,7 +126,7 @@ ul{list-style:none;margin:0;padding:0}
 .row .t{flex:1;overflow-wrap:anywhere}
 .chk{width:44px;padding:0;flex:none;border:2px solid var(--line);background:transparent;color:transparent;font-size:20px}
 .chk{border-radius:50%}
-.done .chk{background:var(--acc);border-color:var(--acc);color:#fff;animation:pop .3s}
+.done .chk{background:var(--acc);border-color:var(--acc);color:#fff}
 @keyframes pop{50%{transform:scale(1.2)}}
 .done .t{text-decoration:line-through;color:var(--mut)}
 .x{width:44px;padding:0;flex:none;background:transparent;color:var(--mut);font-size:22px}
@@ -387,7 +387,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 .urow .chk{background:var(--card);border-color:color-mix(in srgb,var(--pri) 25%,transparent)}.urow.done{opacity:.75}
 .clrt[hidden]{display:none}.urow .chk{width:40px;height:40px;min-height:40px;font-size:18px}
 .urow .t{display:flex;flex-direction:column;gap:2px;min-width:0}.urow .t b{font-size:16px;font-weight:700}.urow .t .meta{font-size:13px;color:var(--mut);font-weight:600}
-.urow.done .t b{text-decoration:line-through;color:var(--mut)}.urow .meta.late,.urow .meta.soon{color:var(--acc)}.chore.over .t b{color:var(--acc)}
+.urow.done{background:color-mix(in srgb,#2f9e6e 16%,var(--card));opacity:1!important}.urow.done .t,.urow.done .t b,.urow.done .t .meta{text-decoration:none!important;color:inherit}.urow.done .t .meta{color:#2f9e6e}.urow.done .chk{background:#2f9e6e!important;border-color:#2f9e6e!important;color:#fff!important;font-weight:900}.urow .meta.late,.urow .meta.soon{color:var(--acc)}.chore.over .t b{color:var(--acc)}
 .urow .dots{margin-top:4px}.urow .hpart{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
 .edb{width:38px;height:38px;min-height:38px;padding:0;flex:none;border-radius:50%;background:transparent;color:var(--mut);display:grid;place-items:center}.edb.on{background:var(--soft);color:var(--pri)}.edb svg.ic{width:18px;height:18px}
 .edrow{list-style:none;background:var(--soft);border-radius:16px;padding:10px;margin:2px 0 8px;display:flex;flex-direction:column;gap:8px}
