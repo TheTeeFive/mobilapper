@@ -892,7 +892,7 @@ body.simple .sec .ci{margin-right:8px}
 .dwin .dwd{margin-top:10px;background:var(--card);border-color:transparent;color:var(--pri)}
 .dwu{padding:10px 0;border-bottom:1px solid var(--line)}.dwu:last-child{border-bottom:0}
 .dwh{display:flex;align-items:center;gap:10px}.dwh .av{width:32px;height:32px;border-radius:50%;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:900;flex:none}
-.dwh .dv{margin-left:auto;font-weight:700;color:var(--pri)}.dwh .dv.none{color:var(--mut);font-weight:400}
+.dwh{flex-wrap:wrap}.dwh b{flex:1;min-width:0}.dwh .dv{flex:1 1 100%;padding-left:42px;margin-top:-4px;font-weight:700;color:var(--pri);overflow-wrap:anywhere;line-height:1.35;font-size:15px}.dwh .dv svg.ic{vertical-align:-.2em}.dwin{overflow-wrap:anywhere}.dwh .dv.none{color:var(--mut);font-weight:400}
 .dwc{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.dwc button{min-height:36px;padding:0 12px;font-size:14px;background:var(--soft);color:var(--ink)}.dwc button[aria-pressed=true]{background:var(--pri);color:light-dark(#fff,#1b1320)}
 .dwe{display:flex;gap:8px;margin-top:8px}.dwe input{flex:1}
 .amt .upill{margin:0}body.simple .buy>span[style*="width:44px"]{display:none}body.simple .buy .amt{margin-left:auto}.upill{display:inline-block;font-size:11px;font-weight:800;border-radius:999px;padding:1px 8px;margin-right:6px;vertical-align:2px;background:color-mix(in srgb,#e5484d 18%,transparent);color:#c3343a}
@@ -1117,7 +1117,7 @@ function drawWish(){const us=users(),me=meW(),lm=monthRange(-1),lwin=winner(scor
   if(lead&&wishTxt(wishOf(lead)))h+=`<div class="dwin">${ei('👑')} ${esc(nm(lead))} leder ${MO[cm[2]]} og kan få bestemme: ${wishIc(wishOf(lead))} ${esc(wishTxt(wishOf(lead)))}</div>`;
   h+=us.map(u=>{const w=wishOf(u),t=wishTxt(w),mine=u===me;
     return `<div class="dwu"><div class="dwh"><span class="av" style="background:${col(u)}">${esc(nm(u).charAt(0).toUpperCase())}</span><b>${esc(nm(u))}</b><span class="dv ${t?'':'none'}">${t?wishIc(w)+' '+esc(t):'Ikke valgt'}</span></div>
-    ${mine?(dwOpen||!t?`<div class="dwc">${DW.map(([k,i,n])=>`<button type="button" data-a="dwPick" data-v="${k}" aria-pressed="${!!w&&w.v===k}">${ei(i)} ${n}</button>`).join('')}</div>${w&&w.v==='eget'?`<form class="dwe" id="fWish"><input id="iWish" value="${esc(w.t||'')}" placeholder="Hva har du lyst til?" autocomplete="off"><button class="pri">Lagre</button></form>`:''}`:`<button type="button" class="link" data-a="dwEdit" style="margin-top:6px">Endre ønsket mitt</button>`):''}</div>`}).join('');
+    ${mine?(dwOpen||!t?`<div class="dwc">${DW.map(([k,i,n])=>`<button type="button" data-a="dwPick" data-v="${k}" aria-pressed="${!!w&&w.v===k}">${ei(i)} ${n}</button>`).join('')}</div>${w&&w.v==='eget'?`<form class="dwe" id="fWish"><input id="iWish" maxlength="60" value="${esc(w.t||'')}" placeholder="Hva har du lyst til?" autocomplete="off"><button class="pri">Lagre</button></form>`:''}`:`<button type="button" class="link" data-a="dwEdit" style="margin-top:6px">Endre ønsket mitt</button>`):''}</div>`}).join('');
   $('#dateWish').innerHTML=h}
 document.addEventListener('change',e=>{if(e.target.id!=='dwDate')return;const v=e.target.value,mk=e.target.dataset.m,cid='comp-m-'+mk,eid='date-m-'+mk,lm=monthRange(-1);
   const lwin=winner(score(lm[0],lm[1])),txt=wishTxt(wishOf(lwin))||'Date';
