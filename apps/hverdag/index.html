@@ -1769,8 +1769,9 @@ document.addEventListener('click',e=>{
   else if(a==='alsoMe'&&o&&isMeal(o)){const me=meW(),ds=doers(o),was=(o.also||[]).includes(me);if(!me||me===ds[0])return;
     const helpers=(o.also||[]).filter(u=>u!==me).concat(was?[]:[me]);tx(was?'Du var ikke med likevel':'Dere laget middag sammen · 1 poeng hver',()=>{put({...o,also:helpers});mealPts(o,[o.madeBy,...helpers])},!was)}
   else if(a==='alsoMe'&&o){const me=meW();if(!me||me===doers(o)[0])return;const ch=o.k==='chore',ml=isMeal(o),ref=tRef(o),n=ml?(o.k==='bf'?1:2):ch?(o.p||2):1;
-    if(items[pid(ref,me)]){put({...o,also:(o.also||[]).filter(w=>w!==me)});unaward(ref,me);toast('Du var ikke med likevel',null);return}
-    tx('Du var med · +'+n+' poeng',()=>{put({...o,also:[...(o.also||[]),me]});award(ref,me,n,(ml?(o.k==='bf'?'Laget frokost: ':'Laget middag: '):ch&&o.sec!=='todo'?'Vask: ':'Gjøremål: ')+(o.t||''))})}
+    const why=(ch&&o.sec!=='todo'?'Vask: ':'Gjøremål: ')+(o.t||''),was=!!items[pid(ref,me)],ws=was?doers(o).filter(u=>u!==me):[...doers(o),me],per=Math.max(1,Math.round(n/ws.length));
+    // Poengene deles mellom alle som var med (minst 1 hver)
+    tx(was?'Du var ikke med likevel':'Du var med · poengene deles',()=>{put({...o,also:ws.slice(1)});users().forEach(u=>{if(!ws.includes(u))unaward(ref,u)});ws.forEach(u=>award(ref,u,ws.length>1?per:n,why))},!was)}
   else if(a==='choreDone'&&o){const me=meW();if(!me){toast('Logg inn som en vanlig bruker for å krysse av',null);return}
     if(o.last===day()&&o.lastBy&&o.lastBy!==me){toast('Bare '+nm(o.lastBy)+' kan ta bort haken',null);return}
     if(o.last!==day()&&o.w&&o.w!=='ab'&&o.w!=='rot'&&o.w!==me){toast('Dette er '+nm(o.w)+' sin oppgave',null);return}
@@ -1951,7 +1952,7 @@ function choreRow(c,full){const n=dueIn(c),done=c.last===day(),id=esc(c.id),t=tu
   const who=done||t==='ab'||!t?'':`<span class="tg tw">${c.w==='rot'?'↻ ':''}${whoAv([t])}</span>`;
   const meta=`<span class="tags">${st}<span class="tg">${esc(fq)}</span>${who}<span class="tg tp">${c.p||2}p</span></span>`;
   const ed=full?edBox(c.id,`<div class="ced"><select data-cid="${id}" data-cf="every" aria-label="Hvilken uke"${c.every<7?' disabled':''}>${WKO(wkOf(c.every))}</select><select data-cid="${id}" data-cf="wd" aria-label="Hvilken dag">${WDO(c.every<4?(c.every===1?'d':'d'+c.every):c.wd!=null?String(c.wd):'')}</select><select data-cid="${id}" data-cf="w" aria-label="Hvem">${choreWho(c.w)}</select><select data-cid="${id}" data-cf="p" aria-label="Poeng">${[1,2,3,4,5].map(v=>`<option value="${v}"${v===(c.p||2)?' selected':''}>${v} poeng</option>`).join('')}</select></div>`):'';
-  return `<li class="row urow chore ${done?'done':''} ${n<0&&!done?'over':''}"><button class="chk" data-a="choreDone" data-id="${id}" aria-label="Gjort">✓</button><span class="t"><b>${esc(c.t)}</b>${meta}${done&&c.lastBy?`<span class="dline">${whoAv(doers(c))}${alsoBtn((c.w||'ab')==='ab',doers(c),c.id)}</span>`:''}</span>${edBtn(c.id)}</li>`+ed}
+  return `<li class="row urow chore ${done?'done':''} ${n<0&&!done?'over':''}"><button class="chk" data-a="choreDone" data-id="${id}" aria-label="Gjort">✓</button><span class="t"><b>${esc(c.t)}</b>${meta}${done&&c.lastBy?`<span class="dline">${whoAv(doers(c))}${alsoBtn((c.w||'ab')==='ab'||c.w==='rot',doers(c),c.id)}</span>`:''}</span>${edBtn(c.id)}</li>`+ed}
 function whoAv(ws){return ws.map(u=>`<span class="mav" style="background:${col(u)}" title="${esc(nm(u))}">${esc(nm(u).charAt(0).toUpperCase())}</span>`).join('')}
 const doneDay=t=>t.doneOn||(items[pid('t-'+t.id,t.doneBy)]||{}).d||'';
 const isMeal=o=>o.k==='meal'||o.k==='bf';
