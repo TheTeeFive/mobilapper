@@ -603,7 +603,7 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <div class="card">
 <div class="head"><h2>Lager</h2><span class="meta" id="invSum"></span></div>
 <form class="add" id="fInv"><input id="iInv" placeholder="F.eks. 1 kg mel, 12 egg, 3 l melk" autocomplete="off" aria-label="Legg til i lageret"><button class="pri">Legg til</button></form>
-<p class="hint">Finnes varen fra før, legges mengden til. Rett opp antall, enhet eller navn direkte i lista. «Min» er hvor mye du alltid vil ha hjemme, og fyller handlelista automatisk.</p>
+<p class="hint">Trykk på en vare for å endre den. «Min» er hvor mye du alltid vil ha hjemme.</p>
 <div class="tools"><input id="iFind" placeholder="Søk i lageret" aria-label="Søk i lageret" autocomplete="off"></div>
 <div class="inv ihead"><span>Vare</span><span>Mengde</span><span>Enhet</span><span></span><span></span><span>Min</span><span></span><span>Best før</span></div>
 <div id="lInv"></div>
@@ -840,6 +840,12 @@ body.on-idag .hero{background:linear-gradient(180deg,var(--gm) 0%,var(--g2) 60%,
 .datep.har{color:var(--ink)}
 .datep input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;min-height:0}
 .inv .ex{font-size:16px;min-height:40px;padding:0 6px}
+.invc{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:0 4px;background:transparent;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
+.invc .n{flex:1;font-weight:700;overflow-wrap:anywhere}.invc .a{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.invc.low .a{color:#e5484d;font-weight:700}
+.invc .eb{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--soft);color:var(--mut)}.invc .eb.soon{background:color-mix(in srgb,var(--sun) 30%,transparent);color:var(--ink)}.invc .eb.late{background:#e5484d;color:#fff}
+.inv{background:var(--soft);border-radius:16px;padding:8px;margin:6px 0}
+.inv .invdone{grid-column:1/-1;order:9;font-size:16px;min-height:42px}.inv .m1,.inv .p1{background:var(--card)}
 .inv .ex.soon{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 20%,transparent)}
 .inv .ex.late{border-color:#e5484d;background:color-mix(in srgb,#e5484d 15%,transparent)}
 @media(max-width:700px){.inv .ex{order:7;grid-column:3/-1}}
@@ -997,6 +1003,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='skinPick'){skin=b.dataset.v;save(LS+'.skin',skin);applySkin();openSkin()}
   else if(a==='sugMore'){sugSeed=Math.random();drawPick()}
   else if(a==='fillWeek')fillWeek();
+  else if(a==='invOpen'){invOpen.add(b.dataset.id);drawInv()}
+  else if(a==='invClose'){invOpen.delete(b.dataset.id);document.activeElement&&document.activeElement.blur();drawInv()}
   else if(a==='cedClose'){openEd.delete(b.dataset.id);const d=b.closest('details');if(d)d.open=false;document.activeElement&&document.activeElement.blur();render()}
   else if(a==='igTog'){const d=b.dataset.d;igOpen.has(d)?igOpen.delete(d):igOpen.add(d);render()}
   else if(a==='eTil'){const v=$('#eTil').value||$('#eD').value;setTil(addDays(v,+b.dataset.n))}
@@ -1287,7 +1295,7 @@ if(TABS.includes(location.hash.slice(1)))show(location.hash.slice(1));else docum
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h))show(h)});
 
 const WD=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
-const igOpen=new Set();
+const igOpen=new Set(),invOpen=new Set();
 const kortDato=d=>{const o=dObj(d);return o.getDate()+'. '+MO[o.getMonth()].slice(0,3)};
 const MO=['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'];
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
@@ -1430,8 +1438,9 @@ function saveIng(d){const id='meal-'+d,m={...(items[id]||{id,k:'meal',d,t:'',g:'
 function drawInv(){
   const f=key($('#iFind').value||''),invs=all('inv').filter(h=>!f||h.key.includes(f)).sort((a,b)=>a.t.localeCompare(b.t,'no'));
   $('#lInv').innerHTML=invs.length?invs.map(h=>{const id=esc(h.id),low=h.q<=0||(h.min>0&&h.q<h.min);
+    if(!invOpen.has(h.id))return `<button class="invc ${low?'low':''}" data-a="invOpen" data-id="${id}"><span class="n">${esc(h.t)}</span>${h.exp?`<span class="eb ${dueCls(h.exp)}">${esc(kortDato(h.exp))}</span>`:''}<span class="a">${h.q<=0?'Tom':esc(String(invShow(h)).replace('.',','))+' '+esc(invDu(h))}</span></button>`;
     const du=invDu(h),us=LUNITS.includes(du)?LUNITS:[du,...LUNITS];
-    return `<div class="inv ${low?'low':''} ${h.q<=0?'zero':''}"><input class="nm" data-id="${id}" data-f="t" value="${esc(h.t)}" aria-label="Navn"><input class="q" data-id="${id}" data-f="q" type="number" inputmode="decimal" min="0" step="any" value="${invShow(h)}" aria-label="Mengde"><select class="u" data-id="${id}" data-f="u" aria-label="Enhet">${us.map(u=>`<option${u===du?' selected':''}>${esc(u)}</option>`).join('')}</select><button class="m1" data-a="dec" data-id="${id}" aria-label="Mindre">−</button><button class="p1" data-a="inc" data-id="${id}" aria-label="Mer">+</button><input class="mn" data-id="${id}" data-f="min" type="number" inputmode="decimal" min="0" step="any" value="${h.min?Math.round(h.min/(DU[du]||[0,1])[1]*1000)/1000:''}" placeholder="Min" aria-label="Minimum"><button class="x" data-a="del" data-id="${id}" aria-label="Slett">×</button><label class="datep ex ${h.exp?'har '+dueCls(h.exp):''}"><span>${h.exp?esc(kortDato(h.exp)):'Best før'}</span><input data-id="${id}" data-f="exp" type="date" value="${esc(h.exp||'')}" aria-label="Best før"></label></div>`}).join(''):`<p class="empty">${f?'Ingen treff.':'Lageret er tomt. Legg inn det du har hjemme, eller kryss av varer som kjøpt i handlelista, så fylles det opp.'}</p>`;
+    return `<div class="inv ${low?'low':''} ${h.q<=0?'zero':''}"><input class="nm" data-id="${id}" data-f="t" value="${esc(h.t)}" aria-label="Navn"><input class="q" data-id="${id}" data-f="q" type="number" inputmode="decimal" min="0" step="any" value="${invShow(h)}" aria-label="Mengde"><select class="u" data-id="${id}" data-f="u" aria-label="Enhet">${us.map(u=>`<option${u===du?' selected':''}>${esc(u)}</option>`).join('')}</select><button class="m1" data-a="dec" data-id="${id}" aria-label="Mindre">−</button><button class="p1" data-a="inc" data-id="${id}" aria-label="Mer">+</button><input class="mn" data-id="${id}" data-f="min" type="number" inputmode="decimal" min="0" step="any" value="${h.min?Math.round(h.min/(DU[du]||[0,1])[1]*1000)/1000:''}" placeholder="Min" aria-label="Minimum"><button class="x" data-a="del" data-id="${id}" aria-label="Slett">×</button><label class="datep ex ${h.exp?'har '+dueCls(h.exp):''}"><span>${h.exp?esc(kortDato(h.exp)):'Best før'}</span><input data-id="${id}" data-f="exp" type="date" value="${esc(h.exp||'')}" aria-label="Best før"></label><button type="button" class="pri invdone" data-a="invClose" data-id="${id}">Ferdig</button></div>`}).join(''):`<p class="empty">${f?'Ingen treff.':'Lageret er tomt. Legg inn det du har hjemme, eller kryss av varer som kjøpt i handlelista, så fylles det opp.'}</p>`;
 }
 
 // ---------- Hendelser ----------
