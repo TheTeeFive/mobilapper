@@ -367,7 +367,10 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 .calh button{width:44px;padding:0;font-size:22px;flex:none}
 .vsw{display:flex;background:var(--soft);border-radius:999px;padding:3px;margin-bottom:12px}
 .vsw button{flex:1;background:transparent;color:var(--mut);border-radius:999px;min-height:38px}
-.lagp[hidden]{display:none}
+.nyo[hidden],.nyf .nyo[hidden]{display:none!important}
+.nytype{display:flex;gap:6px;margin-bottom:10px}.nytype button{flex:1;min-height:38px;border-radius:999px;font-size:14px;font-weight:800;background:var(--soft);color:var(--mut)}.nytype button[aria-pressed=true]{background:var(--pri);color:#fff}
+.nyf{display:flex;flex-wrap:wrap;gap:8px}.nyf>input{flex:1 1 100%}.nyf .nyo{display:flex;gap:8px;flex:1 1 100%}.nyf .nyo select{flex:1 1 0;width:auto;min-width:0}.nyf .nyo select[hidden]{display:none}.nyf>button{flex:1 1 100%}
+.nyc .sugtog{margin-top:10px}
 svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic{width:22px;height:22px;color:var(--c)}.evc .ei{color:var(--c)}.cd .ci svg.ic,.ci svg.ic{width:18px;height:18px}.rules .rl li span svg.ic{width:20px;height:20px}#cdIc svg.ic{width:22px;height:22px}.lagsw button{font-weight:800;font-size:15px}#p-vask .card{scroll-margin-top:calc(var(--hdrh,0px) + 70px)}
 .vsw button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.1)}
 .strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -499,19 +502,20 @@ svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic
 </section>
 
 <section id="p-vask" hidden>
-<div class="vsw lagsw"><button type="button" data-a="lagTab" data-t="lagVask" aria-pressed="true">Vask</button><button type="button" data-a="lagTab" data-t="lagTodo" aria-pressed="false">Gjøremål</button><button type="button" data-a="lagTab" data-t="lagMal" aria-pressed="false">Mål</button></div>
-<div class="card lagp" id="lagTodo" hidden><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/></svg> Nytt gjøremål</h2>
-<form class="add" id="fTodo"><input id="iTodo" placeholder="Hva må gjøres?" autocomplete="off" aria-label="Nytt gjøremål"><select id="iTodoW" aria-label="Hvem skal gjøre det"></select><label class="datep" id="todoDL"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><input id="iTodoD" type="date" aria-label="Frist (valgfritt)"></label><button class="pri">Legg til</button></form>
+<div class="card nyc">
+<h2>Ny oppgave</h2>
+<div class="nytype" role="radiogroup"><button type="button" data-a="nyType" data-v="todo" aria-pressed="true">Gjøremål</button><button type="button" data-a="nyType" data-v="mal" aria-pressed="false">Mål</button><button type="button" data-a="nyType" data-v="vask" aria-pressed="false">Vask</button></div>
+<form id="fNy" class="nyf"><input id="nyT" placeholder="Hva må gjøres?" autocomplete="off" aria-label="Ny oppgave">
+<div class="nyo" data-t="todo"><select id="iTodoW" aria-label="Hvem skal gjøre det"></select><label class="datep" id="todoDL"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><input id="iTodoD" type="date" aria-label="Frist (valgfritt)"></label></div>
+<div class="nyo" data-t="mal" hidden><select id="gPer" aria-label="Hvor ofte"><option value="d">Hver dag</option><option value="w">Per uke</option></select><select id="gN" aria-label="Ganger per uke" hidden><option value="1">1 gang</option><option value="2">2 ganger</option><option value="3" selected>3 ganger</option><option value="4">4 ganger</option><option value="5">5 ganger</option><option value="6">6 ganger</option></select></div>
+<div class="nyo" data-t="vask" hidden><select id="cE" aria-label="Hvilken uke"></select><select id="cD" aria-label="Hvilken dag"></select><select id="cW" aria-label="Hvem"></select></div>
+<button class="pri">Legg til</button></form>
+<div class="nyo" data-t="mal" hidden><button type="button" class="sugtog" data-a="sugTog" data-for="#habSug" aria-expanded="false"><span class="si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="habSug"></div></div>
+<div class="nyo" data-t="vask" hidden><button type="button" class="sugtog" data-a="sugTog" data-for="#choreSug" aria-expanded="false"><span class="si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="choreSug"></div></div>
+<form id="fTodo" hidden><input id="iTodo"></form><form id="fHab" hidden><input id="iHab"></form><form id="fChore" hidden><input id="cT"></form>
 </div>
-<div class="card lagp" id="lagMal" hidden><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3"/></svg> Nytt mål</h2>
-<form class="gform" id="fHab"><input id="iHab" placeholder="Nytt mål, f.eks. trene" autocomplete="off" aria-label="Nytt mål"><select id="gPer" aria-label="Hvor ofte"><option value="d">Hver dag</option><option value="w">Per uke</option></select><select id="gN" aria-label="Ganger per uke" hidden><option value="1">1 gang</option><option value="2">2 ganger</option><option value="3" selected>3 ganger</option><option value="4">4 ganger</option><option value="5">5 ganger</option><option value="6">6 ganger</option></select><button class="pri">Legg til</button></form>
-<button type="button" class="sugtog" data-a="sugTog" data-for="#habSug" aria-expanded="false"><span class="si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="habSug"></div>
-</div>
-<div class="card lagp" id="lagVask">
+<div class="card" id="lagVask">
 <h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg> Vask og rydding</h2>
-<p class="hint">Legg inn faste oppgaver og hvor ofte de skal gjøres. Appen holder styr på når det er på tide igjen, og den som trykker «Gjort», får poengene. Med «Bytter på» går oppgaven på rundgang mellom dere.</p>
-<form class="aform" id="fChore" style="margin:0 0 10px"><input id="cT" placeholder="Ny oppgave, f.eks. vaske bad" autocomplete="off" aria-label="Ny oppgave"><select id="cE" aria-label="Hvilken uke"></select><select id="cD" aria-label="Hvilken dag"></select><select id="cW" aria-label="Hvem"></select><button class="pri">Legg til</button></form>
-<button type="button" class="sugtog" data-a="sugTog" data-for="#choreSug" aria-expanded="false"><span class="si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="chips sugbox" id="choreSug"></div>
 <ul id="lChore"></ul>
 </div>
 </section>
@@ -1674,8 +1678,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.a==='recRow'){recRows.push({q:'',u:'',t:''});drawRecRows();const ns=document.querySelectorAll('#recRows [data-rn]');ns[ns.length-1].focus();return}
   if(b.dataset.a==='recRowDel'){recRows.splice(+b.dataset.i,1);drawRecRows();return}
   if(b.dataset.a==='recDel'&&recId){const x=items[recId];closeRec();if(x)tx('«'+x.t+'» er slettet',()=>{for(let i=0;i<7;i++){const m=items['meal-'+day(i)];if(m&&m.rid===x.id)put({...m,rid:null,g:x.g})}del(x.id)});return}
-  if(b.dataset.a==='lagTab'){lagTab(b.dataset.t);return}
-  if(b.dataset.a==='lagNy'){show('vask');lagTab(b.dataset.t.slice(1));setTimeout(()=>{const t=$(b.dataset.t);if(t){const i=t.querySelector('input');if(i)i.focus()}},60);return}
+  if(b.dataset.a==='nyType'){nyType(b.dataset.v);$('#nyT').focus();return}
+  if(b.dataset.a==='lagNy'){show('vask');lagTab(b.dataset.t.slice(1));setTimeout(()=>$('#nyT').focus(),60);return}
   if(b.dataset.a==='goto'){const t=$(b.dataset.t);if(t)t.scrollIntoView({behavior:'smooth',block:'start'});return}
   if(b.dataset.a==='partyClose'){partyOn=false;$('#party').hidden=true;return}
   if(b.dataset.a==='replay'){checkParty(true);return}
@@ -1821,7 +1825,9 @@ function shopCard(need,shop){
   const n=rows.length,top=rows.slice(0,8);
   const d0=rows.filter(r=>r.w==='i dag').length;
   return `<button class="glass shop2" data-tab="handel"><span class="lbl"><span>${ei('🛒')} Handleliste</span><span>${n?n+(n===1?' vare':' varer')+(d0?' · '+d0+' i dag':''):'Alt er handlet '+ei('🎉')} ›</span></span></button>`}
-function lagTab(id){document.querySelectorAll('.lagp').forEach(c=>c.hidden=c.id!==id);document.querySelectorAll('.lagsw button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.t===id));scrollTo(0,0)}
+let nyT='todo';function nyType(v){nyT=v;document.querySelectorAll('.nytype button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));document.querySelectorAll('.nyo').forEach(o=>o.hidden=o.dataset.t!==v);$('#nyT').placeholder=v==='todo'?'Hva må gjøres?':v==='mal'?'Nytt mål, f.eks. trene':'Ny vaskeoppgave, f.eks. vaske bad'}
+function lagTab(id){nyType(id==='lagMal'?'mal':id==='lagVask'?'vask':'todo')}
+$('#fNy').addEventListener('submit',e=>{e.preventDefault();const v=$('#nyT').value.trim();if(!v){$('#nyT').focus();return}const f={todo:['#iTodo','#fTodo'],mal:['#iHab','#fHab'],vask:['#cT','#fChore']}[nyT];$(f[0]).value=v;$(f[1]).requestSubmit();$('#nyT').value='';$('#nyT').focus()});
 function closePick(){$('#pickSheet').hidden=true;$('#pickBack').hidden=true;pickDay=null}
 function drawPick(){const gone=pickDay&&allAway(pickDay,AP());
   {const sg=gone||$('#pickFind').value?[]:sugRecs(pickPre==='bf-').slice(0,3);$('#pickSug').hidden=!sg.length;
