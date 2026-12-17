@@ -226,5 +226,11 @@
     "dato": "2026-12-17",
     "app": "hverdag",
     "tekst": "Vask: dag-valget har Alle dager, Hver 2. dag, Hver 3. dag, Valgfri dag og hver ukedag."
+  },
+  {
+    "id": 39,
+    "dato": "2026-12-17",
+    "app": "abonnement",
+    "tekst": "Ny fane for forsikringer. Velg hvem hvert abonnement eller hver forsikring gjelder for, og se oversikten per person."
   }
 ]

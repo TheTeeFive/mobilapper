@@ -33,7 +33,12 @@
       </svg></button>
       </span>
     </div>
+    <div class="faner" id="faner" role="tablist">
+      <button type="button" role="tab" data-fane="abonnement">📺 Abonnement</button>
+      <button type="button" role="tab" data-fane="forsikring">🛡️ Forsikringer</button>
+    </div>
     <div class="sum" id="sum">
+      <div class="sum-hvem" id="sum-hvem" hidden></div>
       <div class="sum-tall" id="per-maned">0 kr</div>
       <div class="sum-tekst">i måneden</div>
       <div class="sum-smaa">
@@ -45,6 +50,13 @@
   </section>
 
   <main>
+    <div class="filter" id="filter" hidden></div>
+
+    <section class="kort per-person" id="per-person" hidden>
+      <h2>Per person</h2>
+      <ul id="per-person-liste"></ul>
+    </section>
+
     <section class="kort fordeling" id="fordeling" hidden>
       <h2>Hvor pengene går</h2>
       <div class="stolpe" id="stolpe" role="img"></div>
@@ -52,6 +64,7 @@
     </section>
 
     <ul id="liste" class="liste"></ul>
+    <p id="ingen-her" class="ingen-her" hidden></p>
     <div id="tom" class="tom" hidden>
       <svg class="tom-ikon" viewBox="0 0 120 100" width="150" height="125" aria-hidden="true">
         <ellipse cx="60" cy="90" rx="38" ry="5" fill="var(--kant)"/>
@@ -69,7 +82,7 @@
         </g>
         <path d="M18 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="var(--g3)" class="glimt"/>
       </svg>
-      <p><strong>Ingen abonnement ennå</strong><br>Legg inn det du betaler for, så ser du totalen her.</p>
+      <p><strong id="tom-tittel">Ingen abonnement ennå</strong><br><span id="tom-tekst"></span></p>
     </div>
 
     <button id="ny" class="stor">＋ Legg til abonnement</button>
@@ -83,6 +96,10 @@
       <label>Navn
         <input id="f-navn" type="text" placeholder="F.eks. Netflix" required autocomplete="off">
       </label>
+      <div id="f-hvem-felt" class="felt" hidden>
+        <span class="felt-tittel">Gjelder for</span>
+        <div class="hvem-valg" id="f-hvem" role="radiogroup" aria-label="Gjelder for"></div>
+      </div>
       <label>Pris (kr)
         <input id="f-pris" type="text" inputmode="decimal" placeholder="0" required autocomplete="off">
       </label>
@@ -90,9 +107,17 @@
         <label><input type="radio" name="hvor-ofte" value="maned" checked><span>Hver måned</span></label>
         <label><input type="radio" name="hvor-ofte" value="ar"><span>Hvert år</span></label>
       </div>
-      <label>Neste trekk (valgfritt)
+      <label><span id="f-dato-tekst">Neste trekk (valgfritt)</span>
         <input id="f-dato" type="date">
       </label>
+      <div id="f-ekstra" class="felt" hidden>
+        <label>Selskap (valgfritt)
+          <input id="f-selskap" type="text" placeholder="F.eks. Gjensidige" autocomplete="off">
+        </label>
+        <label>Notat (valgfritt)
+          <input id="f-notat" type="text" placeholder="F.eks. polisenr. eller egenandel" autocomplete="off">
+        </label>
+      </div>
       <div class="knapper">
         <button type="button" id="avbryt" class="sekundar">Avbryt</button>
         <button type="submit" id="lagre">Lagre</button>
