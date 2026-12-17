@@ -226,5 +226,11 @@
     "dato": "2026-12-17",
     "app": "hverdag",
     "tekst": "Vask: dag-valget har Alle dager, Hver 2. dag, Hver 3. dag, Valgfri dag og hver ukedag."
+  },
+  {
+    "id": 39,
+    "dato": "2026-12-17",
+    "app": "hverdag",
+    "tekst": "Enklere mat: handlelista har bare navn, ingredienser har ingen mengder, og Lager er skjult. Kryss av det dere kjøper eller har."
   }
 ]
