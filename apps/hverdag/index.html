@@ -1411,6 +1411,9 @@ function make(m,manual){
   const w=meW();put({...m,made:true,used,madeBy:w||null});if(manual&&w)mealPts(m,[w]);
 }
 // Engangs: regn om middagspoeng etter ny regel (bare middager som ga poeng)
+function fixWkGoal(){if(items['fix-wkgoal-1']||!users().length)return;batching++;try{
+  all('habit').filter(h=>h.per==='w').forEach(h=>{const pre='pt-h-'+h.id+'-';Object.values(items).filter(x=>x.k==='pt'&&x.id.startsWith(pre)).forEach(x=>del(x.id))});
+  put({id:'fix-wkgoal-1',k:'fix',c:Date.now()})}finally{batching--}render()}
 function fixDupTodo(){if(items['fix-duptodo-1']||!users().length)return;batching++;try{
   const nk=x=>(x||'').trim().toLowerCase(),rc=all('chore').filter(c=>c.sec==='todo');
   all('todo').forEach(t=>{const c=rc.find(c=>nk(c.t)===nk(t.t));if(!c)return;
@@ -1458,7 +1461,7 @@ function autoMake(){
       if(!cached&&pending.size){for(const p of pending){(items[p]?d.doc(base+p).set(items[p]):d.doc(base+p).delete()).catch(()=>{})}pending.clear()}
       db=d;items=n;cache();render();
       status(cached?'Synker…':'Delt og synkronisert');
-      if(!cached){const was=ready;ready=true;if(!was&&HS())render();seed();seedRec();autoMake();fixMealPts();fixDupTodo();cleanShop();if(!migrated){migrated=true;migrate(d,uid)}}
+      if(!cached){const was=ready;ready=true;if(!was&&HS())render();seed();seedRec();autoMake();fixMealPts();fixDupTodo();fixWkGoal();cleanShop();if(!migrated){migrated=true;migrate(d,uid)}}
     },()=>local());
   }catch(e){local()}
 })();
@@ -1536,7 +1539,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
   {const rl=rtAll.filter(c=>!rtd.includes(c)).sort((a,b)=>dueIn(a)-dueIn(b));$('#todoMore').hidden=!rl.length;$('#todoMore>summary').textContent='Senere ('+rl.length+')';if(!busy($('#lTodoLater')))$('#lTodoLater').innerHTML=rl.map(c=>choreRow(c,true)).join('')}
   $('#lTodo').innerHTML=todos.length||rtd.length?[...rtd.map(c=>({c,done:c.last===day(),u:dueIn(c),at:c.c})),...todos.map(t=>({t,done:!!t.done,u:t.due?dd(day(),t.due):999,at:t.c}))]
     .sort((a,b)=>(a.done-b.done)||(a.u-b.u)||(a.at-b.at)).map(x=>x.c?choreRow(x.c,true):(t=>{const m='';const tgs=(t.w&&t.w!=='ab'?`<span class="tg tw">${whoAv([t.w])}</span>`:'')+(!t.done&&t.due?(dd(day(),t.due)<0?`<span class="tg red" title="${-dd(day(),t.due)} dager over fristen">−${-dd(day(),t.due)} d</span>`:(dd(day(),t.due)<=1?`<span class="tg soon">${dd(day(),t.due)===0?'I dag':'I morgen'}</span>`:`<span class="tg">${esc(cap(dueTxt(t.due).replace('Frist ','')))}</span>`)):'');
-    return `<li class="row urow ${t.done?'done':''}"><button class="chk" data-a="tog" data-id="${esc(t.id)}" aria-label="Fullført">✓</button><span class="t"><b>${esc(t.t)}</b>${tgs?`<span class="tags">${tgs}</span>`:''}${m?`<span class="meta ${t.due&&!t.done?dueCls(t.due):''}">${esc(m)}</span>`:''}${t.done&&t.doneBy?`<span class="dline">${whoAv(doers(t))}${alsoBtn((t.w||'ab')==='ab',doers(t),t.id)}</span>`:''}</span>${edBtn(t.id)}</li>`+edBox(t.id,`<select data-eid="${esc(t.id)}" data-ef="w" aria-label="Hvem">${whoOpts(t.w||'ab')}</select><input type="date" data-eid="${esc(t.id)}" data-ef="due" value="${esc(t.due||'')}" aria-label="Frist">`)})(x.t)).join(''):'<li class="empty">Ingenting på lista.</li>';
+    return `<li class="row urow ${t.done?'done':''}"><button class="chk" data-a="tog" data-id="${esc(t.id)}" aria-label="Fullført">✓</button><span class="t"><b>${esc(t.t)}</b>${1?`<span class="tags">${tgs}<span class="tg tp">1p</span></span>`:''}${m?`<span class="meta ${t.due&&!t.done?dueCls(t.due):''}">${esc(m)}</span>`:''}${t.done&&t.doneBy?`<span class="dline">${whoAv(doers(t))}${alsoBtn((t.w||'ab')==='ab',doers(t),t.id)}</span>`:''}</span>${edBtn(t.id)}</li>`+edBox(t.id,`<select data-eid="${esc(t.id)}" data-ef="w" aria-label="Hvem">${whoOpts(t.w||'ab')}</select><input type="date" data-eid="${esc(t.id)}" data-ef="due" value="${esc(t.due||'')}" aria-label="Frist">`)})(x.t)).join(''):'<li class="empty">Ingenting på lista.</li>';
   habs.sort((a,b)=>a.c-b.c);
   const wds=weekDays(0);
   $('#lHab').innerHTML=habs.length?habs.map(h=>{const log=me?hlog(h,me):[],on=log.includes(day()),wkly=h.per==='w',
@@ -1544,7 +1547,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
     let info,dots;
     if(wkly){const cnt=wds.filter(d=>log.includes(d)).length,n=h.n||1;info=`<span class="tg ${cnt>=n?'ok':''}">${cnt}/${n} i uka${cnt>=n?' ✓':''}</span>`;dots=wds.map(d=>`<i class="${log.includes(d)?'on':''}" title="${d}"></i>`).join('')}
     else{const st=streak(log);info=`<span class="tg">Hver dag</span>${st>1?`<span class="tg fire">${ei('🔥')} ${st}</span>`:''}`;dots=[6,5,4,3,2,1,0].map(i=>`<i class="${log.includes(day(-i))?'on':''}"></i>`).join('')}
-    return `<li class="row urow ${on?'done':''}"><button class="chk" data-a="hab" data-id="${esc(h.id)}" aria-label="Gjort i dag">✓</button><span class="t"><b>${esc(h.t)}</b><span class="tags">${info}<span class="dots mini" aria-label="${wkly?'Denne uka':'Siste 7 dager'}">${dots}</span>${others}</span></span>${edBtn(h.id)}</li>`+edBox(h.id,`<select data-eid="${esc(h.id)}" data-ef="per" aria-label="Hvor ofte"><option value="d"${!wkly?' selected':''}>Hver dag</option><option value="w"${wkly?' selected':''}>Per uke</option></select>${wkly?`<select data-eid="${esc(h.id)}" data-ef="n" aria-label="Ganger per uke">${[1,2,3,4,5,6].map(v=>`<option value="${v}"${v===(h.n||1)?' selected':''}>${v} ${v===1?'gang':'ganger'}</option>`).join('')}</select>`:''}`)}).join(''):'<li class="empty">Ingen mål ennå.</li>';
+    return `<li class="row urow ${on?'done':''}"><button class="chk" data-a="hab" data-id="${esc(h.id)}" aria-label="Gjort i dag">✓</button><span class="t"><b>${esc(h.t)}</b><span class="tags">${info}<span class="tg tp">${wkly?2:1}p</span><span class="dots mini" aria-label="${wkly?'Denne uka':'Siste 7 dager'}">${dots}</span>${others}</span></span>${edBtn(h.id)}</li>`+edBox(h.id,`<select data-eid="${esc(h.id)}" data-ef="per" aria-label="Hvor ofte"><option value="d"${!wkly?' selected':''}>Hver dag</option><option value="w"${wkly?' selected':''}>Per uke</option></select>${wkly?`<select data-eid="${esc(h.id)}" data-ef="n" aria-label="Ganger per uke">${[1,2,3,4,5,6].map(v=>`<option value="${v}"${v===(h.n||1)?' selected':''}>${v} ${v===1?'gang':'ganger'}</option>`).join('')}</select>`:''}`)}).join(''):'<li class="empty">Ingen mål ennå.</li>';
   {const tn=new Set(todos.filter(t=>!t.done).map(t=>t.t.toLowerCase()));$('#todoSug').innerHTML=['Betale regninger','Pante flasker','Skifte sengetøy','Vanne planter','Bestille frisørtime','Rydde boden','Ringe mamma','Kaste klær vi ikke bruker','Bytte batteri i røykvarsler','Sende julekort'].filter(x=>!tn.has(x.toLowerCase())).map(x=>`<button data-a="addTodoSug" data-t="${esc(x)}">+ ${esc(x)}</button>`).join('')}
   {const td=todos.filter(t=>t.done).length+rtd.filter(c=>c.last===day()).length,tn=todos.length+rtd.length;$('#cntTodo').textContent=tn?td+'/'+tn:'';$('.clrt').hidden=!td;
    const hd=me?habs.filter(h=>hlog(h,me).includes(day())).length:0;$('#cntMal').textContent=habs.length?hd+'/'+habs.length:''}
