@@ -1398,7 +1398,7 @@ function make(m,manual){
     const nq=Math.max(0,h.q-p.q);used.push([h.id,h.q-nq]);put({...h,q:nq})}
   const w=meW();put({...m,made:true,used,madeBy:w||null});if(manual)award((m.k==='bf'?'b-':'m-')+m.d,w,m.k==='bf'?1:2,(m.k==='bf'?'Laget frokost: ':'Laget middag: ')+(m.t||''));
 }
-function unmake(m){for(const[id,q]of m.used||[]){const h=items[id];if(h)put({...h,q:h.q+q})}unaward((m.k==='bf'?'b-':'m-')+m.d,m.madeBy);put({...m,made:false,used:[],madeBy:null})}
+function unmake(m){for(const[id,q]of m.used||[]){const h=items[id];if(h)put({...h,q:h.q+q})}users().forEach(w=>unaward((m.k==='bf'?'b-':'m-')+m.d,w));put({...m,made:false,used:[],madeBy:null})}
 
 let autoDone=false;
 function autoMake(){
@@ -1543,7 +1543,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
     const miss=ig.filter(p=>{const h=inv[p.k];return !h||h.q<=0||(p.q>0&&h.u===p.u&&h.q<p.q)}).length;
     const sub=SIMPLE?'':m.made?'Laget – trukket fra lageret':!ig.length?'Ingen ingredienser lagt inn':miss?miss+(miss===1?' ingrediens mangler':' ingredienser mangler'):'Alt er hjemme';
     const emI=SIMPLE&&(i===0||m.made)?`<button type="button" class="em mkb" data-a="${m.made?'unmake':'make'}" data-d="${d}" aria-pressed="${!!m.made}" aria-label="${m.made?'Ikke laget likevel':'Marker som laget'}">${m.made?'<b class="ck">✓</b>':MI.pot}</button>`:`<span class="em">${MI.pot}</span>`;
-    return `<div class="mday2">${dh}<div class="chosen ${m.made?'made':''}" ${SIMPLE?`data-a="mealPick" data-d="${d}"`:''}>${emI}<span class="nm2"><b>${esc(m.t)}</b>${m.made&&SIMPLE?'<span class="mdl">Laget</span>':SIMPLE&&i===0?'<span class="mdh">Laget? Trykk ikonet</span>':''}${sub?`<span>${esc(sub)}</span>`:''}${awd?`<span class="awl">${esc(awd)}</span>`:''}</span><button data-a="mealPick" data-d="${d}">Bytt</button></div>
+    return `<div class="mday2">${dh}<div class="chosen ${m.made?'made':''}" ${SIMPLE?`data-a="mealPick" data-d="${d}"`:''}>${emI}<span class="nm2"><b>${esc(m.t)}</b>${m.made&&SIMPLE?`<span class="mdl">Laget${m.madeBy?' av '+esc(doers(m).map(nm).join(' og ')):''}</span>${alsoBtn(!!m.madeBy,doers(m),m.id)}`:SIMPLE&&i===0?'<span class="mdh">Laget? Trykk ikonet</span>':''}${sub?`<span>${esc(sub)}</span>`:''}${awd?`<span class="awl">${esc(awd)}</span>`:''}</span><button data-a="mealPick" data-d="${d}">Bytt</button></div>
       <div class="st">${ig.length?(m.made?`<button class="on" data-a="unmake" data-d="${d}">Laget ✓ · Angre</button>`:`<button data-a="make" data-d="${d}">Laget</button>`):''}${ig.length||rc?`<button data-a="igTog" data-d="${d}" aria-expanded="${igOpen.has(d)}">Ingredienser ${igOpen.has(d)?'▴':'▾'}</button>`:''}</div>
       ${igOpen.has(d)?`<div class="st igx">${chips}${rc?`<button data-a="recEdit" data-id="${esc(rc.id)}">Endre ingredienser</button>`:''}</div>`:''}${quick(d,'meal-')}</div>`}).join('');
   // Mine middager
@@ -1753,9 +1753,9 @@ document.addEventListener('click',e=>{
   else if(a==='del'&&o)tx('«'+o.t+'» slettet',()=>{if((o.k==='todo'&&o.done)||(o.k==='chore'&&o.last===day()))users().forEach(w=>unaward(tRef(o),w));del(id)});
   else if(a==='addHab')addHab(b.dataset.t,b.dataset.p,b.dataset.n);
   else if(a==='addChore')addChore(b.dataset.t,b.dataset.e,'rot');
-  else if(a==='alsoMe'&&o){const me=meW();if(!me||me===(o.k==='chore'?o.lastBy:o.doneBy))return;const ch=o.k==='chore',ref=ch?'c-'+o.id+'-'+day():'t-'+o.id,n=ch?(o.p||2):1;
+  else if(a==='alsoMe'&&o){const me=meW();if(!me||me===doers(o)[0])return;const ch=o.k==='chore',ml=isMeal(o),ref=tRef(o),n=ml?(o.k==='bf'?1:2):ch?(o.p||2):1;
     if(items[pid(ref,me)]){put({...o,also:(o.also||[]).filter(w=>w!==me)});unaward(ref,me);toast('Du var ikke med likevel',null);return}
-    tx('Du var med · +'+n+' poeng',()=>{put({...o,also:[...(o.also||[]),me]});award(ref,me,n,(ch&&o.sec!=='todo'?'Vask: ':'Gjøremål: ')+o.t)})}
+    tx('Du var med · +'+n+' poeng',()=>{put({...o,also:[...(o.also||[]),me]});award(ref,me,n,(ml?(o.k==='bf'?'Laget frokost: ':'Laget middag: '):ch&&o.sec!=='todo'?'Vask: ':'Gjøremål: ')+(o.t||''))})}
   else if(a==='choreDone'&&o){const me=meW();if(!me){toast('Logg inn som en vanlig bruker for å krysse av',null);return}
     if(o.last===day()&&o.lastBy&&o.lastBy!==me){toast('Bare '+nm(o.lastBy)+' kan ta bort haken',null);return}
     if(o.last!==day()&&o.w&&o.w!=='ab'&&o.w!=='rot'&&o.w!==me){toast('Dette er '+nm(o.w)+' sin oppgave',null);return}
@@ -1789,7 +1789,7 @@ document.addEventListener('click',e=>{
   else if(a==='ingDel'){const d=b.dataset.d;if(drafts[d]){drafts[d].splice(+b.dataset.i,1);saveIng(d);render()}}
   else if(a==='shopBuy'&&o){if(o.done)put({...o,done:false});else tx(SIMPLE?'«'+o.t+'» krysset av':'«'+o.t+'» kjøpt og lagt i lageret',()=>{const p=parse(o.t);if(p&&!SIMPLE)addInv(p);del(id)})}
   else if(a==='make'){const m=items[(b.dataset.p||'meal-')+b.dataset.d];if(m)tx(SIMPLE?'«'+(m.t||'Middag')+'» er laget. Godt jobbet!':'«'+(m.t||'Middag')+'» er trukket fra lageret',()=>make(m,true))}
-  else if(a==='unmake'){const m=items[(b.dataset.p||'meal-')+b.dataset.d];if(m)tx(SIMPLE?'Ikke laget likevel':'Ingrediensene er lagt tilbake i lageret',()=>unmake(m),false)}
+  else if(a==='unmake'){const m=items[(b.dataset.p||'meal-')+b.dataset.d];if(m&&m.madeBy&&meW()&&m.madeBy!==meW()){toast('Bare '+nm(m.madeBy)+' kan angre',null);return}if(m)tx(SIMPLE?'Ikke laget likevel':'Ingrediensene er lagt tilbake i lageret',()=>unmake(m),false)}
   else if((a==='inc'||a==='dec')&&o)put({...o,q:Math.max(0,Math.round((o.q+(a==='inc'?1:-1)*(o.k==='inv'?invStep(o):step(o.u)))*100)/100)});
   else if(a==='tGo')timerGo();
   else if(a==='tReset')timerReset();
@@ -1936,8 +1936,9 @@ function choreRow(c,full){const n=dueIn(c),done=c.last===day(),id=esc(c.id),t=tu
   const ed=full?edBox(c.id,`<div class="ced"><select data-cid="${id}" data-cf="every" aria-label="Hvilken uke"${c.every<7?' disabled':''}>${WKO(wkOf(c.every))}</select><select data-cid="${id}" data-cf="wd" aria-label="Hvilken dag">${WDO(c.every<4?(c.every===1?'d':'d'+c.every):c.wd!=null?String(c.wd):'')}</select><select data-cid="${id}" data-cf="w" aria-label="Hvem">${choreWho(c.w)}</select><select data-cid="${id}" data-cf="p" aria-label="Poeng">${[1,2,3,4,5].map(v=>`<option value="${v}"${v===(c.p||2)?' selected':''}>${v} poeng</option>`).join('')}</select></div>`):'';
   return `<li class="row urow chore ${done?'done':''} ${n<0&&!done?'over':''}"><button class="chk" data-a="choreDone" data-id="${id}" aria-label="Gjort">✓</button><span class="t"><b>${esc(c.t)}</b><span class="meta">${esc(st)} · ${esc(evLabel(c.every).toLowerCase()+(c.wd!=null&&c.every>3?' på '+WDN[c.wd]:''))}${esc(who)} · ${c.p||2} p</span></span>${alsoBtn(done&&c.lastBy&&(c.w||'ab')==='ab',doers(c),c.id)}${edBtn(c.id)}</li>`+ed}
 const doneDay=t=>t.doneOn||(items[pid('t-'+t.id,t.doneBy)]||{}).d||'';
-const tRef=o=>o.k==='chore'?'c-'+o.id+'-'+day():'t-'+o.id;
-function doers(o){const by=o.k==='chore'?o.lastBy:o.doneBy,r=tRef(o);return by?[by,...users().filter(u=>u!==by&&items[pid(r,u)])]:[]}
+const isMeal=o=>o.k==='meal'||o.k==='bf';
+const tRef=o=>isMeal(o)?(o.k==='bf'?'b-':'m-')+o.d:o.k==='chore'?'c-'+o.id+'-'+day():'t-'+o.id;
+function doers(o){const by=isMeal(o)?o.madeBy:o.k==='chore'?o.lastBy:o.doneBy,r=tRef(o);return by?[by,...users().filter(u=>u!==by&&items[pid(r,u)])]:[]}
 function alsoBtn(on,ws,id){const me=meW();if(!on||!me||ws[0]===me)return '';const w=ws.includes(me);return `<button class="also${w?' on':''}" data-a="alsoMe" data-id="${esc(id)}" aria-pressed="${w}">${w?'✓ Var med':'+ Var med'}</button>`}
 const openEd=new Set();
 const edBtn=id=>`<button type="button" class="edb${openEd.has(id)?' on':''}" data-a="edTog" data-id="${esc(id)}" aria-label="Endre">${ei('✏️')}</button>`;
