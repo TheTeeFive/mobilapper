@@ -273,6 +273,11 @@ ul{list-style:none;margin:0;padding:0}
 nav button{position:relative}
 nav button.miss::after{content:"";position:absolute;top:6px;left:calc(50% + 8px);width:11px;height:11px;border-radius:50%;background:#e5484d;border:2px solid var(--card)}
 .dinner2 .pb{width:100%;background:rgba(43,26,42,.15);margin-top:4px}
+.shop2 .sch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.shop2 .sc2{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px}
+.shop2 .sc2 i{font-style:normal;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.03em;background:#fff;color:#c2417a;border-radius:999px;padding:1px 7px}
+.shop2 .sc2.d1 i{background:rgba(255,255,255,.35);color:#fff}.shop2 .sc2.more{opacity:.75}
+.shop2 .trow2{display:block;padding:6px 0 2px;font-weight:800;font-size:16px}
 .todo2 .trow2{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:16px}
 .todo2 .trow2:last-of-type{border-bottom:0}
 .todo2 .trow2 i{width:10px;height:10px;border-radius:50%;flex:none;transform:translateY(-1px)}
@@ -1797,6 +1802,11 @@ function openPick(d,pre='meal-',who){if(pre==='meal-'){const m=items['meal-'+d];
   $('#pickFind').placeholder=bf?'Søk i frokostene dine':'Søk i middagene dine';$('[data-a=recNewPick]').textContent=bf?'+ Ny frokost':'+ Ny middag';
   {const nb=$('.outs [data-v="Ingen middag"],.outs [data-v="Ingen frokost"]');nb.dataset.v=nb.textContent=bf?'Ingen frokost':'Ingen middag'}
   pickFor=who||'ab';drawPickWho();drawPick();$('#pickSheet').hidden=false;$('#pickBack').hidden=false}
+function shopCard(need,shop){
+  const o=r=>r.w==='i dag'?0:r.w==='i morgen'?1:2;
+  const rows=[...need.map(n=>({t:cap(n.t),w:n.first===0?'i dag':n.first===1?'i morgen':''})),...shop.filter(x=>!x.done).map(x=>({t:cap(x.t),w:''}))].sort((a,b)=>o(a)-o(b));
+  const n=rows.length,top=rows.slice(0,8);
+  return `<button class="glass shop2" data-tab="handel"><span class="lbl"><span>🛒 Handleliste</span><span>${n?n+(n===1?' vare':' varer'):''} ›</span></span>${n?`<span class="sch">${top.map(r=>`<span class="sc2${r.w==='i dag'?' d0':r.w?' d1':''}">${esc(r.t)}${r.w?`<i>${r.w}</i>`:''}</span>`).join('')}${n>8?`<span class="sc2 more">+${n-8}</span>`:''}</span>`:'<span class="trow2"><span>Alt er handlet 🎉</span></span>'}</button>`}
 function closePick(){$('#pickSheet').hidden=true;$('#pickBack').hidden=true;pickDay=null}
 function drawPick(){const gone=pickDay&&allAway(pickDay,AP());
   {const sg=gone||$('#pickFind').value?[]:sugRecs(pickPre==='bf-').slice(0,3);$('#pickSug').hidden=!sg.length;
@@ -1907,7 +1917,7 @@ function drawDash(habs,need,shop,invs){
   const tomorrow=items['meal-'+day(1)];
   const noDin=(!ml||(!ml.t&&!ml.out))&&!allAway(day()),noTom=(!tomorrow||(!tomorrow.t&&!tomorrow.out))&&!allAway(day(1)),awT=awayTxt(day());
   $('#hero').innerHTML=`
-  <button class="dinner2${noDin?' missing':''}" data-tab="middag"><span class="k">${MI.pot} Middag i dag</span><span class="dn">${noDin?'Ikke valgt!':ml&&ml.t?esc(ml.t):'Ingen spiser hjemme'}</span><span class="ds">${noDin?'Trykk her for å velge middag':esc(dinSub)}</span>${awT?`<span class="ds2">${esc(users().map(u=>nm(u)+': '+(awayOf(day())[u]?awayOf(day())[u].toLowerCase():(ml&&ml.t?ml.t:'ikke valgt'))).join(' · '))}</span>`:''}${SIMPLE&&sl?`<span class="shpst${urg.length?' u':''}">🛒 ${sl} på handlelista${urg0.length?' · '+urg0.length+' til i dag':urg.length?' · '+urg.length+' til i morgen':''}</span>`:''}${!SIMPLE&&!noDin&&ml&&!ml.made&&missNames.length?`<span class="ds3">Må handles: ${esc(missNames.slice(0,4).join(', '))}${missNames.length>4?' …':''}</span>`:''}${!SIMPLE&&ig.length&&!ml.made&&ok<ig.length?bar(100*ok/ig.length,'#2b1a2a'):''}${items['bf-'+day()]&&items['bf-'+day()].t?`<span class="ds2">Frokost: ${esc(items['bf-'+day()].t)}</span>`:''}<span class="ds2${noTom?' red':''}">I morgen: ${noTom?'ikke valgt ennå':tomorrow&&tomorrow.t?esc(tomorrow.t):'ingen spiser hjemme'}</span></button>
+  <button class="dinner2${noDin?' missing':''}" data-tab="middag"><span class="k">${MI.pot} Middag i dag</span><span class="dn">${noDin?'Ikke valgt!':ml&&ml.t?esc(ml.t):'Ingen spiser hjemme'}</span><span class="ds">${noDin?'Trykk her for å velge middag':esc(dinSub)}</span>${awT?`<span class="ds2">${esc(users().map(u=>nm(u)+': '+(awayOf(day())[u]?awayOf(day())[u].toLowerCase():(ml&&ml.t?ml.t:'ikke valgt'))).join(' · '))}</span>`:''}${!SIMPLE&&!noDin&&ml&&!ml.made&&missNames.length?`<span class="ds3">Må handles: ${esc(missNames.slice(0,4).join(', '))}${missNames.length>4?' …':''}</span>`:''}${!SIMPLE&&ig.length&&!ml.made&&ok<ig.length?bar(100*ok/ig.length,'#2b1a2a'):''}${items['bf-'+day()]&&items['bf-'+day()].t?`<span class="ds2">Frokost: ${esc(items['bf-'+day()].t)}</span>`:''}<span class="ds2${noTom?' red':''}">I morgen: ${noTom?'ikke valgt ennå':tomorrow&&tomorrow.t?esc(tomorrow.t):'ingen spiser hjemme'}</span></button>
   <button class="glass todo2" data-a="goto" data-t="#gjor"><span class="lbl"><span>I dag skal vi</span><span>${todoL.length?todoL.length+' ting':''} ›</span></span>${tl||'<span class="trow2"><span>Ingenting planlagt. Kos dere!</span></span>'}${todoL.length>6?`<span class="more">+${todoL.length-6} til</span>`:''}<span class="more">I morgen: ${evT.length?esc(evT.slice(0,2).map(e=>(e.tm?e.tm+' ':'')+e.t).join(', '))+(evT.length>2?' …':''):'ingen avtaler'}</span></button>
   ${heroExtras()}
   <div class="shapes rings">
@@ -1915,6 +1925,7 @@ function drawDash(habs,need,shop,invs){
    ${shp('s-ring','#cGoals',`<span class="k">Mål</span><span class="n">${hd}/${gl.length}</span><span class="s">${!me?'logg inn':!gl.length?'ingen i dag':hd===gl.length?'alt nådd':'i dag'}</span>`,`--p:${gl.length?100*hd/gl.length:0};--rc:#ff9b7f`)}
    ${shp('s-ring','#gjor',`<span class="k">Totalt</span><span class="n">${t2?p+'%':'–'}</span><span class="s">${t2?done+' av '+t2:'ingen i dag'}</span>`,`--p:${p};--rc:var(--sun)`)}
   </div>
+  ${SIMPLE?shopCard(need,shop):''}
   <div class="shapes duo"${SIMPLE?' hidden':''}>
    ${urg.length?shp('s-pill urgent','handel',`<span class="k">Må handles!</span><span class="n">${urg.length}</span><span class="s">${runShop()?esc(nm(runShop().who))+' handler':urg0.length?'til i dag':'til i morgen'}</span>`):shp('s-pill hand','handel',`<span class="k">Handle</span><span class="n">${sl}</span><span class="s">${runShop()?esc(nm(runShop().who))+' handler':sl?'varer':'alt handlet'}</span>`)}
    ${shp('s-pill lag','lager',`<span class="k">Lager</span><span class="n">${low}</span><span class="s">${invs.length?'lite/tomt':'tomt'}</span>`)}
