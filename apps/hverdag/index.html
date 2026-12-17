@@ -1947,6 +1947,7 @@ function drawDash(habs,need,shop,invs){
   const noDin=(!ml||(!ml.t&&!ml.out))&&!allAway(day()),noTom=(!tomorrow||(!tomorrow.t&&!tomorrow.out))&&!allAway(day(1)),awT=awayTxt(day());
   $('#hero').innerHTML=`
   <button class="dinner2${noDin?' missing':''}" data-tab="middag"><span class="k">${MI.pot} Middag i dag</span><span class="dn">${noDin?'Ikke valgt!':ml&&ml.t?esc(ml.t):'Ingen spiser hjemme'}</span><span class="ds">${noDin?'Trykk her for å velge middag':esc(dinSub)}</span>${awT?`<span class="ds2">${esc(users().map(u=>nm(u)+': '+(awayOf(day())[u]?awayOf(day())[u].toLowerCase():(ml&&ml.t?ml.t:'ikke valgt'))).join(' · '))}</span>`:''}${!SIMPLE&&!noDin&&ml&&!ml.made&&missNames.length?`<span class="ds3">Må handles: ${esc(missNames.slice(0,4).join(', '))}${missNames.length>4?' …':''}</span>`:''}${!SIMPLE&&ig.length&&!ml.made&&ok<ig.length?bar(100*ok/ig.length,'#2b1a2a'):''}${items['bf-'+day()]&&items['bf-'+day()].t?`<span class="ds2">Frokost: ${esc(items['bf-'+day()].t)}</span>`:''}<span class="ds2${noTom?' red':''}">I morgen: ${noTom?'ikke valgt ennå':tomorrow&&tomorrow.t?esc(tomorrow.t):'ingen spiser hjemme'}</span></button>
+  ${SIMPLE?shopCard(need,shop):''}
   <button class="glass todo2" data-a="goto" data-t="#gjor"><span class="lbl"><span>I dag skal vi</span><span>${todoL.length?todoL.length+' ting':''} ›</span></span>${tl||'<span class="trow2"><span>Ingenting planlagt. Kos dere!</span></span>'}${todoL.length>6?`<span class="more">+${todoL.length-6} til</span>`:''}<span class="more">I morgen: ${evT.length?esc(evT.slice(0,2).map(e=>(e.tm?e.tm+' ':'')+e.t).join(', '))+(evT.length>2?' …':''):'ingen avtaler'}</span></button>
   ${heroExtras()}
   <div class="shapes rings">
@@ -1954,7 +1955,6 @@ function drawDash(habs,need,shop,invs){
    ${shp('s-ring','#cGoals',`<span class="k">Mål</span><span class="n">${hd}/${gl.length}</span><span class="s">${!me?'logg inn':!gl.length?'ingen i dag':hd===gl.length?'alt nådd':'i dag'}</span>`,`--p:${gl.length?100*hd/gl.length:0};--rc:#ff9b7f`)}
    ${shp('s-ring','#gjor',`<span class="k">Totalt</span><span class="n">${t2?p+'%':'–'}</span><span class="s">${t2?done+' av '+t2:'ingen i dag'}</span>`,`--p:${p};--rc:var(--sun)`)}
   </div>
-  ${SIMPLE?shopCard(need,shop):''}
   <div class="shapes duo"${SIMPLE?' hidden':''}>
    ${urg.length?shp('s-pill urgent','handel',`<span class="k">Må handles!</span><span class="n">${urg.length}</span><span class="s">${runShop()?esc(nm(runShop().who))+' handler':urg0.length?'til i dag':'til i morgen'}</span>`):shp('s-pill hand','handel',`<span class="k">Handle</span><span class="n">${sl}</span><span class="s">${runShop()?esc(nm(runShop().who))+' handler':sl?'varer':'alt handlet'}</span>`)}
    ${shp('s-pill lag','lager',`<span class="k">Lager</span><span class="n">${low}</span><span class="s">${invs.length?'lite/tomt':'tomt'}</span>`)}
