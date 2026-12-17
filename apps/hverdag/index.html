@@ -1441,7 +1441,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
     ...shop.filter(x=>!x.done).map(x=>{const p=parse(x.t)||{t:x.t,k:key(x.t),q:0};return{kind:'shop',id:x.id,k:p.k,t:cap(p.t),amt:p.q?fmt(p.q,p.u):'',why:''}})];
   const u0=need.filter(n=>n.first===0),u1=need.filter(n=>n.first===1);
   drawShopRun();
-  $('#shopUrg').hidden=!(u0.length||u1.length);
+  $('#shopUrg').hidden=SIMPLE||!(u0.length||u1.length);
   $('#shopUrg').innerHTML=SIMPLE?[u0.length?`<span class="upill">i dag</span>${u0.length} til middagen`:'',u1.length?`<span class="upill tm">i morgen</span>${u1.length} ${u1.length===1?'ting':'ting'}`:''].filter(Boolean).join('<span style="opacity:.4"> · </span>'):(u0.length?`<b>Må handles før middag i dag:</b> ${esc(u0.map(n=>cap(n.t)).join(', '))}`:'')+(u0.length&&u1.length?'<br>':'')+(u1.length?`<b>Trengs til i morgen:</b> ${esc(u1.map(n=>cap(n.t)).join(', '))}`:'');
   const ord=storeOrder(),groups={};lines.forEach(l=>{(groups[catOf(l.k)]=groups[catOf(l.k)]||[]).push(l)});
   const catSel=k=>`<select class="cat" data-ck="${esc(k)}" aria-label="Avdeling">${CATS.map(c=>`<option${c===catOf(k)?' selected':''}>${esc(c)}</option>`).join('')}</select>`;
