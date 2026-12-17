@@ -986,11 +986,23 @@ function tripCard(){const e=tripSoon();if(!e||!e.pl)return'';const n=dd(day(),e.
 $('#fPack').addEventListener('submit',e=>{e.preventDefault();const t=$('#iPack').value.trim();if(!t)return;put({id:nid(),k:'pack',l:curPack,w:$('#iPackW').value||'ab',t,ok:false,c:Date.now()});$('#iPack').value='';drawPack()});
 
 // ---------- Forslag mens man skriver (i stedet for hele lista) ----------
+const ORD=('Melk,Lettmelk,Helmelk,Havremelk,Fløte,Matfløte,Kremfløte,Rømme,Lettrømme,Crème fraîche,Yoghurt,Skyr,Kesam,Cottage cheese,Smør,Margarin,Bremykt,Ost,Norvegia,Jarlsberg,Brunost,Revet ost,Mozzarella,Parmesan,Fetaost,Kremost,Philadelphia,Egg,'+
+'Brød,Grovbrød,Loff,Rundstykker,Knekkebrød,Lomper,Tortilla,Tacolefser,Pitabrød,Hamburgerbrød,Pølsebrød,Baguett,Rugbrød,Kneipp,'+
+'Pålegg,Skinke,Kokt skinke,Salami,Leverpostei,Makrell i tomat,Kaviar,Syltetøy,Nugatti,Peanøttsmør,Honning,Banan,Bananer,Eple,Epler,Pære,Appelsin,Klementiner,Druer,Sitron,Lime,Avokado,Kiwi,Melon,Jordbær,Blåbær,Bringebær,'+
+'Agurk,Tomat,Tomater,Cherrytomater,Paprika,Salat,Isbergsalat,Ruccola,Spinat,Løk,Rødløk,Vårløk,Hvitløk,Gulrot,Gulrøtter,Poteter,Søtpotet,Brokkoli,Blomkål,Squash,Mais,Erter,Sopp,Purre,Kål,Selleri,Ingefær,Chili,Frosne grønnsaker,Wokgrønnsaker,'+
+'Kjøttdeig,Karbonadedeig,Kyllingfilet,Kyllingkjøttdeig,Kyllinglår,Hel kylling,Bacon,Pølser,Grillpølser,Wienerpølser,Kjøttkaker,Svinekoteletter,Svinenakke,Indrefilet,Biff,Laks,Laksefilet,Torsk,Fiskekaker,Fiskepinner,Reker,Tunfisk,Pizza,Frossenpizza,'+
+'Pasta,Spagetti,Makaroni,Lasagneplater,Ris,Jasminris,Nudler,Couscous,Havregryn,Müsli,Frokostblanding,Cornflakes,Mel,Hvetemel,Sukker,Melis,Bakepulver,Gjær,Vaniljesukker,Kakao,Sjokolade,'+
+'Tacokrydder,Tacosaus,Salsa,Ketchup,Sennep,Majones,Remulade,Soyasaus,Pesto,Hakkede tomater,Tomatpuré,Pastasaus,Kokosmelk,Buljong,Salt,Pepper,Olivenolje,Olje,Eddik,'+
+'Kaffe,Te,Juice,Appelsinjuice,Eplejuice,Saft,Brus,Cola,Pepsi Max,Coca cola zero,Farris,Vann,Øl,Vin,'+
+'Chips,Potetgull,Nøtter,Smågodt,Kjeks,Is,Popcorn,Boller,Kanelboller,Kake,'+
+'Toalettpapir,Dopapir,Tørkerull,Bossposer,Søppelposer,Oppvasktabletter,Oppvaskmiddel,Zalo,Vaskemiddel,Tøymykner,Såpe,Håndsåpe,Sjampo,Balsam,Tannkrem,Tannbørste,Deodorant,Bleier,Våtservietter,Batterier,Aluminiumsfolie,Bakepapir,Plastfolie,Fryseposer,Lyspærer,Stearinlys,Servietter').split(',');
 {const box=document.createElement('div');box.id='sugBox';box.hidden=true;document.body.append(box);let cur=null;
   const hide=()=>{box.hidden=true;cur=null};
   function show(el){const q=key(el.value||'');if(!q){hide();return}
-    const all2=[...$('#known').options].map(o=>o.value),k2=all2.map(t=>[t,key(t)]);
-    const m=[...k2.filter(([t,k])=>k.startsWith(q)&&k!==q),...k2.filter(([t,k])=>!k.startsWith(q)&&k.includes(q))].slice(0,5);
+    const cnt={},seen=new Map();all('ord').forEach(o=>{cnt[key(o.t)]=o.n||0});
+    [...all('ord').map(o=>o.t),...[...$('#known').options].map(o=>o.value),...ORD].forEach(t=>{const k=key(t);if(k&&!seen.has(k))seen.set(k,cap(t))});
+    const k2=[...seen].map(([k,t])=>[t,k]),by=(a,b)=>(cnt[b[1]]||0)-(cnt[a[1]]||0)||a[1].localeCompare(b[1],'no');
+    const m=[...k2.filter(([t,k])=>k.startsWith(q)&&k!==q).sort(by),...k2.filter(([t,k])=>!k.startsWith(q)&&k.includes(q)).sort(by),...k2.filter(([t,k])=>!k.includes(q)&&k.split(' ').some(w=>w.startsWith(q))).sort(by)].slice(0,6);
     if(!m.length){hide();return}cur=el;
     box.innerHTML=m.map(([t])=>`<button type="button" data-v="${esc(t)}">${esc(t)}</button>`).join('');
     const r=el.getBoundingClientRect();box.style.left=Math.max(8,r.left)+'px';box.style.width=Math.min(r.width,innerWidth-16)+'px';box.hidden=false;
@@ -999,7 +1011,9 @@ $('#fPack').addEventListener('submit',e=>{e.preventDefault();const t=$('#iPack')
   document.addEventListener('focusout',e=>{if(e.target===cur)setTimeout(()=>{if(document.activeElement!==cur)hide()},150)});
   window.addEventListener('scroll',()=>{if(cur)hide()},true);
   box.addEventListener('pointerdown',e=>e.preventDefault());
-  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;const el=cur;el.value=b.dataset.v;hide();
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;const el=cur;
+    if(el.id==='iShop'){addShop(b.dataset.v);toast('«'+b.dataset.v+'» lagt på lista',null);el.value='';hide();el.focus();return}
+    el.value=b.dataset.v;hide();
     el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));hide();el.focus()})}
 
 // ---------- Hendelser for det nye ----------
@@ -1465,7 +1479,9 @@ function visFrist(){const v=$('#iTodoD').value,l=$('#todoDL');l.classList.toggle
 $('#iTodoD').addEventListener('change',visFrist);
 const addHab=(t,per,n)=>put({id:nid(),k:'habit',t,per:per||'d',n:per==='w'?(+n||1):1,logs:{},c:Date.now()});
 $('#gPer').addEventListener('change',()=>{$('#gN').hidden=$('#gPer').value!=='w'});
-const addShop=t=>{const have=new Set(all('shop').filter(s=>!s.done).map(s=>key(s.t)));batching++;t.split(',').map(s=>s.trim()).filter(Boolean).forEach((s,i)=>{if(!have.has(key(s))){have.add(key(s));put({id:nid(),k:'shop',t:s,done:false,c:Date.now()+i})}});batching--;render()};
+const addShop=t=>{const have=new Set(all('shop').filter(s=>!s.done).map(s=>key(s.t)));batching++;t.split(',').map(s=>s.trim()).filter(Boolean).forEach((s,i)=>{if(!have.has(key(s))){have.add(key(s));put({id:nid(),k:'shop',t:s,done:false,c:Date.now()+i});brukOrd(s)}});batching--;render()};
+// Husker hvor ofte dere bruker et ord, så de vanligste foreslås først
+function brukOrd(s){const p=parse(s),t=cap((p&&p.t)||s),k=key(t),id='ord-'+k.replace(/[^a-zæøå0-9]+/g,'-'),o=items[id];put({id,k:'ord',t,n:((o&&o.n)||0)+1})}
 function onSubmit(f,inp,fn){$(f).addEventListener('submit',e=>{e.preventDefault();const v=$(inp).value.trim();if(v){fn(v);$(inp).value=''}$(inp).focus()})}
 onSubmit('#fTodo','#iTodo',addTodo);onSubmit('#fHab','#iHab',t=>addHab(t,$('#gPer').value,$('#gN').value));
 onSubmit('#fInv','#iInv',v=>{const ps=v.split(',').map(parse).filter(Boolean);tx(ps.length===1?'«'+cap(ps[0].t)+'» lagt i lageret':ps.length+' varer lagt i lageret',()=>ps.forEach(addInv))});
