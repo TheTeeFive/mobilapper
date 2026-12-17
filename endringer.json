@@ -250,5 +250,11 @@
     "dato": "2026-12-17",
     "app": "hverdag",
     "tekst": "Ryddigere app: Oppgaver har ett skjema for alt nytt, I dag viser gjøremål, vask og mål likt med hake, og ukemeny og middager er slankere. Poeng teller nå per måned, og vinneren bestemmer daten."
+  },
+  {
+    "id": 43,
+    "dato": "2026-12-17",
+    "app": "hverdag",
+    "tekst": "Gjør ting sammen med «Var med», gjentakende gjøremål (uke, dag, hvem), og tryggere avkrysning: bare den som krysset av kan angre, og appen bytter dag ved midnatt."
   }
 ]
