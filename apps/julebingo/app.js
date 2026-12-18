@@ -1,5 +1,6 @@
-// Julebingo: alle legger inn ting de tror familien gjør i jula, hver spiller får sitt
-// eget brett, og når noe skjer krysses det av for alle som har den ruten.
+// Julebingo: alle legger inn ting i en felles liste over hva de tror familien gjør i jula.
+// Hver spiller får sitt eget brett med tingene i tilfeldig rekkefølge, og krysser av
+// på sitt eget brett når noe skjer.
 //
 // Lagring: hvert spill lagres på telefonen (localStorage) og, når Supabase er satt opp,
 // i den felles tabellen via felles/delt.js. Spillet deles med en lenke (#spill=<id>).
@@ -35,7 +36,6 @@
   let spill = spillId ? les('data.' + spillId, tomtSpill()) : tomtSpill();
   let meg = spillId ? localStorage.getItem(LS + 'meg.' + spillId) : null;
   let fane = localStorage.getItem(LS + 'fane') || 'brett';
-  let redigerer = false;
 
   const nyest = (x, y) => (!x ? y : !y ? x : (y.tid || 0) > (x.tid || 0) ? y : x);
   function slaSammen(a, b) {
@@ -54,10 +54,11 @@
   const aktiveTing = () => Object.entries(spill.ting).filter(([, t]) => !t.slettet).sort((a, b) => (a[1].laget || 0) - (b[1].laget || 0));
   const aktiveSpillere = () => Object.entries(spill.spillere).filter(([, s]) => !s.slettet);
   // Et kryss gjelder bare hvis det er satt etter siste «Fjern alle kryss».
-  const erHendt = (id) => id === FRI || (!!spill.hendt[id]?.paa && spill.hendt[id].tid > spill.nullstilt.tid);
+  // Kryss lagres per spiller og ting (nøkkel «spiller:ting»).
+  const erHendt = (sid, id) => { const h = spill.hendt[sid + ':' + id]; return id === FRI || (!!h?.paa && h.tid > spill.nullstilt.tid); };
   const tingTekst = (id) => (id === FRI ? '⭐ Gratis' : spill.ting[id] && !spill.ting[id].slettet ? spill.ting[id].tekst : null);
 
-  function linjer(brett, n) {
+  function linjer(brett, n, sid) {
     if (!brett || brett.length !== n * n) return [];
     const res = [];
     for (let i = 0; i < n; i++) {
@@ -66,9 +67,9 @@
     }
     res.push([...Array(n)].map((_, j) => j * n + j));
     res.push([...Array(n)].map((_, j) => j * n + (n - 1 - j)));
-    return res.filter((l) => l.every((i) => erHendt(brett[i]) && tingTekst(brett[i])));
+    return res.filter((l) => l.every((i) => erHendt(sid, brett[i]) && tingTekst(brett[i])));
   }
-  const kryss = (brett) => (brett || []).filter((id) => id !== FRI && erHendt(id) && tingTekst(id)).length;
+  const kryss = (brett, sid) => (brett || []).filter((id) => id !== FRI && erHendt(sid, id) && tingTekst(id)).length;
 
   function stokk(liste) {
     const a = [...liste];
@@ -227,7 +228,7 @@
   function sjekkBingo() {
     const n = N();
     const nye = {};
-    for (const [id, s] of aktiveSpillere()) nye[id] = s.n === n ? linjer(s.brett, n).length : 0;
+    for (const [id, s] of aktiveSpillere()) nye[id] = s.n === n ? linjer(s.brett, n, id).length : 0;
     if (fortidLinjer) {
       const vinnere = aktiveSpillere().filter(([id]) => nye[id] > (fortidLinjer[id] ?? nye[id]));
       const megVant = vinnere.find(([id]) => id === meg);
@@ -241,6 +242,7 @@
   function vis() {
     if (!spillId) return;
     sorgForBrett();
+    byttSlettede();
     document.title = spill.tittel.verdi || 'Julebingo';
     $('tittel').textContent = spill.tittel.verdi || 'Julebingo';
     document.querySelectorAll('[data-fane]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.fane === fane)));
@@ -261,6 +263,19 @@
     lagreLokalt();
     planleggSending();
   }
+  // Er en ting slettet, byttes den ut med en tilfeldig ting som ikke er på brettet.
+  function byttSlettede() {
+    let endret = false;
+    for (const [id, s] of aktiveSpillere()) {
+      if (!s.brett || !s.brett.some((t) => !tingTekst(t))) continue;
+      const ledige = stokk(aktiveTing().map(([t]) => t).filter((t) => !s.brett.includes(t)));
+      const brett = s.brett.map((t) => (tingTekst(t) || !ledige.length ? t : ledige.pop()));
+      if (brett.some((t, i) => t !== s.brett[i])) { spill.spillere[id] = { ...s, brett, tid: naa() }; endret = true; }
+    }
+    if (!endret) return;
+    lagreLokalt();
+    planleggSending();
+  }
 
   function visBrett() {
     const n = N();
@@ -270,7 +285,6 @@
     const melding = $('brett-melding');
     const antall = aktiveTing().length;
     const harBrett = s && s.brett && s.n === n && s.brett.length === n * n;
-    $('rediger-brett').hidden = !harBrett;
     $('stokk-brett').hidden = !harBrett;
     if (!harBrett) {
       brettEl.innerHTML = '';
@@ -284,36 +298,30 @@
       return;
     }
     melding.hidden = true;
-    const gode = new Set(linjer(s.brett, n).flat());
+    const gode = new Set(linjer(s.brett, n, meg).flat());
     brettEl.style.setProperty('--n', n);
-    brettEl.className = 'brett n' + n + (redigerer ? ' redigerer' : '');
+    brettEl.className = 'brett n' + n;
     brettEl.innerHTML = s.brett.map((id, i) => {
       const tekst = tingTekst(id);
-      const krysset = tekst && erHendt(id);
+      const krysset = tekst && erHendt(meg, id);
       const kl = ['rute', krysset ? 'krysset' : '', gode.has(i) ? 'linje' : '', !tekst ? 'borte' : '', id === FRI ? 'fri' : ''].join(' ');
       return `<button type="button" class="${kl}" data-i="${i}"><span>${tekst ? esc(tekst) : '(fjernet)'}</span></button>`;
     }).join('');
-    const l = linjer(s.brett, n).length;
-    $('brett-status').textContent = `${kryss(s.brett)} kryss${l ? ` · ${l} bingo${l > 1 ? 'er' : ''} 🎉` : ''}`;
-    $('brett-hjelp').textContent = redigerer
-      ? 'Trykk på en rute for å bytte hva som står der.'
-      : 'Trykk på en rute når det skjer. Krysset gjelder for alle som har den ruten.';
-    $('rediger-brett').textContent = redigerer ? '✅ Ferdig' : '✏️ Velg rutene selv';
-    $('rediger-brett').className = redigerer ? '' : 'sekundar';
+    const l = linjer(s.brett, n, meg).length;
+    $('brett-status').textContent = `${kryss(s.brett, meg)} kryss${l ? ` · ${l} bingo${l > 1 ? 'er' : ''} 🎉` : ''}`;
+    $('brett-hjelp').textContent = 'Trykk på en rute når det skjer. Trykk igjen hvis du angrer.';
   }
 
   function visTing() {
     const alle = aktiveTing();
-    const hendt = alle.filter(([id]) => erHendt(id)).length;
     $('ting-info').textContent = alle.length
-      ? `${alle.length} ting · ${hendt} har skjedd${alle.length < trengs(N()) ? ` · trenger minst ${trengs(N())} for ${N()} × ${N()}` : ''}`
+      ? `${alle.length} ting${alle.length < trengs(N()) ? ` · trenger minst ${trengs(N())} for ${N()} × ${N()}` : ''}`
       : 'Ingen ting ennå. Skriv inn noe dere tror vil skje i jula.';
     $('ting-liste').innerHTML = alle.map(([id, t]) => {
-      const h = erHendt(id);
-      const av = h && spill.hendt[id].av ? `<small>Krysset av ${esc(spill.hendt[id].av)}</small>` : t.av ? `<small>Lagt inn av ${esc(t.av)}</small>` : '';
-      return `<li class="${h ? 'hendt' : ''}">
-        <button type="button" class="avkryss" data-hendt="${esc(id)}" aria-label="Har skjedd">${h ? '✓' : ''}</button>
-        <span class="ting-tekst">${esc(t.tekst)}${av}</span>
+      const hvem = aktiveSpillere().filter(([sid, s]) => s.brett && s.brett.includes(id) && erHendt(sid, id)).map(([, s]) => s.navn);
+      const av = [t.av ? `Lagt inn av ${esc(t.av)}` : '', hvem.length ? `✓ ${esc(hvem.join(', '))}` : ''].filter(Boolean).join(' · ');
+      return `<li>
+        <span class="ting-tekst">${esc(t.tekst)}${av ? `<small>${av}</small>` : ''}</span>
         <button type="button" class="fjern" data-slett="${esc(id)}" aria-label="Slett">×</button>
       </li>`;
     }).join('');
@@ -324,12 +332,12 @@
     const n = N();
     const rader = aktiveSpillere().map(([id, s]) => {
       const ok = s.brett && s.n === n;
-      return { id, s, l: ok ? linjer(s.brett, n).length : 0, k: ok ? kryss(s.brett) : 0, ok };
+      return { id, s, l: ok ? linjer(s.brett, n, id).length : 0, k: ok ? kryss(s.brett, id) : 0, ok };
     }).sort((a, b) => b.l - a.l || b.k - a.k || a.s.navn.localeCompare(b.s.navn));
     if (!rader.length) { $('stilling').innerHTML = '<li class="dempet">Ingen spillere ennå.</li>'; return; }
     const lokale = new Set(les('lokale.' + spillId, []));
     $('stilling').innerHTML = rader.map(({ id, s, l, k, ok }, plass) => {
-      const mini = ok ? `<div class="mini" style="--n:${n}">${s.brett.map((t) => `<i class="${erHendt(t) && tingTekst(t) ? 'x' : ''}"></i>`).join('')}</div>` : '<div class="mini tom"></div>';
+      const mini = ok ? `<div class="mini" style="--n:${n}">${s.brett.map((t) => `<i class="${erHendt(id, t) && tingTekst(t) ? 'x' : ''}"></i>`).join('')}</div>` : '<div class="mini tom"></div>';
       const merke = plass === 0 && (l || k) ? '👑 ' : '';
       const knapp = id === meg ? '<span class="du">Du</span>' : lokale.has(id) ? `<button type="button" class="sekundar liten" data-bytt="${esc(id)}">Spill som</button>` : '';
       return `<li>${mini}<span class="s-navn">${merke}${esc(s.navn)}<small>${l ? `<b>${l} bingo${l > 1 ? 'er' : ''}</b> · ` : ''}${k} kryss</small></span>${knapp}</li>`;
@@ -338,7 +346,7 @@
 
   // ---------- Handlinger ----------
   document.querySelectorAll('[data-fane]').forEach((b) => b.addEventListener('click', () => {
-    fane = b.dataset.fane; localStorage.setItem(LS + 'fane', fane); redigerer = false; vis(); scrollTo(0, 0);
+    fane = b.dataset.fane; localStorage.setItem(LS + 'fane', fane); vis(); scrollTo(0, 0);
   }));
   document.addEventListener('click', (e) => {
     const g = e.target.closest('[data-gaa]');
@@ -346,61 +354,30 @@
   });
 
   function settHendt(id, paa) {
-    const navn = meg && spill.spillere[meg] ? spill.spillere[meg].navn : '';
-    endre((s) => { s.hendt[id] = { paa, av: navn, tid: naa() }; });
+    const sid = meg;
+    endre((s) => { s.hendt[sid + ':' + id] = { paa, tid: naa() }; });
   }
   function vippHendt(id) {
-    const var_ = erHendt(id);
+    const var_ = erHendt(meg, id);
     settHendt(id, !var_);
     const tekst = tingTekst(id);
     if (!var_) beskjed(`Krysset av: ${tekst}`, () => settHendt(id, false));
     else beskjed(`Fjernet krysset: ${tekst}`, () => settHendt(id, true));
   }
 
-  let valgtRute = null;
   $('brett').addEventListener('click', (e) => {
     const r = e.target.closest('.rute');
     if (!r) return;
     const s = spill.spillere[meg];
     const i = Number(r.dataset.i);
     const id = s.brett[i];
-    if (redigerer || !tingTekst(id)) { if (id !== FRI) aapneRute(i); return; }
-    if (id === FRI) return;
+    if (id === FRI || !tingTekst(id)) return;
     vippHendt(id);
   });
 
-  function aapneRute(i) {
-    valgtRute = i;
-    const brett = spill.spillere[meg].brett;
-    const ledige = aktiveTing().filter(([id]) => !brett.includes(id));
-    $('rute-valg').innerHTML = ledige.length
-      ? ledige.map(([id, t]) => `<li><button type="button" data-velg="${esc(id)}">${esc(t.tekst)}</button></li>`).join('')
-      : '<li class="dempet">Alle tingene er allerede på brettet ditt.</li>';
-    $('rute-ny-tekst').value = '';
-    $('rute-vindu').showModal();
-  }
-  function settRute(tingId) {
-    const i = valgtRute;
-    endre((s) => {
-      const sp = s.spillere[meg];
-      const brett = [...sp.brett];
-      brett[i] = tingId;
-      s.spillere[meg] = { ...sp, brett, tid: naa() };
-    });
-    $('rute-vindu').close();
-  }
-  $('rute-valg').addEventListener('click', (e) => { const b = e.target.closest('[data-velg]'); if (b) settRute(b.dataset.velg); });
-  $('rute-ny').addEventListener('submit', (e) => {
-    e.preventDefault();
-    const id = leggTilTing($('rute-ny-tekst').value);
-    if (id) settRute(id);
-  });
-  $('rute-avbryt').addEventListener('click', () => $('rute-vindu').close());
-
-  $('rediger-brett').addEventListener('click', () => { redigerer = !redigerer; vis(); });
   $('stokk-brett').addEventListener('click', () => {
     const s = spill.spillere[meg];
-    if (kryss(s.brett) && !confirm('Vil du få et nytt tilfeldig brett? Rutene du har nå forsvinner.')) return;
+    if (kryss(s.brett, meg) && !confirm('Vil du få et nytt tilfeldig brett? Rutene du har nå forsvinner.')) return;
     const gammelt = s.brett;
     endre((sp) => { sp.spillere[meg] = { ...s, brett: trekkBrett(N()), n: N(), tid: naa() }; });
     beskjed('Du fikk et nytt brett', () => endre((sp) => { sp.spillere[meg] = { ...sp.spillere[meg], brett: gammelt, tid: naa() }; }));
@@ -422,14 +399,12 @@
     $('ny-ting-tekst').focus();
   });
   $('ting-liste').addEventListener('click', (e) => {
-    const h = e.target.closest('[data-hendt]');
-    if (h) { vippHendt(h.dataset.hendt); return; }
     const sl = e.target.closest('[data-slett]');
     if (sl) {
       const id = sl.dataset.slett;
       const t = spill.ting[id];
       const paaBrett = aktiveSpillere().filter(([, s]) => s.brett && s.brett.includes(id)).length;
-      if (paaBrett && !confirm(`«${t.tekst}» står på ${paaBrett} brett. Slette den likevel? Ruten blir tom til noen velger noe annet.`)) return;
+      if (paaBrett && !confirm(`«${t.tekst}» står på ${paaBrett} brett. Slette den likevel? Den byttes ut med en annen ting på brettene.`)) return;
       endre((s) => { s.ting[id] = { ...t, slettet: true, tid: naa() }; });
       beskjed('Slettet', () => endre((s) => { s.ting[id] = { ...t, slettet: false, tid: naa() }; }));
     }
@@ -462,7 +437,6 @@
     meg = id;
     localStorage.setItem(LS + 'meg.' + spillId, id);
     fortidLinjer = null;
-    redigerer = false;
     $('navn-vindu').close();
     vis();
   }
@@ -517,7 +491,7 @@
   $('m-storrelse').addEventListener('click', (e) => {
     const b = e.target.closest('[data-n]');
     if (!b || Number(b.dataset.n) === N()) return;
-    const harKryss = aktiveSpillere().some(([, s]) => kryss(s.brett));
+    const harKryss = aktiveSpillere().some(([id, s]) => kryss(s.brett, id));
     if (harKryss && !confirm('Alle får nye brett i den nye størrelsen. Vil du det?')) return;
     endre((s) => { s.storrelse = { verdi: Number(b.dataset.n), tid: naa() }; });
     fortidLinjer = null;
