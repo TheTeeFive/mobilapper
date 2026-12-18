@@ -567,7 +567,7 @@ svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic
 <section id="p-oppskr" hidden>
 <div class="card">
 <div class="head"><h2>Retter</h2><button class="pri" data-a="recNew">+ Ny rett</button></div>
-<input id="recFind" placeholder="Søk etter middag" autocomplete="off" aria-label="Søk etter middag" style="margin-bottom:12px">
+<input id="recFind" placeholder="Søk etter rett" autocomplete="off" aria-label="Søk etter rett" style="margin-bottom:12px">
 <div id="lRec"></div>
 </div>
 </section>
@@ -1631,7 +1631,7 @@ function render(){if(!batching&&ready&&clearAwayMeals())return render();
   const rf=key($('#recFind').value||''),rl=recs.filter(x=>!rf||x.key.includes(rf));
   const planned={};for(let i=0;i<7;i++){const m=items['meal-'+day(i)];if(m&&m.rid)planned[m.rid]=(planned[m.rid]||0)+1}
   const rc=x=>{const ig=ings(x);return `<button class="rcard" data-a="recEdit" data-id="${esc(x.id)}"><b>${esc(x.t)}</b>${planned[x.id]?'<span class="rpl">På menyen</span>':''}<span class="chev">›</span></button>`};
-  $('#lRec').innerHTML=rl.length?rtGroups(rl).map(([[k,i,n],xs])=>`<h3 class="rth"><span class="ci">${ei(i)}</span>${esc(n)}<span class="meta">${xs.length}</span></h3>${xs.map(rc).join('')}`).join(''):`<p class="empty">${rf?'Ingen treff.':'Ingen middager ennå.'}</p>`;
+  $('#lRec').innerHTML=rl.length?rtGroups(rl).map(([[k,i,n],xs])=>`<h3 class="rth"><span class="ci">${ei(i)}</span>${esc(n)}<span class="meta">${xs.length}</span></h3>${xs.map(rc).join('')}`).join(''):`<p class="empty">${rf?'Ingen treff.':'Ingen retter ennå.'}</p>`;
   if(!$('#pickSheet').hidden)drawPick();
 
   // Handleliste, gruppert etter avdeling i butikken
