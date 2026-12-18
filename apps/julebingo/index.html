@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="no" data-app="julebingo">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Julebingo</title>
+  <meta name="theme-color" content="#b4232a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Julebingo">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topp">
+    <div class="topp-linje">
+      <h1 id="tittel">Julebingo</h1>
+      <span class="topp-knapper">
+        <span id="synk" class="synk" title="Synk"></span>
+        <button id="inviter-knapp" class="rund" aria-label="Inviter">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M19 8v6M16 11h6"/></svg>
+        </button>
+        <button id="meny-knapp" class="rund" aria-label="Meny" data-meny>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </span>
+    </div>
+    <nav class="faner" role="tablist">
+      <button type="button" role="tab" data-fane="brett">🎄 Mitt brett</button>
+      <button type="button" role="tab" data-fane="ting">📝 Ting</button>
+      <button type="button" role="tab" data-fane="stilling">🏆 Stilling</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="fane-brett" class="fane">
+      <div class="brett-topp">
+        <button id="hvem" class="hvem" type="button"></button>
+        <span id="brett-status" class="dempet"></span>
+      </div>
+      <div id="brett-melding" class="melding" hidden></div>
+      <div id="brett" class="brett"></div>
+      <p id="brett-hjelp" class="hjelp"></p>
+      <div class="brett-knapper">
+        <button id="rediger-brett" type="button" class="sekundar">✏️ Velg rutene selv</button>
+        <button id="stokk-brett" type="button" class="sekundar">🔀 Nytt tilfeldig brett</button>
+      </div>
+    </section>
+
+    <section id="fane-ting" class="fane" hidden>
+      <form id="ny-ting" class="ny-ting" autocomplete="off">
+        <input id="ny-ting-tekst" type="text" maxlength="80" placeholder="F.eks. Noen sovner på sofaen" enterkeyhint="done">
+        <button type="submit">Legg til</button>
+      </form>
+      <p id="ting-info" class="dempet"></p>
+      <ul id="ting-liste" class="ting-liste"></ul>
+      <button id="forslag" type="button" class="sekundar bred">🎁 Legg inn juleforslag</button>
+    </section>
+
+    <section id="fane-stilling" class="fane" hidden>
+      <ul id="stilling" class="stilling"></ul>
+      <button id="ny-spiller" type="button" class="sekundar bred">➕ Legg til en spiller på denne telefonen</button>
+      <p class="hjelp">Små barn uten egen telefon kan spille på din: legg dem til her og bytt mellom brettene.</p>
+    </section>
+  </main>
+
+  <!-- Velkommen: nytt spill eller bli med -->
+  <dialog id="velkommen" class="vindu">
+    <div class="vindu-innhold">
+      <div class="stor-ikon">🎄</div>
+      <h2>Julebingo</h2>
+      <p>Skriv inn ting dere tror familien kommer til å gjøre i jula. Alle får sitt eget brett, og rutene krysses av når tingene skjer.</p>
+      <button id="v-nytt" type="button" class="bred">Start et nytt spill</button>
+      <p class="dempet midt">Har du fått en lenke fra noen?</p>
+      <form id="v-bli-med" class="kolonne">
+        <input id="v-lenke" type="text" placeholder="Lim inn lenken her" autocomplete="off">
+        <button type="submit" class="sekundar bred">Bli med</button>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Hvem er du -->
+  <dialog id="navn-vindu" class="vindu">
+    <form id="navn-skjema" class="vindu-innhold kolonne">
+      <h2 id="navn-tittel">Hva heter du?</h2>
+      <div id="navn-valg" class="navn-valg"></div>
+      <input id="navn-felt" type="text" maxlength="24" placeholder="Navnet ditt" autocomplete="off">
+      <div class="knapper">
+        <button type="button" id="navn-avbryt" class="sekundar">Avbryt</button>
+        <button type="submit">Ferdig</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Velg hva som skal stå i en rute -->
+  <dialog id="rute-vindu" class="vindu">
+    <div class="vindu-innhold kolonne">
+      <h2>Hva skal stå i ruten?</h2>
+      <form id="rute-ny" class="ny-ting" autocomplete="off">
+        <input id="rute-ny-tekst" type="text" maxlength="80" placeholder="Skriv noe nytt">
+        <button type="submit">Bruk</button>
+      </form>
+      <p class="dempet">Eller velg fra lista:</p>
+      <ul id="rute-valg" class="rute-valg"></ul>
+      <button type="button" id="rute-avbryt" class="sekundar">Avbryt</button>
+    </div>
+  </dialog>
+
+  <!-- Inviter -->
+  <dialog id="inviter-vindu" class="vindu">
+    <div class="vindu-innhold kolonne">
+      <h2>Inviter familien</h2>
+      <p>Send denne lenken til dem som skal være med. Alle som har lenken, kan spille og legge inn ting.</p>
+      <input id="inviter-lenke" type="text" readonly>
+      <div class="knapper">
+        <button type="button" id="inviter-kopier" class="sekundar">Kopier</button>
+        <button type="button" id="inviter-del">Del …</button>
+      </div>
+      <p class="hjelp">Har de lagt appen på hjemskjermen, kan de lime inn lenken under «Bli med i et annet spill» i menyen.</p>
+      <button type="button" id="inviter-lukk" class="sekundar">Lukk</button>
+    </div>
+  </dialog>
+
+  <!-- Meny -->
+  <dialog id="meny" class="vindu">
+    <div class="vindu-innhold kolonne">
+      <h2>Innstillinger</h2>
+      <label>Navn på spillet
+        <input id="m-tittel" type="text" maxlength="40" autocomplete="off">
+      </label>
+      <div>
+        <div class="etikett">Størrelse på brettene</div>
+        <div class="valg" id="m-storrelse">
+          <button type="button" data-n="3">3 × 3</button>
+          <button type="button" data-n="4">4 × 4</button>
+          <button type="button" data-n="5">5 × 5</button>
+        </div>
+        <p class="hjelp">Bytter du størrelse, får alle nye brett.</p>
+      </div>
+      <button type="button" id="m-nullstill" class="sekundar">Fjern alle kryss</button>
+      <div>
+        <div class="etikett">Mine spill</div>
+        <ul id="m-spill" class="mine-spill"></ul>
+      </div>
+      <button type="button" id="m-nytt" class="sekundar">Start et nytt spill</button>
+      <form id="m-bli-med" class="ny-ting">
+        <input id="m-lenke" type="text" placeholder="Lim inn lenke for å bli med" autocomplete="off">
+        <button type="submit">Bli med</button>
+      </form>
+      <button type="button" data-nytt class="sekundar">Hva er nytt?</button>
+      <button type="button" id="m-lukk">Ferdig</button>
+    </div>
+  </dialog>
+
+  <div id="bingo" class="bingo" hidden><div class="bingo-tekst">BINGO!</div><div id="bingo-hvem" class="bingo-hvem"></div></div>
+  <div id="beskjed" class="beskjed" role="status" hidden><span id="beskjed-tekst"></span><button id="angre" type="button" hidden>Angre</button></div>
+
+  <script src="../../felles/supabase.js"></script>
+  <script src="../../felles/oppsett.js"></script>
+  <script src="../../felles/delt.js"></script>
+  <script src="../../felles/oppdater.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
