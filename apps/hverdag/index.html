@@ -1012,10 +1012,7 @@ body.on-idag .hero{background:linear-gradient(180deg,var(--gm) 0%,var(--g2) 60%,
 :root[data-skin=halloween] .hline h1::after{content:" 🎃";font-size:.7em}
 @media (prefers-reduced-motion:reduce){:root[data-skin=std] header,:root[data-skin=std] body.on-idag .hero,:root[data-skin=std] header::before,:root[data-skin=std] header::after,:root[data-skin=hvit] header,:root[data-skin=hvit] body.on-idag .hero,:root[data-skin=hvit] header::before,:root[data-skin=hvit] header::after,:root[data-skin=hav] header,:root[data-skin=hav] body.on-idag .hero,:root[data-skin=hav] header::before,:root[data-skin=hav] header::after,:root[data-skin=skog] header,:root[data-skin=skog] body.on-idag .hero,:root[data-skin=skog] header::before,:root[data-skin=skog] header::after,:root[data-skin=natt] header,:root[data-skin=natt] body.on-idag .hero,:root[data-skin=natt] header::before,:root[data-skin=natt] header::after,:root[data-skin=nyttar] header,:root[data-skin=nyttar] body.on-idag .hero,:root[data-skin=nyttar] header::before,:root[data-skin=nyttar] header::after,:root[data-skin=valentin] header,:root[data-skin=valentin] body.on-idag .hero,:root[data-skin=valentin] header::before,:root[data-skin=valentin] header::after,:root[data-skin=paske] header,:root[data-skin=paske] body.on-idag .hero,:root[data-skin=paske] header::before,:root[data-skin=paske] header::after,:root[data-skin=mai17] header,:root[data-skin=mai17] body.on-idag .hero,:root[data-skin=mai17] header::before,:root[data-skin=mai17] header::after,:root[data-skin=sankthans] header,:root[data-skin=sankthans] body.on-idag .hero,:root[data-skin=sankthans] header::before,:root[data-skin=sankthans] header::after,:root[data-skin=halloween] header,:root[data-skin=halloween] body.on-idag .hero,:root[data-skin=halloween] header::before,:root[data-skin=halloween] header::after{animation:none}}
 :root[data-skin]:not([data-skin=std]) .card{box-shadow:inset 0 3px 0 color-mix(in srgb,var(--g2) 70%,transparent),0 2px 14px light-dark(rgba(75,35,70,.07),rgba(0,0,0,.3))}
-:root[data-skin]:not([data-skin=std]) .bub i{background:var(--sun)!important;color:#2b1a2a}
-:root[data-skin]:not([data-skin=std]) .bub.many span:nth-child(2) i{background:#fff!important}
-:root[data-skin]:not([data-skin=std]) .bub.many span:nth-child(3) i{background:var(--acc)!important}
-:root[data-skin=hvit]:not([data-skin=std]) .bub.many span:nth-child(2) i{background:var(--acc)!important;color:#fff}
+.bub i{box-shadow:0 0 0 2px rgba(255,255,255,.85)}.bub.many i{color:#fff!important}
 .hline h1::after{content:none!important}
 #fPackL[hidden],#iPackW[hidden],#packF[hidden]{display:none}#lPack .who{color:#fff;background:var(--c)}
 #pickList .plh{margin:12px 0 4px;font-size:13px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
@@ -2221,7 +2218,7 @@ function drawDash(habs,need,shop,invs){
   const t2=gl.length+cs.length,done=hd+cd,p=t2?Math.round(100*done/t2):0;
   const hi=(h<10?'God morgen':h<17?'Hei':h<22?'God kveld':'God natt')+(me?', '+nm(me):'')+'!';
   const txt=!t2?'Legg inn mål og vaskeoppgaver, så fylles ringen.':done===t2?'Alt er gjort i dag. Godt jobbet!':`${done} av ${t2} mål og oppgaver er gjort i dag.`;
-  const HP=['#eaa8de','#ff9b7f','#f5b83d','#5fd3b8','#c98cff'],hc=u=>HP[Math.max(0,us.indexOf(u))%HP.length];
+  const HP=['#eaa8de','#ff9b7f','#f5b83d','#5fd3b8','#c98cff'],hc=u=>col(u);
   const mws=(()=>{const mr=monthRange(0);return score(mr[0],mr[1])})();
   $('#bubs').innerHTML=`<span class="wkl" aria-label="Uke ${isoWeek(wd[0])}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>${isoWeek(wd[0])}</span>`+(us.length>1
     // Mange i husstanden: én kompakt boble med forbokstav og poeng, 🏆 på den som leder
