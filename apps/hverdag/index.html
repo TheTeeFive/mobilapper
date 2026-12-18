@@ -1051,6 +1051,7 @@ body.simple #shopUrg{font-size:14px;padding:8px 12px;background:color-mix(in srg
 #skinList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 #skinList button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:0;padding:10px 4px;background:var(--soft);color:var(--ink)}
 #skinList button i{width:100%;height:46px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:22px}
+#skinList .skauto{grid-column:1/-1;flex-direction:row!important;justify-content:space-between;text-align:left;padding:12px 14px!important}#skinList .skauto span{display:flex;flex-direction:column}#skinList .skauto small{color:var(--mut);font-weight:700}#skinList .skauto em{flex:none;width:46px;height:28px;border-radius:999px;background:var(--line);position:relative}#skinList .skauto em::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}#skinList .skauto[aria-pressed=true]{outline:0}#skinList .skauto[aria-pressed=true] em{background:var(--pri)}#skinList .skauto[aria-pressed=true] em::after{left:21px}
 #skinList .skh{grid-column:1/-1;margin:6px 0 -2px;font-size:13px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 #skinList button[aria-pressed=true]{outline:3px solid var(--pri)}
 /* Hvem handler */
@@ -1126,9 +1127,16 @@ const all=k=>Object.values(items).filter(o=>o.k===k);
 const SKINS=[['std','Plomme','#6d2f66','#c2417a','#ff7a59'],['hvit','Off-white','#efe8df','#e9e0d4','#dccdb9','🌿'],['hav','Hav','#123657','#1f6f96','#35c0b0','🌊'],['skog','Skog','#173322','#2c6644','#8fb339','🌲'],['natt','Natt','#1b1736','#3d2c6b','#7a4fc2','🌙'],
   ['nyttar','Nyttår','#0b1230','#1f2a5c','#5b3f8f','🎆',1],['valentin','Valentin','#7d1638','#d6336c','#ff8fab','💕',1],['paske','Påske','#4f7f22','#8fbf3a','#f2c230','🐣',1],['mai17','17. mai','#00205b','#7a1a45','#c8102e','🇳🇴',1],['sankthans','Sankthans','#2b1b4a','#b8406b','#ff9f43','🔥',1],['halloween','Halloween','#140a1f','#3d1a52','#d9631e','🎃',1],['jul','Jul','#7a1020','#b3202e','#1f6b3a','🎄',1]];
 let skin=load(LS+'.skin','std');
-function applySkin(){const s=SKINS.find(x=>x[0]===skin)||SKINS[0];document.documentElement.dataset.skin=s[0];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=s[2]}
+let skinAuto=load(LS+'.skinauto',true);
+// Høytidstema som slås på av seg selv i perioden rundt høytiden
+function holSkin(){const t=new Date(),y=t.getFullYear(),p=n=>String(n).padStart(2,'0'),md=p(t.getMonth()+1)+'-'+p(t.getDate()),iso=y+'-'+md;
+  const E=new Date(easter(y)+'T12:00'),sh=n=>{const d=new Date(E);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())};
+  if(md>='12-27'||md<='01-02')return 'nyttar';if(md>='12-01')return 'jul';if(md>='02-10'&&md<='02-14')return 'valentin';
+  if(iso>=sh(-7)&&iso<=sh(1))return 'paske';if(md>='05-14'&&md<='05-17')return 'mai17';if(md>='06-21'&&md<='06-23')return 'sankthans';if(md>='10-25'&&md<='10-31')return 'halloween';return ''}
+const curSkin=()=>skinAuto&&holSkin()||skin;
+function applySkin(){const s=SKINS.find(x=>x[0]===curSkin())||SKINS[0];document.documentElement.dataset.skin=s[0];const m=document.querySelector('meta[name=theme-color]');if(m)m.content=s[2]}
 applySkin();
-function openSkin(){$('#meMenu').hidden=true;const sb=([k,n,a,b,c,e])=>`<button type="button" data-a="skinPick" data-v="${k}" aria-pressed="${k===skin}"><i style="background:linear-gradient(135deg,${a},${b} 55%,${c})">${e||''}</i>${n}</button>`;$('#skinList').innerHTML='<p class="skh">Hverdag</p>'+SKINS.filter(x=>!x[6]).map(sb).join('')+'<p class="skh">Høytider</p>'+SKINS.filter(x=>x[6]).map(sb).join('');$('#skinSheet').hidden=false;$('#skinBack').hidden=false}
+function openSkin(){$('#meMenu').hidden=true;const hs=holSkin(),hn=(SKINS.find(x=>x[0]===hs)||[])[1];const sb=([k,n,a,b,c,e])=>`<button type="button" data-a="skinPick" data-v="${k}" aria-pressed="${k===skin}"><i style="background:linear-gradient(135deg,${a},${b} 55%,${c})">${e||''}</i>${n}</button>`;$('#skinList').innerHTML=`<button type="button" class="skauto" data-a="skinAuto" aria-pressed="${skinAuto}"><span><b>Høytidstema av seg selv</b><small>${skinAuto&&hs?'Nå: '+hn:'Jul, påske, 17. mai og de andre høytidene'}</small></span><em></em></button>`+'<p class="skh">Hverdag</p>'+SKINS.filter(x=>!x[6]).map(sb).join('')+'<p class="skh">Høytider</p>'+SKINS.filter(x=>x[6]).map(sb).join('');$('#skinSheet').hidden=false;$('#skinBack').hidden=false}
 function closeSkin(){$('#skinSheet').hidden=true;$('#skinBack').hidden=true}
 
 // ---------- Middagsforslag (Foreslå middag og Fyll uka) ----------
@@ -1289,7 +1297,8 @@ document.addEventListener('submit',e=>{if(e.target.id!=='fWish')return;e.prevent
 // ---------- Hendelser for det nye ----------
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='skinOpen')openSkin();else if(a==='skinClose')closeSkin();
-  else if(a==='skinPick'){skin=b.dataset.v;save(LS+'.skin',skin);applySkin();openSkin()}
+  else if(a==='skinPick'){skin=b.dataset.v;save(LS+'.skin',skin);if(holSkin()&&skin!==holSkin()){skinAuto=false;save(LS+'.skinauto',false)}applySkin();openSkin()}
+  else if(a==='skinAuto'){skinAuto=!skinAuto;save(LS+'.skinauto',skinAuto);applySkin();openSkin()}
   else if(a==='sugMore'){sugSeed=Math.random();drawPick()}
   else if(a==='fillWeek')fillWeek();
   else if(a==='dwEdit'){dwOpen=true;render()}
@@ -1651,7 +1660,7 @@ async function migrate(d,uid){try{
   batching--;render();toast('Det du hadde lagt inn, er flyttet over til den felles appen',null);
 }catch(e){batching=0}}
 let shownDay=day();
-const dayCheck=()=>{if(day()!==shownDay){shownDay=day();if(ready)cleanShop();render()}};
+const dayCheck=()=>{if(day()!==shownDay){shownDay=day();applySkin();if(ready)cleanShop();render()}};
 setInterval(dayCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){dayCheck();render()}});
 function local(){seedRec();status('Lagres på denne enheten');$('#shareHint').textContent='Ukeplanen deles når dere begge er logget inn og har tilgang til appen. Nå lagres den bare på denne enheten.';ready=true;seed();autoMake()}
 if(!window.Husstand)setTimeout(()=>{if(!ready&&!db)local()},12000);
