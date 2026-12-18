@@ -1535,8 +1535,8 @@ window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS
 const WD=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
 const igOpen=new Set(),invOpen=new Set();
 // Typer middager, med gjetting ut fra navn og ingredienser
-const RT=[['fisk','🐟','Fisk'],['kylling','🍗','Kylling'],['kjott','🥩','Kjøtt'],['pasta','🍝','Pasta'],['suppe','🍲','Suppe'],['grill','🔥','Grill'],['taco','🌮','Taco og tex-mex'],['pizza','🍕','Pizza og burger'],['veg','🥗','Vegetar'],['frokost','🥞','Frokost'],['annet','🍽️','Annet']];
-const RTX=[['frokost',/frokost|pannekake|eggerøre|omelett|grøt|müsli|rundstykke|vaffel|smoothie/],['suppe',/suppe|gryte(?!rett)|lapskaus|chili con/],['grill',/grill|spyd|burger på grill/],['taco',/taco|burrito|fajita|quesadilla|nachos|enchilada/],['pizza',/pizza|burger|hamburger/],
+const RT=[['fisk','🐟','Fisk'],['kylling','🍗','Kylling'],['kjott','🥩','Kjøtt'],['pasta','🍝','Pasta'],['suppe','🍲','Suppe'],['gryte','🍲','Gryte'],['grill','🔥','Grill'],['taco','🌮','Taco og tex-mex'],['pizza','🍕','Pizza og burger'],['veg','🥗','Vegetar'],['frokost','🥞','Frokost'],['annet','🍽️','Annet']];
+const RTX=[['frokost',/frokost|pannekake|eggerøre|omelett|grøt|müsli|rundstykke|vaffel|smoothie/],['suppe',/suppe/],['gryte',/gryte|lapskaus|chili con|stuing|curry|tikka|fårikål|bidos|biff stroganoff|stroganoff|gulasj|kjøttgryte/],['grill',/grill|spyd|burger på grill/],['taco',/taco|burrito|fajita|quesadilla|nachos|enchilada/],['pizza',/pizza|burger|hamburger/],
   ['pasta',/pasta|spagett|lasagne|makaroni|tagliatelle|penne|carbonara|bolognese|nudler|lasagneplater/],['fisk',/fisk|laks|torsk|sei|makrell|reke|tunfisk|ørret|sushi|fiskekake|fiskepinne|scampi/],['kylling',/kylling|høne|kalkun/],
   ['kjott',/kjøtt|biff|svin|ribbe|pølse|bacon|karbonade|kotelett|lam|fårikål|entrecote|indrefilet|skinke|kjøttkake|kjøttdeig/],['veg',/vegetar|vegan|grønnsak|linse|kikert|bønne|falafel|tofu|halloumi/]];
 function guessRt(x){const t=key(x.t||''),g=key(x.g||'');for(const[k,r]of RTX)if(r.test(t))return k;if(x.bf)return 'frokost';for(const[k,r]of RTX)if(k!=='frokost'&&r.test(g))return k;return 'annet'}
