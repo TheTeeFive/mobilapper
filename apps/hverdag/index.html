@@ -550,7 +550,7 @@ svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic
 </div>
 </section>
 
-<div class="wrap0" id="matNav" hidden><div class="seg"><button data-tab="middag">Ukemeny</button><button data-tab="oppskr">Middager</button><button data-tab="handel">Handel</button><button data-tab="lager" hidden>Lager</button></div></div>
+<div class="wrap0" id="matNav" hidden><div class="seg"><button data-tab="middag">Ukemeny</button><button data-tab="oppskr">Retter</button><button data-tab="handel">Handel</button><button data-tab="lager" hidden>Lager</button></div></div>
 
 <section id="p-middag" hidden>
 <div class="card">
@@ -566,7 +566,7 @@ svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic
 
 <section id="p-oppskr" hidden>
 <div class="card">
-<div class="head"><h2>Middager</h2><button class="pri" data-a="recNew">+ Ny middag</button></div>
+<div class="head"><h2>Retter</h2><button class="pri" data-a="recNew">+ Ny rett</button></div>
 <input id="recFind" placeholder="Søk etter middag" autocomplete="off" aria-label="Søk etter middag" style="margin-bottom:12px">
 <div id="lRec"></div>
 </div>
@@ -826,7 +826,7 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <button type="button" class="del" data-a="packLDel" id="packLDel" style="width:100%;margin-top:8px">Slett denne lista</button></div>
 <div class="sback" id="skinBack" hidden data-a="skinClose"></div><div class="sheet" id="skinSheet" hidden role="dialog" aria-labelledby="skinHead"><div class="grab"></div><h2><span id="skinHead">Tema</span><button type="button" class="x" data-a="skinClose" aria-label="Lukk">×</button></h2><div id="skinList"></div></div>
 <form class="sheet" id="recSheet" hidden role="dialog" aria-labelledby="recHead"><div class="grab"></div>
-<h2><span id="recHead">Ny middag</span><button type="button" class="x" data-a="recClose" aria-label="Lukk">×</button></h2>
+<h2><span id="recHead">Ny rett</span><button type="button" class="x" data-a="recClose" aria-label="Lukk">×</button></h2>
 <input id="recName" placeholder="Navn, f.eks. taco" autocomplete="off" aria-label="Navn på middagen">
 <label style="display:block;font-size:14px;font-weight:800;color:var(--mut);margin:14px 0 6px">Type</label>
 <div class="seg2 rtsel" id="recType"></div><input type="hidden" id="recRt">
@@ -1988,7 +1988,7 @@ function drawPick(){const gone=pickDay&&allAway(pickDay,AP());
   const pb=x=>`<button data-a="pickRec" data-id="${esc(x.id)}">${esc(x.t)}${cur&&cur.rid===x.id?' ✓':''}</button>`;
   $('#pickList').innerHTML=rl.length||ol.length?rtGroups([...rl,...ol],bf?'frokost':null).map(([[k,i,n],xs])=>`<p class="plh"><span class="ci">${ei(i)}</span>${esc(n)}</p>`+xs.sort(srt).map(pb).join('')).join(''):`<p class="empty">${bf?(f?'Ingen frokost heter det. Trykk «+ Ny frokost».':'Ingen frokoster ennå. Trykk «+ Ny frokost».'):(f?'Ingen middag heter det. Trykk «+ Ny middag».':'Ingen middager ennå. Trykk «+ Ny middag».')}</p>`}
 function openRec(id,forDay){recId=id;recForDay=forDay||null;const x=id&&items[id];
-  $('#recHead').textContent=x?(x.bf?'Endre frokost':'Endre middag'):'Ny middag';$('#recName').value=x?x.t:($('#pickFind').value||'');
+  $('#recHead').textContent=x?(x.bf?'Endre frokost':'Endre rett'):'Ny rett';$('#recName').value=x?x.t:($('#pickFind').value||'');
   setRt(x?rtype(x):(recPre==='bf-'?'frokost':''));
   recRows=x?rowsFrom(x.g):[];while(recRows.length<3)recRows.push({q:'',u:'',t:''});
   $('#recDel').hidden=!x;drawRecRows();closePick();$('#recSheet').hidden=false;$('#recBack').hidden=false}
