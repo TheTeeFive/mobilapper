@@ -2097,7 +2097,7 @@ function bfBlock(d,inv){if(!isWeekend(d))return'';const m=items['bf-'+d],sp=spli
   if(allAway(d,'awaybf-'))return `<div class="bfrow"><span class="bfk">FROKOST</span>${sp}<div class="chosen out"><span class="em">${MI.out}</span><span class="nm2"><b>Ingen spiser frokost hjemme</b></span><button data-a="bfPick" data-d="${d}">Endre</button></div>${quick(d,'bf-')}</div>`;
   if(!m||!m.t)return `<div class="bfrow">${sp?'<span class="bfk">FROKOST</span>'+sp:''}<button class="pick" data-a="bfPick" data-d="${d}">+ Velg frokost${sp?' hjemme':''}</button>${quick(d,'bf-')}</div>`;
   const ig=ings(m),miss=ig.filter(p=>{const h=inv[p.k];return !h||h.q<=0||(p.q>0&&h.u===p.u&&h.q<p.q)}).length;
-  const sub=m.made?'Laget':!ig.length?'Ingen ingredienser':miss?miss+' mangler':'Alt er hjemme';
+  const sub=m.made?'Laget':SIMPLE?'':!ig.length?'Ingen ingredienser':miss?miss+' mangler':'Alt er hjemme';
   return `<div class="bfrow">${sp?'<span class="bfk">FROKOST</span>'+sp:''}<div class="chosen ${m.made?'made':''}"><span class="em">${MI.pot}</span><span class="nm2">${sp?'':'<span class="bfk">FROKOST</span>'}<b>${esc(m.t)}</b><span>${esc(sub)}</span></span><button data-a="bfPick" data-d="${d}">Bytt</button></div>${ig.length?`<div class="st">${m.made?`<button class="on" data-a="unmake" data-p="bf-" data-d="${d}">Laget ✓ · Angre</button>`:`<button data-a="make" data-p="bf-" data-d="${d}">Laget</button>`}</div>`:''}${quick(d,'bf-')}</div>`}
 function setMeal(d,patch,pre='meal-'){const id=pre+d,k=pre==='bf-'?'bf':'meal',old=items[id]||{id,k,d};
   if(old.made)unmake(old);
