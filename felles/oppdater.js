@@ -26,8 +26,16 @@
   stil.textContent = `
     #ny-versjon,#nytt-panel{position:fixed;left:50%;transform:translateX(-50%);z-index:9999;font:15px/1.4 system-ui,-apple-system,sans-serif;
       background:#0f172a;color:#fff;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);width:min(420px,calc(100% - 24px))}
-    #ny-versjon{top:calc(env(safe-area-inset-top) + 10px);padding:12px 14px;display:flex;gap:10px;align-items:center}
-    #ny-versjon span{flex:1}#ny-versjon b{display:block}
+    #ny-versjon{top:calc(env(safe-area-inset-top) + 10px);padding:14px;display:flex;gap:12px;align-items:center;
+      background:#fff;color:#1d1d26;box-shadow:0 0 0 3px var(--pri,#e5383b),0 14px 34px rgba(0,0,0,.4);animation:nyInn .45s cubic-bezier(.3,1.4,.5,1)}
+    #ny-versjon .nv-ik{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--pri,#e5383b);color:#fff;animation:nySnurr 2.4s ease-in-out infinite}
+    #ny-versjon span{flex:1;min-width:0}#ny-versjon b{display:block;font-size:16px}
+    #ny-versjon small{display:block;opacity:.7;font-size:13px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+    #ny-versjon button{min-height:44px;padding:0 16px;font-size:16px;background:var(--pri,#e5383b)!important;color:#fff!important;animation:nyKnapp 1.6s ease-in-out infinite}
+    @keyframes nyKnapp{50%{transform:scale(1.07)}}
+    @keyframes nyInn{from{opacity:0;transform:translate(-50%,-30px)}}
+    @keyframes nySnurr{0%,60%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+    @media (prefers-reduced-motion:reduce){#ny-versjon,#ny-versjon .nv-ik,#ny-versjon button{animation:none}}
     #nytt-panel{top:50%;transform:translate(-50%,-50%);padding:18px;max-height:80vh;overflow:auto}
     #nytt-panel h2{margin:0 0 10px;font-size:19px}#nytt-panel ul{margin:0 0 14px;padding-left:18px}#nytt-panel li{margin:6px 0}
     #nytt-panel small{opacity:.65}
@@ -59,7 +67,7 @@
     const siste = nye[nye.length - 1];
     const b = document.createElement('div');
     b.id = 'ny-versjon'; b.setAttribute('role', 'status');
-    b.innerHTML = `<span><b>Ny versjon er klar</b>${siste ? esc(siste.tekst) : ''}</span><button>Oppdater</button>`;
+    b.innerHTML = `<i class="nv-ik" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></i><span><b>Ny versjon er klar</b><small>${siste ? esc(siste.tekst) : 'Trykk Oppdater for å få det nyeste'}</small></span><button>Oppdater</button>`;
     b.querySelector('button').onclick = () => location.reload();
     document.body.appendChild(b);
   }
