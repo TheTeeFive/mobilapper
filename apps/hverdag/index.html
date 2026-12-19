@@ -402,6 +402,9 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 .edrow .snz{width:100%;min-height:40px;margin-bottom:8px;background:var(--card);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px}
 .edb2{display:flex;gap:8px}.edb2 button{flex:1;min-height:40px}.edb2 .edel{background:transparent;color:#d1343a;border:1.5px solid color-mix(in srgb,#d1343a 40%,transparent)}
 .nyo[hidden],.nyf .nyo[hidden]{display:none!important}
+.wdp{display:flex;gap:6px;flex:1 1 100%;width:100%;justify-content:space-between}.wdp[hidden]{display:none!important}
+.wdb{flex:1 1 0;min-width:0;aspect-ratio:1;max-width:46px;min-height:0;padding:0;border-radius:50%;border:0;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--mut);font-weight:800;font-size:15px;cursor:pointer;transition:background .15s,color .15s}
+.wdb.on{background:var(--pri);color:#fff;box-shadow:none}
 .nytype{display:flex;gap:6px;margin-bottom:10px}.nytype button{flex:1;min-height:38px;border-radius:999px;font-size:14px;font-weight:800;background:var(--soft);color:var(--mut)}.nytype button[aria-pressed=true]{background:var(--pri);color:#fff}
 .nyf{display:flex;flex-wrap:wrap;gap:8px}.nyf>input{flex:1 1 100%}.nyf .nyo{display:flex;flex-wrap:wrap;gap:8px;flex:1 1 100%}.nyf .nyo select{flex:1 1 calc(50% - 4px);width:auto;min-width:0;padding-right:28px;text-overflow:ellipsis}.nyf .nyo select:last-child:nth-child(odd){flex-basis:100%}.nyf .nyo select[hidden],.datep[hidden]{display:none!important}.nyf>button{flex:1 1 100%}
 .nyc .sugtog{margin-top:10px}
@@ -543,9 +546,9 @@ svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic
 <h2>Ny oppgave</h2>
 <div class="nytype" role="radiogroup"><button type="button" data-a="nyType" data-v="todo" aria-pressed="true">Gjøremål</button><button type="button" data-a="nyType" data-v="mal" aria-pressed="false">Mål</button><button type="button" data-a="nyType" data-v="vask" aria-pressed="false">Vask</button></div>
 <form id="fNy" class="nyf"><input id="nyT" placeholder="Hva må gjøres?" autocomplete="off" aria-label="Ny oppgave">
-<div class="nyo" data-t="todo"><select id="tRep" aria-label="Gjentas"></select><select id="tD" aria-label="Hvilken dag" hidden></select><select id="iTodoW" aria-label="Hvem skal gjøre det"></select><select id="tP" aria-label="Poeng"><option value="0">0 p</option><option value="1" selected>1 p</option><option value="2">2 p</option></select><label class="datep" id="todoDL"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><input id="iTodoD" type="date" aria-label="Frist (valgfritt)"></label></div>
+<div class="nyo" data-t="todo"><select id="tRep" aria-label="Gjentas"></select><select id="tD" aria-label="Hvilken dag" hidden></select><div class="wdp" id="tDp" hidden></div><select id="iTodoW" aria-label="Hvem skal gjøre det"></select><select id="tP" aria-label="Poeng"><option value="0">0 p</option><option value="1" selected>1 p</option><option value="2">2 p</option></select><label class="datep" id="todoDL"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><input id="iTodoD" type="date" aria-label="Frist (valgfritt)"></label></div>
 <div class="nyo" data-t="mal" hidden><select id="gPer" aria-label="Hvor ofte"><option value="d">Hver dag</option><option value="w">Per uke</option></select><select id="gN" aria-label="Ganger per uke" hidden><option value="1">1 gang</option><option value="2">2 ganger</option><option value="3" selected>3 ganger</option><option value="4">4 ganger</option><option value="5">5 ganger</option><option value="6">6 ganger</option></select></div>
-<div class="nyo" data-t="vask" hidden><select id="cE" aria-label="Hvilken uke"></select><select id="cD" aria-label="Hvilken dag"></select><select id="cW" aria-label="Hvem"></select></div>
+<div class="nyo" data-t="vask" hidden><select id="cE" aria-label="Hvilken uke"></select><select id="cD" aria-label="Hvilken dag"></select><div class="wdp" id="cDp" hidden></div><select id="cW" aria-label="Hvem"></select></div>
 <button class="pri">Legg til</button></form>
 <button type="button" class="sugtog" data-a="sugTog" data-for="#nySug" aria-expanded="false"><span class="si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="sugbox nysug" id="nySug"><div class="chips nyo" data-t="todo" id="todoSug"></div><div class="chips nyo" data-t="mal" hidden id="habSug"></div><div class="chips nyo" data-t="vask" hidden id="choreSug"></div></div>
 <form id="fTodo" hidden><input id="iTodo"></form><form id="fHab" hidden><input id="iHab"></form><form id="fChore" hidden><input id="cT"></form>
@@ -1307,7 +1310,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='sugTog'){const o=$(b.dataset.for||'#shopSug').classList.toggle('open');b.setAttribute('aria-expanded',o)}
   else if(a==='invOpen'){invOpen.add(b.dataset.id);drawInv()}
   else if(a==='invClose'){invOpen.delete(b.dataset.id);document.activeElement&&document.activeElement.blur();drawInv()}
-  else if(a==='snz'){const id=b.dataset.id,o=items[id];if(!o)return;
+  else if(a==='wdF'){const on=!b.classList.contains('on'),box=b.parentNode;if(!on&&box.querySelectorAll('.wdb.on').length<2)return;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+else if(a==='wdE'){const o=items[b.dataset.id];if(!o)return;const w=+b.dataset.w,cur=o.wds||[];const ws=cur.includes(w)?cur.filter(x=>x!==w):wdsSort([...cur,w]);if(!ws.length)return;put({...o,every:7,wds:ws,wd:ws[0]})}
+else if(a==='snz'){const id=b.dataset.id,o=items[id];if(!o)return;
     if(o.k==='chore'){const d=dueOf(o),nd=addDays(d>day()?d:day(),1);tx('«'+o.t+'» utsatt til '+longDate(nd).toLowerCase(),()=>put({...o,snz:nd}))}
     else{const d=o.due&&o.due>day()?o.due:day(),nd=addDays(d,1);tx('«'+o.t+'» utsatt til '+longDate(nd).toLowerCase(),()=>put({...o,due:nd}))}
     openEd.delete(id);render()}
@@ -2123,7 +2128,7 @@ function shopCard(need,shop){
 let nyT='todo';function nyType(v){nyT=v;document.querySelectorAll('.nytype button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));document.querySelectorAll('.nyo').forEach(o=>o.hidden=o.dataset.t!==v);$('#nyT').placeholder=v==='todo'?'Hva må gjøres?':v==='mal'?'Nytt mål, f.eks. trene':'Ny vaskeoppgave, f.eks. vaske bad'}
 function lagTab(id){nyType(id==='lagMal'?'mal':id==='lagVask'?'vask':'todo')}
 $('#fNy').addEventListener('submit',e=>{e.preventDefault();const v=$('#nyT').value.trim();if(!v){$('#nyT').focus();return}
-  if(nyT==='todo'&&$('#tRep').value){addChore(v,$('#tRep').value,$('#iTodoW').value||'ab',$('#tD').value,{sec:'todo',p:+$('#tP').value});tPT=false;syncTP();$('#nyT').value='';return}const f={todo:['#iTodo','#fTodo'],mal:['#iHab','#fHab'],vask:['#cT','#fChore']}[nyT];$(f[0]).value=v;$(f[1]).requestSubmit();$('#nyT').value='';$('#nyT').focus()});
+  if(nyT==='todo'&&$('#tRep').value){addChore(v,$('#tRep').value,$('#iTodoW').value||'ab',$('#tD').value,{sec:'todo',p:+$('#tP').value,wds:wdpVal('#tDp')});tPT=false;syncTP();$('#nyT').value='';return}const f={todo:['#iTodo','#fTodo'],mal:['#iHab','#fHab'],vask:['#cT','#fChore']}[nyT];$(f[0]).value=v;$(f[1]).requestSubmit();$('#nyT').value='';$('#nyT').focus()});
 let feedAll=false;document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#feed')&&$('#feed').querySelector('.fmore')){feedAll=!feedAll;render()}});
 function closePick(){$('#pickSheet').hidden=true;$('#pickBack').hidden=true;pickDay=null}
 function drawPick(){const gone=pickDay&&allAway(pickDay,AP());
@@ -2153,7 +2158,7 @@ function saveRec(){const t=$('#recName').value.trim();if(!t){$('#recName').focus
 const EV=[[1,'Hver dag'],[2,'Annenhver dag'],[3,'Hver 3. dag'],[7,'Hver uke'],[14,'Hver 2. uke'],[30,'Hver måned']];
 const WDN=['søndag','mandag','tirsdag','onsdag','torsdag','fredag','lørdag'];
 const DN={d:1,d2:2,d3:3};
-const WDO=v=>[['d','Alle dager'],['d2','Hver 2. dag'],['d3','Hver 3. dag'],['','Valgfri dag'],...[1,2,3,4,5,6,0].map(w=>[String(w),cap(WDN[w])])].map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
+const WDO=v=>[['d','Alle dager'],['d2','Hver 2. dag'],['d3','Hver 3. dag'],['','Valgfri dag'],...[1,2,3,4,5,6,0].map(w=>[String(w),cap(WDN[w])]),['m','Flere dager']].map(([k,l])=>`<option value="${k}"${k===v?' selected':''}>${l}</option>`).join('');
 // Ett valg for uke og ett for dag (likt for alle oppgaver)
 const WK=[[7,'Hver uke'],[14,'Hver 2. uke'],[21,'Hver 3. uke'],[28,'Hver 4. uke']];
 const wkOf=e=>Math.min(28,Math.max(7,Math.round(+e/7)*7));
@@ -2164,17 +2169,23 @@ const evVal=c=>c.every;
 function nextWd(b,w){return addDays(b,(w-dObj(b).getDay()+7)%7)}
 const dd=(a,b)=>Math.round((dObj(b)-dObj(a))/864e5);
 function addDays(s,n){const d=dObj(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-const dueOf0=c=>c.wd!=null?nextWd(c.last?addDays(c.last,(c.every||7)-3):day(),c.wd):c.last?addDays(c.last,c.every||7):day();
+const WDL=[1,2,3,4,5,6,0],WDK=['S','M','T','O','T','F','L'];
+const wdsSort=a=>WDL.filter(w=>a.includes(w));
+// Knapper M T O T F L S. sel = valgte ukedager; attr = data-attributter for knappene
+const wdPick=(sel,attr)=>WDL.map(w=>`<button type="button" class="wdb${sel.includes(w)?' on':''}" ${attr} data-w="${w}" aria-pressed="${sel.includes(w)}" aria-label="${cap(WDN[w])}">${WDK[w]}</button>`).join('');
+// Flere dager: neste valgte ukedag etter sist gjort (eller fra i dag)
+function nextOf(c){const st=c.last?addDays(c.last,1):day();for(let i=0;i<7;i++){const d=addDays(st,i);if(c.wds.includes(dObj(d).getDay()))return d}return st}
+const dueOf0=c=>c.wds&&c.wds.length?nextOf(c):c.wd!=null?nextWd(c.last?addDays(c.last,(c.every||7)-3):day(),c.wd):c.last?addDays(c.last,c.every||7):day();
 const dueOf=c=>{const d=dueOf0(c);return c.snz&&c.snz>d?c.snz:d};
 const dueIn=c=>dd(day(),dueOf(c));
 function turn(c){if(c.w!=='rot')return c.w||'ab';const us=users();if(!us.length)return 'ab';const i=us.indexOf(c.lastBy);return us[(i+1)%us.length]}
 const evLabel=n=>n===1?'Alle dager':n===2?'Hver 2. dag':n===3?'Hver 3. dag':(WK.find(e=>e[0]===n)||EV.find(e=>e[0]===n)||[0,'Hver '+n+'. dag'])[1];
 function choreRow(c,full){const n=dueIn(c),done=c.last===day(),id=esc(c.id),t=turn(c);
   const st=done||n===0?'':n<0?'<span class="tg red" title="'+(-n)+' dager over tid">−'+(-n)+' d</span>':'<span class="tg'+(n===1?' soon':'')+'">'+(n===1?'I morgen':'Om '+n+' d')+'</span>';
-  const fq=c.wd!=null&&c.every>3?cap(WDN[c.wd].slice(0,3))+(c.every>7?' · '+(c.every/7)+'. uke':''):evLabel(c.every);
+  const fq=c.wds&&c.wds.length?wdsSort(c.wds).map(w=>cap(WDN[w].slice(0,3))).join(' · '):c.wd!=null&&c.every>3?cap(WDN[c.wd].slice(0,3))+(c.every>7?' · '+(c.every/7)+'. uke':''):evLabel(c.every);
   const who=done||t==='ab'||!t?'':`<span class="tg tw">${c.w==='rot'?'↻ ':''}${whoAv([t])}</span>`;
   const meta=`<span class="tags">${st}<span class="tg">${esc(fq)}</span>${who}${ptsOf(c)?`<span class="tg tp">${ptsOf(c)}p</span>`:''}${!done&&n<=0?`<button type="button" class="tg snzb" data-a="snz" data-id="${id}" aria-label="Utsett til i morgen"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>I morgen</button>`:''}</span>`;
-  const ed=full?edBox(c.id,`<div class="ced"><select data-cid="${id}" data-cf="every" aria-label="Hvilken uke"${c.every<7?' disabled':''}>${WKO(wkOf(c.every))}</select><select data-cid="${id}" data-cf="wd" aria-label="Hvilken dag">${WDO(c.every<4?(c.every===1?'d':'d'+c.every):c.wd!=null?String(c.wd):'')}</select><select data-cid="${id}" data-cf="w" aria-label="Hvem">${choreWho(c.w)}</select><select data-cid="${id}" data-cf="p" aria-label="Poeng">${[...(c.sec==='todo'?[0]:[]),1,2,3,4,5].map(v=>`<option value="${v}"${v===ptsOf(c)?' selected':''}>${v} poeng</option>`).join('')}</select></div>`):'';
+  const ed=full?edBox(c.id,`<div class="ced"><select data-cid="${id}" data-cf="every" aria-label="Hvilken uke"${c.every<7||c.wds?' disabled':''}>${WKO(wkOf(c.every))}</select><select data-cid="${id}" data-cf="wd" aria-label="Hvilken dag">${WDO(c.wds?'m':c.every<4?(c.every===1?'d':'d'+c.every):c.wd!=null?String(c.wd):'')}</select>${c.wds?`<div class="wdp">${wdPick(c.wds,`data-a="wdE" data-id="${id}"`)}</div>`:''}<select data-cid="${id}" data-cf="w" aria-label="Hvem">${choreWho(c.w)}</select><select data-cid="${id}" data-cf="p" aria-label="Poeng">${[...(c.sec==='todo'?[0]:[]),1,2,3,4,5].map(v=>`<option value="${v}"${v===ptsOf(c)?' selected':''}>${v} poeng</option>`).join('')}</select></div>`):'';
   return `<li class="row urow chore ${done?'done':''} ${n<0&&!done?'over':''}"><button class="chk" data-a="choreDone" data-id="${id}" aria-label="Gjort">✓</button><span class="t"><b>${esc(c.t)}</b>${meta}${done&&c.lastBy?`<span class="dline">${whoAv(doers(c))}${alsoBtn(((c.w||'ab')==='ab'||c.w==='rot')&&ptsOf(c)>0,doers(c),c.id)}</span>`:''}</span>${edBtn(c.id)}</li>`+ed}
 function whoAv(ws){return ws.map(u=>`<span class="mav" style="background:${col(u)}" title="${esc(nm(u))}">${esc(nm(u).charAt(0).toUpperCase())}</span>`).join('')}
 const doneDay=t=>t.doneOn||(items[pid('t-'+t.id,t.doneBy)]||{}).d||'';
@@ -2196,21 +2207,25 @@ function drawChores(){
   {const rest=cs.filter(c=>!today.includes(c));$('#choreMore').hidden=!rest.length;$('#choreMore>summary').textContent='Senere ('+rest.length+')';if(!busy($('#lChore')))$('#lChore').innerHTML=rest.map(c=>choreRow(c,true)).join('')}
   const ce=$('#cE'),cev=ce.value||'7';ce.innerHTML=WKO(cev);
   {const tr=$('#tRep'),trv=tr.value;tr.innerHTML='<option value="">Én gang</option>'+WKO(trv||'-1');tr.value=trv;const tdd=$('#tD'),tdv=tdd.value||'';tdd.innerHTML=WDO(tdv);tdd.hidden=!tr.value;$('#todoDL').hidden=!!tr.value;tr.disabled=false;if(tr.value)tr.disabled=false}
-  const cdd=$('#cD'),cdv=cdd.value||'';cdd.innerHTML=WDO(cdv);ce.disabled=!!DN[cdd.value];
+  const cdd=$('#cD'),cdv=cdd.value||'';cdd.innerHTML=WDO(cdv);ce.disabled=!!DN[cdd.value]||cdd.value==='m';
   const cw=$('#cW'),cwv=cw.value||'rot';cw.innerHTML=choreWho(cwv);
   const have=new Set(cs.map(c=>key(c.t)));
   $('#choreSug').innerHTML=SUG.filter(([t])=>!have.has(key(t))).map(([t,e])=>`<button data-a="addChore" data-t="${esc(t)}" data-e="${e}">+ ${esc(t)}</button>`).join('');
 }
 const SUG=[['Støvsuge',7],['Vaske gulv',7],['Vaske bad',7],['Vaske toalett',7],['Tørke av kjøkkenbenk',1],['Tømme søppel',3],['Ta ut av oppvaskmaskinen',1],['Vaske klær',7],['Skifte sengetøy',14],['Tørke støv',14],['Rydde kjøleskapet',14],['Vaske vinduer',28]];
-const addChore=(t,e,w,wd,x)=>{e=DN[wd]||+e||7;if(DN[wd])wd='';put({id:nid(),k:'chore',t,every:e,...(hasWd(e)&&wd!==''&&wd!=null?{wd:+wd}:{}),w:w||'rot',p:2,c:Date.now(),...(x||{})})};
-$('#cD').addEventListener('change',()=>{$('#cE').disabled=!!DN[$('#cD').value]});
-$('#tRep').addEventListener('change',()=>{$('#tD').hidden=!$('#tRep').value;$('#todoDL').hidden=!!$('#tRep').value});
-$('#fChore').addEventListener('submit',e=>{e.preventDefault();const t=$('#cT').value.trim();if(!t){$('#cT').focus();return}addChore(t,$('#cE').value,$('#cW').value,$('#cD').value);$('#cT').value=''});
+const addChore=(t,e,w,wd,x)=>{if(wd==='m'){const ws=(x&&x.wds)||[];x={...x};delete x.wds;if(ws.length>1){e=7;x.wds=wdsSort(ws);wd=x.wds[0]}else wd=ws.length?ws[0]:''}e=DN[wd]||+e||7;if(DN[wd])wd='';put({id:nid(),k:'chore',t,every:e,...(hasWd(e)&&wd!==''&&wd!=null?{wd:+wd}:{}),w:w||'rot',p:2,c:Date.now(),...(x||{})})};
+function syncWdp(sel,box,wk){const m=$(sel).value==='m',b=$(box);if(m&&!b.innerHTML){const t=dObj(day()).getDay();b.innerHTML=wdPick([t],'data-a="wdF"')}b.hidden=!m;if(wk)$(wk).disabled=m||!!DN[$(sel).value]}
+const wdpVal=box=>[...$(box).querySelectorAll('.wdb.on')].map(x=>+x.dataset.w);
+$('#cD').addEventListener('change',()=>syncWdp('#cD','#cDp','#cE'));
+$('#tD').addEventListener('change',()=>syncWdp('#tD','#tDp'));
+$('#tRep').addEventListener('change',()=>{$('#tD').hidden=!$('#tRep').value;$('#tDp').hidden=!$('#tRep').value||$('#tD').value!=='m';$('#todoDL').hidden=!!$('#tRep').value});
+$('#fChore').addEventListener('submit',e=>{e.preventDefault();const t=$('#cT').value.trim();if(!t){$('#cT').focus();return}addChore(t,$('#cE').value,$('#cW').value,$('#cD').value,{wds:wdpVal('#cDp')});$('#cT').value=''});
 document.addEventListener('change',e=>{const el=e.target,id=el.dataset&&el.dataset.eid,o=id&&items[id];if(!o)return;const f=el.dataset.ef,v=el.value;
   if(f==='t'){const t=v.trim();if(t)put({...o,t,...(o.key!=null?{key:key(t)}:{})});return}
   if(f==='due'){const {due,...r}=o;put(v?{...r,due:v}:r);return}
   if(f==='n'||f==='p'){put({...o,[f]:+v});return}put({...o,[f]:v})});
-document.addEventListener('change',e=>{const el=e.target,c=el.dataset&&items[el.dataset.cid];if(!c)return;const f=el.dataset.cf;if(f==='every'||f==='wd'){const row=el.closest('.ced'),e=+row.querySelector('[data-cf=every]').value,dv=row.querySelector('[data-cf=wd]').value,{wd,...r}=c;
+document.addEventListener('change',e=>{const el=e.target,c=el.dataset&&items[el.dataset.cid];if(!c)return;const f=el.dataset.cf;if(f==='every'||f==='wd'){const row=el.closest('.ced'),e=+row.querySelector('[data-cf=every]').value,dv=row.querySelector('[data-cf=wd]').value,{wd,wds,...r}=c;
+    if(dv==='m'){const w0=c.wd!=null?c.wd:dObj(day()).getDay();put({...r,every:7,wd:w0,wds:[w0]});return}
     if(DN[dv]){put({...r,every:DN[dv]});return}put({...r,every:e,...(dv!==''?{wd:+dv}:{})});return}put({...c,[f]:f==='w'?el.value:+el.value})});
 
 
