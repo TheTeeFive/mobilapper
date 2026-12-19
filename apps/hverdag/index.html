@@ -398,6 +398,7 @@ h2.sect{font-size:22px;margin:4px 0 12px}
 .edb{width:38px;height:38px;min-height:38px;padding:0;flex:none;border-radius:50%;background:transparent;color:var(--mut);display:grid;place-items:center}.edb.on{background:var(--soft);color:var(--pri)}.edb svg.ic{width:18px;height:18px}
 .edrow{list-style:none;background:var(--soft);border-radius:16px;padding:10px;margin:2px 0 8px;display:flex;flex-direction:column;gap:8px}
 .edrow>input{min-height:42px}.edf{display:flex;flex-wrap:wrap;gap:6px}.edf select,.edf input{flex:1 1 120px;width:auto;min-height:40px;font-size:16px}.edf .ced{display:flex;flex-wrap:wrap;gap:6px;margin:0;width:100%}.edf .ced select{flex:1 1 calc(50% - 3px);min-width:0;font-size:16px}
+.edrow .snz{width:100%;min-height:40px;margin-bottom:8px;background:var(--card);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;gap:8px}
 .edb2{display:flex;gap:8px}.edb2 button{flex:1;min-height:40px}.edb2 .edel{background:transparent;color:#d1343a;border:1.5px solid color-mix(in srgb,#d1343a 40%,transparent)}
 .nyo[hidden],.nyf .nyo[hidden]{display:none!important}
 .nytype{display:flex;gap:6px;margin-bottom:10px}.nytype button{flex:1;min-height:38px;border-radius:999px;font-size:14px;font-weight:800;background:var(--soft);color:var(--mut)}.nytype button[aria-pressed=true]{background:var(--pri);color:#fff}
@@ -1305,6 +1306,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='sugTog'){const o=$(b.dataset.for||'#shopSug').classList.toggle('open');b.setAttribute('aria-expanded',o)}
   else if(a==='invOpen'){invOpen.add(b.dataset.id);drawInv()}
   else if(a==='invClose'){invOpen.delete(b.dataset.id);document.activeElement&&document.activeElement.blur();drawInv()}
+  else if(a==='snz'){const id=b.dataset.id,o=items[id];if(!o)return;
+    if(o.k==='chore'){const d=dueOf(o),nd=addDays(d>day()?d:day(),1);tx('«'+o.t+'» utsatt til '+longDate(nd).toLowerCase(),()=>put({...o,snz:nd}))}
+    else{const d=o.due&&o.due>day()?o.due:day(),nd=addDays(d,1);tx('«'+o.t+'» utsatt til '+longDate(nd).toLowerCase(),()=>put({...o,due:nd}))}
+    openEd.delete(id);render()}
   else if(a==='edTog'){const id=b.dataset.id;openEd.has(id)?openEd.delete(id):openEd.add(id);render()}
   else if(a==='cedClose'){openEd.delete(b.dataset.id);const d=b.closest('details');if(d)d.open=false;document.activeElement&&document.activeElement.blur();render()}
   else if(a==='igTog'){const d=b.dataset.d;igOpen.has(d)?igOpen.delete(d):igOpen.add(d);render()}
@@ -2158,7 +2163,8 @@ const evVal=c=>c.every;
 function nextWd(b,w){return addDays(b,(w-dObj(b).getDay()+7)%7)}
 const dd=(a,b)=>Math.round((dObj(b)-dObj(a))/864e5);
 function addDays(s,n){const d=dObj(s);d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-const dueOf=c=>c.wd!=null?nextWd(c.last?addDays(c.last,(c.every||7)-3):day(),c.wd):c.last?addDays(c.last,c.every||7):day();
+const dueOf0=c=>c.wd!=null?nextWd(c.last?addDays(c.last,(c.every||7)-3):day(),c.wd):c.last?addDays(c.last,c.every||7):day();
+const dueOf=c=>{const d=dueOf0(c);return c.snz&&c.snz>d?c.snz:d};
 const dueIn=c=>dd(day(),dueOf(c));
 function turn(c){if(c.w!=='rot')return c.w||'ab';const us=users();if(!us.length)return 'ab';const i=us.indexOf(c.lastBy);return us[(i+1)%us.length]}
 const evLabel=n=>n===1?'Alle dager':n===2?'Hver 2. dag':n===3?'Hver 3. dag':(WK.find(e=>e[0]===n)||EV.find(e=>e[0]===n)||[0,'Hver '+n+'. dag'])[1];
@@ -2178,7 +2184,7 @@ function alsoBtn(on,ws,id){const me=meW();if(!on||!me||ws[0]===me)return '';cons
 const openEd=new Set();
 const edBtn=id=>`<button type="button" class="edb${openEd.has(id)?' on':''}" data-a="edTog" data-id="${esc(id)}" aria-label="Endre">${ei('✏️')}</button>`;
 const whoOpts=v=>[['ab',users().length>2?'Alle':'Begge'],...users().map(u=>[u,nm(u)])].map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
-const edBox=(id,inner)=>openEd.has(id)?`<li class="edrow"><input data-eid="${esc(id)}" data-ef="t" value="${esc((items[id]||{}).t||'')}" aria-label="Navn"><div class="edf">${inner}</div><div class="edb2"><button type="button" class="edel" data-a="del" data-id="${esc(id)}">Slett</button><button type="button" class="pri" data-a="edTog" data-id="${esc(id)}">Ferdig</button></div></li>`:'';
+const edBox=(id,inner)=>openEd.has(id)?`<li class="edrow"><input data-eid="${esc(id)}" data-ef="t" value="${esc((items[id]||{}).t||'')}" aria-label="Navn"><div class="edf">${inner}</div>${(o=>o&&((o.k==='chore'&&o.last!==day())||(o.k==='todo'&&!o.done))?`<button type="button" class="snz" data-a="snz" data-id="${esc(id)}">${ei('📅')} Utsett én dag</button>`:'')(items[id])}<div class="edb2"><button type="button" class="edel" data-a="del" data-id="${esc(id)}">Slett</button><button type="button" class="pri" data-a="edTog" data-id="${esc(id)}">Ferdig</button></div></li>`:'';
 const choreWho=v=>[['ab',users().length>2?'Alle':'Begge'],['rot','Bytter på'],...users().map(u=>[u,nm(u)])].map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
 function drawChores(){
   {const old=all('chore').filter(c=>c.every>3&&!WK.some(w=>w[0]===c.every));if(old.length&&ready){batching++;old.forEach(c=>put({...c,every:wkOf(c.every)}));batching--}}
