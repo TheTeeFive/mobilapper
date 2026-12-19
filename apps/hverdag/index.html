@@ -553,7 +553,7 @@ svg.ic{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}.evc .ei svg.ic
 <h2>Ny oppgave</h2>
 <div class="nytype" role="radiogroup"><button type="button" data-a="nyType" data-v="todo" aria-pressed="true">Gjøremål</button><button type="button" data-a="nyType" data-v="mal" aria-pressed="false">Mål</button><button type="button" data-a="nyType" data-v="vask" aria-pressed="false">Vask</button></div>
 <form id="fNy" class="nyf"><input id="nyT" placeholder="Hva må gjøres?" autocomplete="off" aria-label="Ny oppgave">
-<div class="nyo" data-t="todo"><select id="tRep" aria-label="Gjentas"></select><select id="tD" aria-label="Hvilken dag" hidden></select><select id="iTodoW" aria-label="Hvem skal gjøre det"></select><select id="tP" aria-label="Poeng"><option value="0">0 p</option><option value="1" selected>1 p</option><option value="2">2 p</option></select><div class="wdp" id="tDp" hidden></div><label class="datep" id="todoDL"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><input id="iTodoD" type="date" aria-label="Frist (valgfritt)"></label></div>
+<div class="nyo" data-t="todo"><select id="tRep" aria-label="Gjentas"></select><select id="tD" aria-label="Hvilken dag" hidden></select><select id="iTodoW" aria-label="Hvem skal gjøre det"></select><select id="tP" aria-label="Poeng"><option value="0">0 p</option><option value="1" selected>1 p</option><option value="2">2 p</option></select><label class="datep" id="todoDL"><span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><input id="iTodoD" type="date" aria-label="Frist (valgfritt)"></label><div class="wdp" id="tDp" hidden></div></div>
 <div class="nyo" data-t="mal" hidden><select id="gPer" aria-label="Hvor ofte"><option value="d">Hver dag</option><option value="w">Per uke</option></select><select id="gN" aria-label="Ganger per uke" hidden><option value="1">1 gang</option><option value="2">2 ganger</option><option value="3" selected>3 ganger</option><option value="4">4 ganger</option><option value="5">5 ganger</option><option value="6">6 ganger</option></select></div>
 <div class="nyo" data-t="vask" hidden><select id="cE" aria-label="Hvilken uke"></select><select id="cD" aria-label="Hvilken dag" hidden></select><select id="cW" aria-label="Hvem"></select><div class="wdp" id="cDp"></div></div>
 <button class="pri">Legg til</button></form>
@@ -1318,7 +1318,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='sugTog'){const o=$(b.dataset.for||'#shopSug').classList.toggle('open');b.setAttribute('aria-expanded',o)}
   else if(a==='invOpen'){invOpen.add(b.dataset.id);drawInv()}
   else if(a==='invClose'){invOpen.delete(b.dataset.id);document.activeElement&&document.activeElement.blur();drawInv()}
-  else if(a==='wdF'){const on=!b.classList.contains('on'),box=b.parentNode,e=+$(box.id==='tDp'?'#tRep':'#cE').value;if(on&&e>7)box.querySelectorAll('.wdb.on').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed',false)});b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  else if(a==='wdF'){const on=!b.classList.contains('on'),box=b.parentNode;if(on&&wdSingle('#'+box.id))box.querySelectorAll('.wdb.on').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed',false)});b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(box.id==='tDp'&&!$('#tRep').value){$('#iTodoD').value=on?nextWd(day(),+b.dataset.w):'';visFrist()}}
 else if(a==='wdE'){const o=items[b.dataset.id];if(!o)return;const w=+b.dataset.w,cur=wdSel(o),{wd,wds,...r}=o;let ws=cur.includes(w)?cur.filter(x=>x!==w):wdsSort([...cur,w]);if(o.every>7&&!cur.includes(w))ws=[w];put(!ws.length?r:ws.length===1?{...r,wd:ws[0]}:{...r,every:7,wd:ws[0],wds:ws})}
 else if(a==='snz'){const id=b.dataset.id,o=items[id];if(!o)return;
     if(o.k==='chore'){const d=dueOf(o),nd=addDays(d>day()?d:day(),1);tx('«'+o.t+'» utsatt til '+longDate(nd).toLowerCase(),()=>put({...o,snz:nd}))}
@@ -1876,11 +1876,12 @@ function drawInv(){
 }
 
 // ---------- Hendelser ----------
-const addTodo=t=>{put({id:nid(),k:'todo',t,w:$('#iTodoW').value||'ab',p:+$('#tP').value,...($('#iTodoD').value?{due:$('#iTodoD').value}:{}),by:meW()||null,done:false,c:Date.now()});$('#iTodoD').value='';tPT=false;syncTP();visFrist()};
+const addTodo=t=>{put({id:nid(),k:'todo',t,w:$('#iTodoW').value||'ab',p:+$('#tP').value,...($('#iTodoD').value?{due:$('#iTodoD').value}:{}),by:meW()||null,done:false,c:Date.now()});$('#iTodoD').value='';$('#tDp').innerHTML='';syncWdp();tPT=false;syncTP();visFrist()};
 var tPT=false;function syncTP(){if(!tPT){const w=$('#iTodoW').value||'ab';$('#tP').value=w!=='ab'&&w===meW()?'0':'1'}}
 $('#tP').addEventListener('change',()=>{tPT=true});$('#iTodoW').addEventListener('change',syncTP);
 function visFrist(){const v=$('#iTodoD').value,l=$('#todoDL');l.classList.toggle('har',!!v);l.querySelector('span').innerHTML=v?dObj(v).getDate()+'.'+(dObj(v).getMonth()+1):ei('📅')}
-$('#iTodoD').addEventListener('change',visFrist);
+$('#iTodoD').addEventListener('change',()=>{visFrist();if($('#tRep').value)return;const v=$('#iTodoD').value,n=v?dd(day(),v):-1,w=n>=0&&n<7?dObj(v).getDay():-1;
+  $('#tDp').querySelectorAll('.wdb').forEach(x=>{const o=+x.dataset.w===w;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)})});
 const addHab=(t,per,n)=>put({id:nid(),k:'habit',t,per:per||'d',n:per==='w'?(+n||1):1,logs:{},c:Date.now()});
 $('#gPer').addEventListener('change',()=>{$('#gN').hidden=$('#gPer').value!=='w'});
 const addShop=t=>{const have=new Set(all('shop').filter(s=>!s.done).map(s=>key(s.t)));batching++;t.split(',').map(s=>s.trim()).filter(Boolean).forEach((s,i)=>{if(!have.has(key(s))){have.add(key(s));put({id:nid(),k:'shop',t:s,done:false,c:Date.now()+i});brukOrd(s)}});batching--;render()};
@@ -2245,10 +2246,12 @@ function drawChores(){
 const SUG=[['Støvsuge',7],['Vaske gulv',7],['Vaske bad',7],['Vaske toalett',7],['Tørke av kjøkkenbenk',1],['Tømme søppel',3],['Ta ut av oppvaskmaskinen',1],['Vaske klær',7],['Skifte sengetøy',14],['Tørke støv',14],['Rydde kjøleskapet',14],['Vaske vinduer',28]];
 const addChore=(t,e,w,wd,x)=>{let o;if(wd==='m'){const ws=(x&&x.wds)||[];x={...x};delete x.wds;if(ws.length>1){e=7;x.wds=wdsSort(ws);wd=x.wds[0]}else wd=ws.length?ws[0]:''}e=DN[wd]||+e||7;if(DN[wd])wd='';o={id:nid(),k:'chore',t,every:e,...(hasWd(e)&&wd!==''&&wd!=null?{wd:+wd}:{}),w:w||'rot',p:2,c:Date.now(),...(x||{})};put(o);return o};
 // Dagknapper vises når oppgaven gjentas hver uke eller sjeldnere. Ingen valgt = valgfri dag.
-function syncWdp(){[['#cE','#cDp'],['#tRep','#tDp']].forEach(([sel,box])=>{const b=$(box),e=+$(sel).value;if(!b.innerHTML)b.innerHTML=wdPick([],'data-a="wdF"');b.hidden=!(e>=7);if(e>7){const on=[...b.querySelectorAll('.wdb.on')];on.slice(1).forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed',false)})}})}
+// Gjøremål «Én gang» (e=0): én boble = fristen den dagen.
+const wdSingle=box=>{const e=+$(box==='#tDp'?'#tRep':'#cE').value;return e>7||(box==='#tDp'&&!e)};
+function syncWdp(){[['#cE','#cDp'],['#tRep','#tDp']].forEach(([sel,box])=>{const b=$(box),e=+$(sel).value;if(!b.innerHTML)b.innerHTML=wdPick([],'data-a="wdF"');b.hidden=!(e>=7||(box==='#tDp'&&!e));if(wdSingle(box)){const on=[...b.querySelectorAll('.wdb.on')];on.slice(1).forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed',false)})}})}
 const wdpVal=box=>[...$(box).querySelectorAll('.wdb.on')].map(x=>+x.dataset.w);
 $('#cE').addEventListener('change',syncWdp);
-$('#tRep').addEventListener('change',()=>{syncWdp();$('#todoDL').hidden=!!$('#tRep').value});
+$('#tRep').addEventListener('change',()=>{$('#tDp').innerHTML='';$('#iTodoD').value='';visFrist();syncWdp();$('#todoDL').hidden=!!$('#tRep').value});
 $('#fChore').addEventListener('submit',e=>{e.preventDefault();const t=$('#cT').value.trim();if(!t){$('#cT').focus();return}{const e=+$('#cE').value;addChore(t,e,$('#cW').value,e>=7?'m':'',e>=7?{wds:wdpVal('#cDp')}:{})}$('#cT').value='';$('#cDp').innerHTML='';syncWdp()});
 document.addEventListener('change',e=>{const el=e.target,id=el.dataset&&el.dataset.eid,o=id&&items[id];if(!o)return;const f=el.dataset.ef,v=el.value;
   if(f==='t'){const t=v.trim();if(t)put({...o,t,...(o.key!=null?{key:key(t)}:{})});return}
