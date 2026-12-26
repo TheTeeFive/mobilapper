@@ -833,8 +833,13 @@ select.cat{min-height:30px;font-size:13px;padding:0 6px;width:auto;max-width:100
 <div class="sback" id="packBack" hidden data-a="packClose"></div><div class="sheet" id="packSheet" hidden role="dialog" aria-labelledby="packHead"><div class="grab"></div><h2><span id="packHead"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M9 11v5M15 11v5"/></svg> Pakkeliste</span><button type="button" class="x" data-a="packClose" aria-label="Lukk">×</button></h2>
 <div class="seg2" id="packLists"></div>
 <form class="add" id="fPackL" hidden style="margin-top:8px"><input id="iPackL" placeholder="Navn, f.eks. Syden" autocomplete="off" aria-label="Navn på lista"><button class="pri">Lag</button></form>
-<form class="add" id="fPack" style="margin-top:12px"><select id="iPackW" aria-label="Hvem" style="width:auto;flex:none"></select><input id="iPack" placeholder="F.eks. lader" autocomplete="off" aria-label="Ny ting"><button class="pri">Legg til</button></form>
-<div class="seg2" id="packF" style="margin-top:10px"></div><p class="meta" id="packN"></p><ul id="lPack"></ul>
+<form class="add" id="fPack" style="margin-top:12px"><input id="iPack" placeholder="F.eks. lader" autocomplete="off" aria-label="Ny ting" data-sug="pack"><select id="iPackW" aria-label="Hvem" style="width:auto;flex:none"></select><button class="pri">Legg til</button></form>
+<div class="pkbar"><button type="button" class="sugtog" data-a="sugTog" data-for="#packSug" aria-expanded="false"><span class="si"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><span>Forslag</span><svg class="sc" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="seg2 pks" id="packS"></div></div>
+<div class="sugbox pksug" id="packSug"></div>
+<div class="pkprog" id="packN"></div>
+<div class="seg2" id="packF" style="margin-top:10px"></div>
+<div class="chips pkcopy" id="packCopy"></div>
+<ul id="lPack"></ul>
 <button type="button" data-a="packReset" id="packReset" style="width:100%;margin-top:12px">Start på nytt til neste reise</button>
 <button type="button" class="del" data-a="packLDel" id="packLDel" style="width:100%;margin-top:8px">Slett denne lista</button></div>
 <div class="sback" id="skinBack" hidden data-a="skinClose"></div><div class="sheet" id="skinSheet" hidden role="dialog" aria-labelledby="skinHead"><div class="grab"></div><h2><span id="skinHead">Tema</span><button type="button" class="x" data-a="skinClose" aria-label="Lukk">×</button></h2><div id="skinList"></div></div>
@@ -1028,6 +1033,15 @@ body.on-idag .hero{background:linear-gradient(180deg,var(--gm) 0%,var(--g2) 60%,
 .bub i{box-shadow:0 0 0 2px rgba(255,255,255,.85)}.bub.many i{color:#fff!important}
 .hline h1::after{content:none!important}
 #fPackL[hidden],#iPackW[hidden],#packF[hidden]{display:none}#lPack .who{color:#fff;background:var(--c)}
+.pkbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}.pkbar .seg2{margin:0}.pks button{min-height:34px;font-size:13px;padding:0 12px}
+.pksug{margin-top:8px}.pksug .sgl{font-size:13px;font-weight:800;color:var(--mut);margin:10px 0 6px}.pksug .chips{margin:0}
+.pkprog{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:14px;color:var(--mut)}.pkprog:empty{display:none}.pkprog b{color:var(--ink,inherit)}
+.pkcopy{margin:10px 0 0}.pkcopy:empty{display:none}
+#lPack{margin-top:6px}#lPack .pkh{display:flex;align-items:center;gap:8px;list-style:none;margin:14px 2px 6px;font-weight:800;font-size:14px;color:var(--pri)}
+#lPack .pkh .ic{width:18px;height:18px}#lPack .pkh small{margin-left:auto;font-weight:700;color:var(--mut)}#lPack .pkh.ok small{color:#3aa86b}
+#lPack .pkr{margin-bottom:6px}.pkus{display:flex;gap:4px;flex:none;margin-left:6px}
+.pku{width:30px;height:30px;min-height:0;padding:0;border-radius:50%;border:0;font-size:13px;font-weight:800;background:var(--card);color:var(--c);box-shadow:inset 0 0 0 2px var(--c);cursor:pointer}
+.pku.on{background:var(--c);color:#fff;box-shadow:none}.pkg .ic{width:14px;height:14px}.pkby{display:inline-flex}
 #pickList .plh{margin:12px 0 4px;font-size:13px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 #sugBox{position:fixed;z-index:80;display:flex;flex-wrap:wrap;gap:6px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}#sugBox[hidden]{display:none}#sugBox button{min-height:38px;padding:0 12px;background:var(--soft);color:var(--ink);font-weight:700}
 .mday2 .igx{display:flex;flex-wrap:wrap;gap:6px}
@@ -1221,14 +1235,59 @@ function packLists(){const raw=all('packl'),ls=raw.filter(l=>!l.gone).sort((a,b)
 const packName=id=>(packLists().find(l=>l.id===id)||{}).t||'';
 const packs=(l=curPack)=>all('pack').filter(x=>(x.l||PSTD)===l).sort((a,b)=>(a.c||0)-(b.c||0));
 function packBtnTxt(){const v=$('#ePL').value;$('#ePack').innerHTML=[['','Ingen'],...packLists().map(l=>[l.id,l.t])].map(([k,n])=>`<button type="button" data-a="ePL" data-v="${esc(k)}" aria-pressed="${k===v}">${esc(n)}</button>`).join('')}
+// Grupper for pakkelista. Gruppen gjettes fra navnet, og kan endres med blyanten.
+const PG=[['klaer','Klær','<path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a4 4 0 0 1-8 0z"/>'],
+  ['toalett','Toalettsaker','<path d="M10 2h4v3h-4zM9 5h6l1 4v11a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V9z"/>'],
+  ['elektro','Elektronikk','<path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0zM12 17v5"/>'],
+  ['dok','Dokumenter og kort','<rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 17h6"/>'],
+  ['medisin','Medisin','<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m9.5 9.5 5 5"/>'],
+  ['mat','Mat og drikke','<path d="M5 8h12v6a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5zM17 10h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2"/>'],
+  ['annet','Annet','<rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/>']];
+const PGI=k=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${(PG.find(g=>g[0]===k)||PG[6])[2]}</svg>`;
+const PKW={klaer:/genser|bukse|jakke|sokk|truse|boxer|undertøy|\bbh\b|skjorte|kjole|shorts|bade(tøy|drakt|bukse)|bikini|\bsko\b|sandal|joggesko|tøfler|lue|votter|hansker|skjerf|pysj|tights|belte|caps|regntøy|klær|dress|slips|kåpe|cardigan|hettegenser|ullundertøy|strømpe|skjørt|topp/,
+  toalett:/tann|sjampo|balsam|såpe|deo|barber|sminke|hårbørste|\bkam\b|krem|solkrem|aftersun|parfyme|linse|toalett|neglesaks|q-tips|bind|tampong|hårstrikk|håndkle|vaskeklut|maskara|leppepomade|rakehøvel|hårføner|glattetang|krølltang/,
+  elektro:/lader|kabel|mobil|telefon|\bpc\b|laptop|nettbrett|ipad|hodetelefon|øretelefon|powerbank|adapter|kamera|klokke|kindle|airpods|høyttaler|øreplugger|spillkonsoll|switch|batteri/,
+  dok:/\bpass\b|billett|førerkort|lappen|\bid\b|visa|forsikring|bankkort|kredittkort|penger|kontant|nøkkel|nøkler|lommebok|boarding|bekreftelse|valuta|reisedokument|vaksinekort|helsetrygdkort|kort$/,
+  medisin:/medisin|pille|paracet|ibux|plaster|allergi|resept|vitamin|reisesyke|mygg|førstehjelp|termometer|smertestill|nesespray|øyedråper|zyrtec|antibac|munnbind/,
+  mat:/snacks|niste|vann|kaffe|\bte\b|sjokolade|godteri|matpakke|frukt|termos|drikke|kjeks|nøtter|tyggis|tyggegummi/};
+const pGuess=t=>{const k=key(t);for(const g in PKW)if(PKW[g].test(k))return g;return 'annet'};
+const pGrp=x=>x.g||pGuess(x.t);
+const PSUG={klaer:'Undertøy,Sokker,T-skjorter,Bukse,Genser,Jakke,Pysj,Badetøy,Sko',toalett:'Tannbørste,Tannkrem,Sjampo,Deodorant,Solkrem,Hårbørste,Sminke,Barberhøvel',elektro:'Mobillader,Hodetelefoner,Powerbank,Adapter,PC og lader',dok:'Pass,Bankkort,Billetter,Førerkort,Nøkler,Reiseforsikring',medisin:'Medisiner,Plaster,Paracet,Myggspray',mat:'Vannflaske,Snacks,Niste',annet:'Solbriller,Bok,Paraply,Nakkepute,Øreplugger'};
+const PORD=Object.values(PSUG).join(',').split(',');
+// «Hver sin» (w='alle'): hver person krysser av for seg (okBy). Ellers holder ett kryss (ok).
+const pOkFor=(x,u)=>x.w==='alle'?(x.okBy||[]).includes(u):!!x.ok;
+const pOk=x=>x.w==='alle'?users().every(u=>(x.okBy||[]).includes(u))&&users().length>0:!!x.ok;
+let packS=load(LS+'.packs','g');
+function packRow(x,us,many){const id=esc(x.id),me=meW(),who=packF||me;
+  const mine=x.w==='alle'?(who?pOkFor(x,who):pOk(x)):!!x.ok,all2=pOk(x);
+  const avs=many&&x.w==='alle'&&!packF?`<span class="pkus">${us.map(u=>{const o=(x.okBy||[]).includes(u);return `<button type="button" class="pku${o?' on':''}" data-a="packU" data-id="${id}" data-u="${esc(u)}" style="--c:${col(u)}" aria-pressed="${o}" aria-label="${esc(nm(u))} ${o?'har pakket':'har ikke pakket'}">${esc(nm(u).charAt(0).toUpperCase())}</button>`}).join('')}</span>`:'';
+  const tag=many&&x.w&&x.w!=='ab'&&x.w!=='alle'&&!packF?whoAv([x.w]):many&&x.w==='ab'&&!packF?'<span class="tg">Felles</span>':'';
+  const by=x.ok&&x.by&&many&&x.w!=='alle'?`<span class="pkby">${whoAv([x.by])}</span>`:'';
+  return `<li class="row urow pkr${mine?' done':''}${all2?' all':''}"><button class="chk" data-a="packChk" data-id="${id}" aria-label="Pakket">✓</button><span class="t"><b>${esc(x.t)}</b>${tag||by||packS==='az'?`<span class="tags">${packS==='az'?`<span class="tg pkg">${PGI(pGrp(x))}</span>`:''}${tag}${by}</span>`:''}</span>${avs}${edBtn(x.id)}</li>`+
+    edBox(x.id,`<select data-eid="${id}" data-ef="g" aria-label="Gruppe">${PG.map(([k,l])=>`<option value="${k}"${k===pGrp(x)?' selected':''}>${l}</option>`).join('')}</select>${many?`<select data-eid="${id}" data-ef="w" aria-label="Hvem">${packWho(x.w||'ab')}</select>`:''}`)}
+const packWho=v=>[['alle','Hver sin'],['ab','Felles'],...users().map(u=>[u,nm(u)])].map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
 function drawPack(){const ls=packLists();if(!ls.some(l=>l.id===curPack))curPack=ls[0].id;
   $('#packLists').innerHTML=ls.map(l=>`<button type="button" data-a="packL" data-v="${esc(l.id)}" aria-pressed="${l.id===curPack}">${esc(l.t)}</button>`).join('')+`<button type="button" data-a="packNew">+ Ny liste</button>`;
   const us=users(),many=us.length>1;if(packF&&!us.includes(packF))packF='';
-  const ws=$('#iPackW'),wv=ws.value||(packF||'ab');ws.hidden=!many;ws.innerHTML=['ab',...us].map(u=>`<option value="${esc(u)}"${u===wv?' selected':''}>${u==='ab'?'Felles':esc(nm(u))}</option>`).join('');
+  const ws=$('#iPackW'),wv=ws.value||(packF||'alle');ws.hidden=!many;ws.innerHTML=packWho(wv);
   $('#packF').hidden=!many;$('#packF').innerHTML=['',...us].map(u=>`<button type="button" data-a="packF" data-v="${esc(u)}" aria-pressed="${u===packF}">${u?esc(nm(u)):'Alle'}</button>`).join('');
-  const ps=packs().filter(x=>!packF||!x.w||x.w==='ab'||x.w===packF),n=ps.filter(x=>x.ok).length;
-  $('#packN').textContent=ps.length?n+' av '+ps.length+' pakket':'';$('#packReset').hidden=!n;$('#packLDel').hidden=ls.length<2;
-  $('#lPack').innerHTML=ps.length?ps.map(x=>`<li class="row${x.ok?' done':''}"><button class="chk" data-a="packChk" data-id="${esc(x.id)}" aria-label="Pakket">✓</button><span class="t">${esc(x.t)}</span>${many&&x.w&&x.w!=='ab'&&!packF?`<span class="who" style="--c:${col(x.w)}">${esc(nm(x.w))}</span>`:''}<button class="x" data-a="packDel" data-id="${esc(x.id)}" aria-label="Slett">×</button></li>`).join(''):'<li class="empty">Legg til det du pleier å ta med.</li>'}
+  $('#packS').innerHTML=[['g','Grupper'],['az','A–Å']].map(([k,l])=>`<button type="button" data-a="packS" data-v="${k}" aria-pressed="${k===packS}">${l}</button>`).join('');
+  const all0=packs(),ps=all0.filter(x=>!packF||!x.w||x.w==='ab'||x.w==='alle'||x.w===packF);
+  const okF=x=>packF?pOkFor(x,packF):pOk(x),n=ps.filter(okF).length,pc=ps.length?Math.round(100*n/ps.length):0;
+  $('#packN').innerHTML=ps.length?`<span><b>${n} av ${ps.length}</b> pakket${n===ps.length?' – alt klart!':''}</span><span class="pb"><i style="width:${pc}%"></i></span>`:'';
+  $('#packReset').hidden=!all0.some(x=>x.ok||(x.okBy||[]).length);$('#packLDel').hidden=ls.length<2;
+  // Tom liste: kopier fra en annen liste
+  const others=ls.filter(l=>l.id!==curPack&&packs(l.id).length);
+  $('#packCopy').innerHTML=!all0.length&&others.length?others.map(l=>`<button type="button" data-a="packCopy" data-v="${esc(l.id)}">Kopier fra «${esc(l.t)}»</button>`).join(''):'';
+  const have=new Set(all0.map(x=>key(x.t)));
+  $('#packSug').innerHTML=PG.map(([k,l])=>{const b=PSUG[k].split(',').filter(t=>!have.has(key(t)));return b.length?`<p class="sgl">${l}</p><div class="chips">${b.map(t=>`<button type="button" data-a="packAdd" data-t="${esc(t)}">+ ${esc(t)}</button>`).join('')}</div>`:''}).join('');
+  const az=(a,b)=>a.t.localeCompare(b.t,'no'),srt=(a,b)=>okF(a)-okF(b)||az(a,b);
+  let h='';
+  if(!ps.length)h='<li class="empty">Legg til det du pleier å ta med, eller trykk Forslag.</li>';
+  else if(packS==='az')h=[...ps].sort(srt).map(x=>packRow(x,us,many)).join('');
+  else PG.forEach(([k,l])=>{const g=ps.filter(x=>pGrp(x)===k).sort(srt);if(!g.length)return;const gn=g.filter(okF).length;
+    h+=`<li class="pkh${gn===g.length?' ok':''}">${PGI(k)}<span>${l}</span><small>${gn}/${g.length}</small></li>`+g.map(x=>packRow(x,us,many)).join('')});
+  if(!busy($('#lPack')))$('#lPack').innerHTML=h}
 function setPack(id){curPack=id;save(LS+'.pack',id);drawPack()}
 function openPack(id){$('#meMenu').hidden=true;$('#fPackL').hidden=true;if(id&&packLists().some(l=>l.id===id))curPack=id;drawPack();
   $('#packSheet').hidden=false;$('#packBack').hidden=false}
@@ -1238,9 +1297,11 @@ $('#fPackL').addEventListener('submit',e=>{e.preventDefault();const t=$('#iPackL
   const id='packl-'+nid();put({id,k:'packl',t,c:Date.now()});$('#iPackL').value='';$('#fPackL').hidden=true;setPack(id)});
 // Kommende reise på I dag (innen 3 dager)
 function tripSoon(){const t=day(),lim=addDays(t,3);return Object.values(plan).filter(e=>e.cat==='reise'&&!e.rep&&e.d<=lim&&(e.til||e.d)>=t).sort((a,b)=>a.d.localeCompare(b.d))[0]}
-function tripCard(){const e=tripSoon();if(!e||!e.pl)return'';const n=dd(day(),e.d),pl=e.pl,ps=packs(pl),ok=ps.filter(x=>x.ok).length;
+function tripCard(){const e=tripSoon();if(!e||!e.pl)return'';const n=dd(day(),e.d),pl=e.pl,ps=packs(pl),ok=ps.filter(pOk).length;
   return `<button class="glass soonx" data-a="packOpen" data-v="${esc(pl)}"><span class="lbl"><span>${ei('🧳')} ${esc(e.t)} ${n<=0?'nå':n===1?'i morgen':'om '+n+' d'}</span><span>›</span></span><span class="sx"><span>${ps.length?ok+' av '+ps.length+' pakket':'Lag pakkeliste'}</span></span></button>`}
-$('#fPack').addEventListener('submit',e=>{e.preventDefault();const t=$('#iPack').value.trim();if(!t)return;put({id:nid(),k:'pack',l:curPack,w:$('#iPackW').value||'ab',t,ok:false,c:Date.now()});$('#iPack').value='';drawPack()});
+function addPack(t){t=cap(t.trim());if(!t)return;if(packs().some(x=>key(x.t)===key(t))){toast('«'+t+'» er allerede på lista',null);return}
+  put({id:nid(),k:'pack',l:curPack,w:$('#iPackW').value||(users().length>1?'alle':'ab'),t,g:pGuess(t),ok:false,c:Date.now()})}
+$('#fPack').addEventListener('submit',e=>{e.preventDefault();addPack($('#iPack').value);$('#iPack').value='';drawPack()});
 
 // ---------- Forslag mens man skriver (i stedet for hele lista) ----------
 const ORD=('Melk,Lettmelk,Helmelk,Havremelk,Fløte,Matfløte,Kremfløte,Rømme,Lettrømme,Crème fraîche,Yoghurt,Skyr,Kesam,Cottage cheese,Smør,Margarin,Bremykt,Ost,Norvegia,Jarlsberg,Brunost,Revet ost,Mozzarella,Parmesan,Fetaost,Kremost,Philadelphia,Egg,'+
@@ -1260,8 +1321,8 @@ function learnDate(t){const k=key(t);if(!k)return;const o=items['dord-'+k];put({
   const hide=()=>{box.hidden=true;cur=null};
   function show(el){const q=key(el.value||'');if(!q){hide();return}
     const md=el.dataset.sug,dt=md==='date',kk=dt?'dord':'ord',cnt={},seen=new Map();
-    if(md==='ev')Object.values(plan).forEach(e=>{const k=key(e.t||'');if(k)cnt[k]=(cnt[k]||0)+1});else all(kk).forEach(o=>{cnt[key(o.t)]=o.n||0});
-    (md==='ev'?[...Object.values(plan).map(e=>e.t||''),...EVORD]:dt?[...all('dord').map(o=>o.t),...all('wish').filter(w=>w.v==='eget').map(w=>w.t||''),...DORD]:[...all('ord').map(o=>o.t),...[...$('#known').options].map(o=>o.value),...ORD]).forEach(t=>{const k=key(t);if(k&&!seen.has(k))seen.set(k,cap(t))});
+    if(md==='pack')all('pack').forEach(o=>{const k=key(o.t);if(k)cnt[k]=(cnt[k]||0)+1});else if(md==='ev')Object.values(plan).forEach(e=>{const k=key(e.t||'');if(k)cnt[k]=(cnt[k]||0)+1});else all(kk).forEach(o=>{cnt[key(o.t)]=o.n||0});
+    (md==='pack'?[...all('pack').map(o=>o.t),...PORD]:md==='ev'?[...Object.values(plan).map(e=>e.t||''),...EVORD]:dt?[...all('dord').map(o=>o.t),...all('wish').filter(w=>w.v==='eget').map(w=>w.t||''),...DORD]:[...all('ord').map(o=>o.t),...[...$('#known').options].map(o=>o.value),...ORD]).forEach(t=>{const k=key(t);if(k&&!seen.has(k))seen.set(k,cap(t))});
     const k2=[...seen].map(([k,t])=>[t,k]),by=(a,b)=>(cnt[b[1]]||0)-(cnt[a[1]]||0)||a[1].localeCompare(b[1],'no');
     const m=[...k2.filter(([t,k])=>k.startsWith(q)&&k!==q).sort(by),...k2.filter(([t,k])=>!k.startsWith(q)&&k.includes(q)).sort(by),...k2.filter(([t,k])=>!k.includes(q)&&k.split(' ').some(w=>w.startsWith(q))).sort(by)].slice(0,6);
     if(!m.length){hide();return}cur=el;
@@ -1273,6 +1334,7 @@ function learnDate(t){const k=key(t);if(!k)return;const o=items['dord-'+k];put({
   window.addEventListener('scroll',()=>{if(cur)hide()},true);
   box.addEventListener('pointerdown',e=>e.preventDefault());
   box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!cur)return;const el=cur;
+    if(el.id==='iPack'){addPack(b.dataset.v);el.value='';hide();drawPack();return}
     if(el.id==='iShop'){addShop(b.dataset.v);toast('«'+b.dataset.v+'» lagt på lista',null);el.value='';hide();el.focus();return}
     el.value=b.dataset.v;hide();
     el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));hide();el.focus()})}
@@ -1324,7 +1386,7 @@ else if(a==='snz'){const id=b.dataset.id,o=items[id];if(!o)return;
     if(o.k==='chore'){const d=dueOf(o),nd=addDays(d>day()?d:day(),1);tx('«'+o.t+'» utsatt til '+longDate(nd).toLowerCase(),()=>put({...o,snz:nd}))}
     else{const d=o.due&&o.due>day()?o.due:day(),nd=addDays(d,1);tx('«'+o.t+'» utsatt til '+longDate(nd).toLowerCase(),()=>put({...o,due:nd}))}
     openEd.delete(id);render()}
-  else if(a==='edTog'){const id=b.dataset.id;openEd.has(id)?openEd.delete(id):openEd.add(id);render()}
+  else if(a==='edTog'){const id=b.dataset.id,ae=document.activeElement;if(ae&&ae.closest&&ae.closest('.edrow'))ae.blur();openEd.has(id)?openEd.delete(id):openEd.add(id);render()}
   else if(a==='cedClose'){openEd.delete(b.dataset.id);const d=b.closest('details');if(d)d.open=false;document.activeElement&&document.activeElement.blur();render()}
   else if(a==='igTog'){const d=b.dataset.d;igOpen.has(d)?igOpen.delete(d):igOpen.add(d);render()}
   else if(a==='eTil'){const v=$('#eTil').value||$('#eD').value;setTil(addDays(v,+b.dataset.n))}
@@ -1334,9 +1396,16 @@ else if(a==='snz'){const id=b.dataset.id,o=items[id];if(!o)return;
   else if(a==='packF'){packF=b.dataset.v;save(LS+'.packf',packF);$('#iPackW').value=packF||'ab';drawPack()}
   else if(a==='packNew'){$('#fPackL').hidden=false;$('#iPackL').focus()}
   else if(a==='packLDel'){const l=curPack,nm2=packName(l);tx('«'+nm2+'» er slettet',()=>{packs(l).forEach(x=>del(x.id));if(items[l])del(l);else put({id:PSTD,k:'packl',t:'Min liste',c:0,gone:1})});curPack=packLists()[0]?.id||PSTD;drawPack()}else if(a==='packClose')closePack();
-  else if(a==='packChk'&&items[b.dataset.id]){const x=items[b.dataset.id];put({...x,ok:!x.ok});drawPack()}
+  else if(a==='packChk'&&items[b.dataset.id]){const x=items[b.dataset.id],me=meW(),who=packF||me;
+    if(x.w==='alle'&&who){const s2=new Set(x.okBy||[]);s2.has(who)?s2.delete(who):s2.add(who);put({...x,okBy:[...s2]})}
+    else if(x.w==='alle'){const on=!pOk(x);put({...x,okBy:on?users():[]})}
+    else put({...x,ok:!x.ok,by:!x.ok?me||null:null});drawPack()}
+  else if(a==='packU'&&items[b.dataset.id]){const x=items[b.dataset.id],u=b.dataset.u,s2=new Set(x.okBy||[]);s2.has(u)?s2.delete(u):s2.add(u);put({...x,okBy:[...s2]});drawPack()}
+  else if(a==='packS'){packS=b.dataset.v;save(LS+'.packs',packS);drawPack()}
+  else if(a==='packAdd'){addPack(b.dataset.t);drawPack()}
+  else if(a==='packCopy'){const src=packs(b.dataset.v);batching++;src.forEach((x,i)=>put({id:nid(),k:'pack',l:curPack,w:x.w,t:x.t,g:pGrp(x),ok:false,c:Date.now()+i}));batching--;render();toast(src.length+' ting kopiert',null)}
   else if(a==='packDel'&&items[b.dataset.id]){const x=items[b.dataset.id];del(x.id);drawPack();toast('«'+x.t+'» fjernet',[[x.id,x]])}
-  else if(a==='packReset')tx('Alt er tatt av igjen',()=>packs(curPack).forEach(x=>{if(x.ok)put({...x,ok:false})}));
+  else if(a==='packReset')tx('Alt er tatt av igjen',()=>packs(curPack).forEach(x=>{if(x.ok||(x.okBy||[]).length)put({...x,ok:false,okBy:[],by:null})}));
   else if(a==='runStart'){const me=meW();if(me)put({id:'run-shop',k:'run',who:me,at:Date.now()})}
   else if(a==='runStop')del('run-shop');
   else if(a==='noteF'){noteF=b.dataset.v;save(LS+'.notef',noteF);if(noteF)$('#iNoteK').value=noteF;drawNotes()}
@@ -2225,6 +2294,8 @@ const tRef=o=>isMeal(o)?(o.k==='bf'?'b-':'m-')+o.d:o.k==='chore'?'c-'+o.id+'-'+d
 function doers(o){if(isMeal(o))return o.madeBy?[o.madeBy,...(o.also||[]).filter(u=>u!==o.madeBy)]:[];const by=o.k==='chore'?o.lastBy:o.doneBy,r=tRef(o);return by?[by,...users().filter(u=>u!==by&&items[pid(r,u)])]:[]}
 function alsoBtn(on,ws,id){const me=meW();if(!on||!me||ws[0]===me)return '';const w=ws.includes(me);return `<button class="also${w?' on':''}" data-a="alsoMe" data-id="${esc(id)}" aria-pressed="${w}">${w?'✓ Var med':'+ Var med'}</button>`}
 const openEd=new Set();
+// Knapper i endringsboksen: hold fokus i feltet til klikket er ferdig, ellers kan lista tegnes på nytt midt i trykket.
+document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.edrow button');if(b&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.edrow'))e.preventDefault()});
 const edBtn=id=>`<button type="button" class="edb${openEd.has(id)?' on':''}" data-a="edTog" data-id="${esc(id)}" aria-label="Endre">${ei('✏️')}</button>`;
 const whoOpts=v=>[['ab',users().length>2?'Alle':'Begge'],...users().map(u=>[u,nm(u)])].map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
 const edBox=(id,inner)=>openEd.has(id)?`<li class="edrow"><input data-eid="${esc(id)}" data-ef="t" value="${esc((items[id]||{}).t||'')}" aria-label="Navn"><div class="edf">${inner}</div><div class="edb2"><button type="button" class="edel" data-a="del" data-id="${esc(id)}">Slett</button><button type="button" class="pri" data-a="edTog" data-id="${esc(id)}">Ferdig</button></div></li>`:'';
