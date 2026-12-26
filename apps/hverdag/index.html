@@ -1262,7 +1262,7 @@ function packRow(x,us,many){const id=esc(x.id),me=meW(),who=packF||me;
   const mine=x.w==='alle'?(who?pOkFor(x,who):pOk(x)):!!x.ok,all2=pOk(x);
   const avs=many&&x.w==='alle'&&!packF?`<span class="pkus">${us.map(u=>{const o=(x.okBy||[]).includes(u);return `<button type="button" class="pku${o?' on':''}" data-a="packU" data-id="${id}" data-u="${esc(u)}" style="--c:${col(u)}" aria-pressed="${o}" aria-label="${esc(nm(u))} ${o?'har pakket':'har ikke pakket'}">${esc(nm(u).charAt(0).toUpperCase())}</button>`}).join('')}</span>`:'';
   const tag=many&&x.w&&x.w!=='ab'&&x.w!=='alle'&&!packF?whoAv([x.w]):many&&x.w==='ab'&&!packF?'<span class="tg">Felles</span>':'';
-  const by=x.ok&&x.by&&many&&x.w!=='alle'?`<span class="pkby">${whoAv([x.by])}</span>`:'';
+  const by=x.ok&&x.by&&many&&(x.w||'ab')==='ab'?`<span class="pkby">${whoAv([x.by])}</span>`:'';
   return `<li class="row urow pkr${mine?' done':''}${all2?' all':''}"><button class="chk" data-a="packChk" data-id="${id}" aria-label="Pakket">✓</button><span class="t"><b>${esc(x.t)}</b>${tag||by||packS==='az'?`<span class="tags">${packS==='az'?`<span class="tg pkg">${PGI(pGrp(x))}</span>`:''}${tag}${by}</span>`:''}</span>${avs}${edBtn(x.id)}</li>`+
     edBox(x.id,`<select data-eid="${id}" data-ef="g" aria-label="Gruppe">${PG.map(([k,l])=>`<option value="${k}"${k===pGrp(x)?' selected':''}>${l}</option>`).join('')}</select>${many?`<select data-eid="${id}" data-ef="w" aria-label="Hvem">${packWho(x.w||'ab')}</select>`:''}`)}
 const packWho=v=>[['alle','Hver sin'],['ab','Felles'],...users().map(u=>[u,nm(u)])].map(([k,l])=>`<option value="${esc(k)}"${k===v?' selected':''}>${esc(l)}</option>`).join('');
