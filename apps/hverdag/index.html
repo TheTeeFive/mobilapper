@@ -1685,6 +1685,10 @@ function make(m,manual){
   const w=meW();put({...m,made:true,used,madeBy:w||null});if(manual&&w)mealPts(m,[w]);
 }
 // Engangs: regn om middagspoeng etter ny regel (bare middager som ga poeng)
+// Pakkeliste: ting fra før nyordningen var «Felles» (ett kryss for begge). Gjør dem om til «Hver sin», så hver krysser av selv.
+function fixPackAlle(){if(items['fix-packalle-1']||users().length<2)return;batching++;try{
+  all('pack').filter(x=>(x.w||'ab')==='ab').forEach(x=>{const {ok,by,...r}=x;put({...r,w:'alle',okBy:ok&&by?[by]:[]})});
+  put({id:'fix-packalle-1',k:'fix',c:Date.now()})}finally{batching--}render()}
 function fixWkGoal(){if(items['fix-wkgoal-1']||!users().length)return;batching++;try{
   all('habit').filter(h=>h.per==='w').forEach(h=>{const pre='pt-h-'+h.id+'-';Object.values(items).filter(x=>x.k==='pt'&&x.id.startsWith(pre)).forEach(x=>del(x.id))});
   put({id:'fix-wkgoal-1',k:'fix',c:Date.now()})}finally{batching--}render()}
@@ -1735,7 +1739,7 @@ function autoMake(){
       if(!cached&&pending.size){for(const p of pending){(items[p]?d.doc(base+p).set(items[p]):d.doc(base+p).delete()).catch(()=>{})}pending.clear()}
       db=d;items=n;cache();render();
       status(cached?'Synker…':'Delt og synkronisert');
-      if(!cached){const was=ready;ready=true;if(!was&&HS())render();seed();seedRec();autoMake();fixMealPts();fixDupTodo();fixWkGoal();cleanShop();if(!migrated){migrated=true;migrate(d,uid)}}
+      if(!cached){const was=ready;ready=true;if(!was&&HS())render();seed();seedRec();autoMake();fixMealPts();fixDupTodo();fixWkGoal();fixPackAlle();cleanShop();if(!migrated){migrated=true;migrate(d,uid)}}
     },()=>local());
   }catch(e){local()}
 })();
